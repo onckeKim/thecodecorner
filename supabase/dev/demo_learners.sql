@@ -7,7 +7,7 @@
 --
 --   demo-new@thecodecorner.test          onboarded, enrolled, no progress
 --   demo-returning@thecodecorner.test    part-way through Data Fundamentals
---   demo-course-done@thecodecorner.test  Data Fundamentals complete (Excel unlocked)
+--   demo-course-done@thecodecorner.test  Data Fundamentals complete incl. its knowledge check (Excel unlocked)
 --   demo-path-done@thecodecorner.test    every required lesson complete
 --   demo-no-enrolment@thecodecorner.test onboarded but enrolment missing (tests recovery)
 --   demo-onboarding@thecodecorner.test   registered, onboarding not finished
@@ -67,6 +67,32 @@ begin
   end loop;
 end $$;
 
+-- Passes an assessment with a real, fully-correct attempt (scored by the same database
+-- function learners use, so lesson/course completion follows normally).
+create or replace function pg_temp.demo_pass(p_user uuid, p_title text, p_days_ago int)
+returns void language plpgsql as $$
+declare v_a public.assessments; v_attempt uuid;
+begin
+  select * into v_a from public.assessments where title = p_title and status = 'published';
+  if not found then return; end if;
+  insert into public.assessment_attempts (user_id, assessment_id, attempt_number, status, started_at)
+  values (p_user, v_a.id, coalesce((select max(attempt_number) from public.assessment_attempts where user_id = p_user and assessment_id = v_a.id), 0) + 1,
+          'in_progress', now() - make_interval(days => p_days_ago, mins => 15))
+  returning id into v_attempt;
+  insert into public.assessment_attempt_questions (attempt_id, question_id, position, question_type, prompt, code, points, options,
+         correct_option_ids, accepted_answers, case_sensitive, explanation, selected_option_ids, text_response, answered_at)
+  select v_attempt, q.id, row_number() over (order by q.sort_order), q.question_type, q.prompt, q.code, q.points,
+         coalesce((select jsonb_agg(jsonb_build_object('id', o.id, 'text', o.option_text) order by o.sort_order)
+                   from public.assessment_question_options o where o.question_id = q.id), '[]'),
+         k.correct_option_ids, k.accepted_answers, k.case_sensitive, k.explanation,
+         case when q.question_type = 'short_answer' then '{}' else k.correct_option_ids end,
+         case when q.question_type = 'short_answer' then k.accepted_answers[1] end, now()
+  from public.assessment_questions q join public.assessment_question_keys k on k.question_id = q.id
+  where q.assessment_id = v_a.id and q.is_active;
+  perform public.finalize_assessment_attempt(v_attempt, 'learner');
+  update public.assessment_attempts set submitted_at = now() - make_interval(days => p_days_ago, mins => 5) where id = v_attempt;
+end $$;
+
 do $$
 declare u uuid;
   df text[] := array['what-is-data-analysis','what-does-a-data-analyst-do','understanding-datasets','understanding-kpis','data-quality-basics','structured-vs-unstructured-data','data-types'];
@@ -75,7 +101,8 @@ begin
   select array_agg(l.slug) into all_lessons
   from public.lessons l join public.modules m on m.id = l.module_id join public.courses c on c.id = m.course_id
   join public.learning_paths p on p.id = c.path_id
-  where p.slug = 'data-analyst' and l.status = 'published' and m.status = 'published' and c.status = 'published' and l.is_required;
+  where p.slug = 'data-analyst' and l.status = 'published' and m.status = 'published' and c.status = 'published' and l.is_required
+    and l.completion_type = 'manual';  -- assessment lessons are completed by passing them (below)
 
   perform pg_temp.demo_user('demo-new@thecodecorner.test', 'Nia', 'New', true, true);
 
@@ -86,9 +113,12 @@ begin
 
   u := pg_temp.demo_user('demo-course-done@thecodecorner.test', 'Cara', 'Complete', true, true);
   perform pg_temp.demo_progress(u, df, 'completed', 2);
+  perform pg_temp.demo_pass(u, 'Data Fundamentals Knowledge Check', 2);
 
   u := pg_temp.demo_user('demo-path-done@thecodecorner.test', 'Pat', 'Finished', true, true);
   perform pg_temp.demo_progress(u, all_lessons, 'completed', 5);
+  perform pg_temp.demo_pass(u, 'Data Fundamentals Knowledge Check', 5);
+  perform pg_temp.demo_pass(u, 'SQL Basics Knowledge Check', 5);
 
   perform pg_temp.demo_user('demo-no-enrolment@thecodecorner.test', 'Max', 'Missing', true, false);
   perform pg_temp.demo_user('demo-onboarding@thecodecorner.test', 'Olly', 'Onboarding', false, false);

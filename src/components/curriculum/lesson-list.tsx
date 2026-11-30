@@ -13,11 +13,14 @@ export function LessonList({
   courseSlug,
   module,
   progress,
+  notes = {},
 }: {
   pathSlug: string;
   courseSlug: string;
   module: ModuleOutline;
   progress: PathProgress | null;
+  /** Extra per-lesson status, e.g. assessment state ("Passed · best 92%"). */
+  notes?: Record<string, string>;
 }) {
   if (!module.lessons.length) {
     return <p className="px-1 text-sm text-muted">No lessons have been published in this module yet.</p>;
@@ -35,6 +38,7 @@ export function LessonList({
               <span className="block font-medium text-ink">{lesson.title}</span>
               {lesson.summary && <span className="block text-sm text-muted">{lesson.summary}</span>}
               {!lesson.isRequired && <span className="mt-1 inline-block font-code text-xs text-subtle">Optional</span>}
+              {notes[lesson.id] && <span className="mt-1 block font-code text-xs text-subtle">{notes[lesson.id]}</span>}
             </span>
             <span className="hidden flex-none font-code text-xs text-subtle sm:block">
               {[LESSON_TYPE_LABELS[lesson.lessonType], formatMinutes(lesson.estimatedMinutes)].filter(Boolean).join(" · ")}

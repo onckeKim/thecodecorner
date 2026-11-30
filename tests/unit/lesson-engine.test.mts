@@ -8,7 +8,7 @@ const { locateLesson, flattenPath, courseAfter, firstLessonOf } = await import("
 const { parseContent, videoEmbed } = await import("../../src/lib/content/blocks.ts");
 const { computePathProgress } = await import("../../src/server/progress/compute.ts");
 
-const L = (id: string, sortOrder: number, extra: Record<string, unknown> = {}) => ({ id, slug: id, title: `Lesson ${id}`, summary: null, lessonType: "reading", estimatedMinutes: 5, xpReward: 0, sortOrder, status: "published", isRequired: true, ...extra });
+const L = (id: string, sortOrder: number, extra: Record<string, unknown> = {}) => ({ id, slug: id, title: `Lesson ${id}`, summary: null, lessonType: "reading", completionType: "manual", estimatedMinutes: 5, xpReward: 0, sortOrder, status: "published", isRequired: true, ...extra });
 const M = (id: string, sortOrder: number, lessons: ReturnType<typeof L>[]) => ({ id, slug: id, title: `Module ${id}`, summary: null, estimatedMinutes: null, sortOrder, status: "published", prerequisiteModuleIds: [] as string[], lessons });
 const C = (id: string, sortOrder: number, modules: ReturnType<typeof M>[], prereq: string[] = []) => ({ id, slug: id, title: `Course ${id}`, summary: null, description: null, level: null, estimatedHours: null, icon: null, theme: null, sortOrder, status: "published", prerequisiteCourseIds: prereq, modules });
 

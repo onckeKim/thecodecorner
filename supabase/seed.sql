@@ -335,36 +335,138 @@ from public.modules m where m.slug = 'sql-fundamentals'
 on conflict (module_id, slug) do nothing;
 
 -- -----------------------------------------------------------------------------
--- Assessment & exercise structure (graded in a later phase)
+-- Assessments (Phase 5). Development question banks, not the final curriculum.
+-- Assessment lessons use completion_type = 'assessment': passing completes them.
 -- -----------------------------------------------------------------------------
-insert into public.quizzes (lesson_id, title, description, pass_mark_percent, xp_reward, status, created_by)
-select l.id, 'KPI check', 'Three quick questions on KPIs.', 70, 20, 'published', null
-from public.lessons l where l.slug = 'understanding-kpis'
-and not exists (select 1 from public.quizzes q where q.lesson_id = l.id);
+insert into public.lessons (module_id, slug, title, summary, lesson_type, completion_type, estimated_minutes, xp_reward, sort_order, is_required, status, created_by, content)
+select m.id, v.slug, v.title, v.summary, 'quiz', 'assessment', v.minutes, 0, v.ord, true, 'published', null, v.content::jsonb
+from public.modules m
+join (values
+  ('working-with-data', 'data-fundamentals-knowledge-check', 'Data Fundamentals Knowledge Check',
+   'Check your understanding of the whole Data Fundamentals course.', 15, 4, $json$[
+    {"type":"paragraph","text":"This knowledge check covers everything in Data Fundamentals: what data analysis is, the analyst's role, datasets, structured and unstructured data, data types, data quality and KPIs."},
+    {"type":"callout","variant":"hint","title":"How it works","text":"Questions are worth different points. Your answers are saved as you go, so you can leave and come back. Passing completes this lesson."}
+  ]$json$),
+  ('sql-fundamentals', 'sql-basics-knowledge-check', 'SQL Basics Knowledge Check',
+   'A short, timed check of SELECT, FROM, WHERE, ORDER BY, DISTINCT and NULL.', 10, 5, $json$[
+    {"type":"paragraph","text":"Test your understanding of the SQL basics covered in this module. This is a conceptual check: you won’t run any queries here."},
+    {"type":"callout","variant":"hint","title":"Timed","text":"This check has a time limit and a limited number of attempts. The timer runs on our server, so it keeps counting if you leave the page."}
+  ]$json$)
+) as v(module_slug, slug, title, summary, minutes, ord, content) on v.module_slug = m.slug
+on conflict (module_id, slug) do update set
+  title = excluded.title, summary = excluded.summary, lesson_type = excluded.lesson_type,
+  completion_type = excluded.completion_type, estimated_minutes = excluded.estimated_minutes,
+  sort_order = excluded.sort_order, is_required = excluded.is_required, content = excluded.content;
 
-with q as (
-  select q.id from public.quizzes q join public.lessons l on l.id = q.lesson_id where l.slug = 'understanding-kpis' limit 1
-), inserted as (
-  insert into public.quiz_questions (quiz_id, question_type, prompt, options, points, sort_order)
-  select q.id, v.qtype::public.question_type, v.prompt, v.options::jsonb, 1, v.ord
-  from q cross join (values
-    (1, 'single_choice', 'Which of these is the best KPI for an online shop''s checkout performance?',
-        '[{"id":"a","text":"Number of products in the catalogue"},{"id":"b","text":"Conversion rate"},{"id":"c","text":"Number of employees"}]'),
-    (2, 'true_false', 'A KPI should be calculated the same way every time it is reported.',
-        '[{"id":"true","text":"True"},{"id":"false","text":"False"}]'),
-    (3, 'single_choice', 'Average order value is calculated as…',
-        '[{"id":"a","text":"orders ÷ revenue"},{"id":"b","text":"revenue ÷ orders"},{"id":"c","text":"revenue − orders"}]')
-  ) as v(ord, qtype, prompt, options)
-  where not exists (select 1 from public.quiz_questions qq where qq.quiz_id = q.id)
-  returning id, sort_order
-)
-insert into public.quiz_question_keys (question_id, correct_answer, explanation)
-select i.id, k.answer::jsonb, k.explanation
-from inserted i join (values
-  (1, '"b"',    'Conversion rate directly measures how many visits turn into orders.'),
-  (2, '"true"', 'Consistency is what makes a KPI comparable over time.'),
-  (3, '"b"',    'Divide total revenue by the number of orders.')
-) as k(ord, answer, explanation) on k.ord = i.sort_order;
+update public.lessons set sort_order = 6 where slug = 'grouping-and-aggregation';
+
+-- Creates an assessment with its questions, options and answer keys from a JSON spec, then
+-- publishes it (publishing validates the definition). Skips assessments that already exist
+-- so learner attempts are never orphaned by re-running the seed.
+create or replace function pg_temp.seed_assessment(p_lesson_slug text, p_title text, p_settings jsonb, p_questions jsonb)
+returns void language plpgsql as $$
+declare
+  v_lesson uuid; v_a uuid; q jsonb; o jsonb; v_q uuid; v_o uuid; v_correct uuid[]; i int := 0; j int;
+begin
+  select id into v_lesson from public.lessons where slug = p_lesson_slug;
+  if v_lesson is null or exists (select 1 from public.assessments where lesson_id = v_lesson and title = p_title) then return; end if;
+  insert into public.assessments (lesson_id, title, description, assessment_type, pass_mark_percent, max_attempts,
+         time_limit_seconds, shuffle_questions, shuffle_answers, show_answers_after_submission, show_explanations,
+         required_for_completion, xp_reward, sort_order, status, created_by)
+  values (v_lesson, p_title, p_settings ->> 'description', (p_settings ->> 'type')::public.assessment_type,
+          (p_settings ->> 'pass')::int, (p_settings ->> 'max_attempts')::int, (p_settings ->> 'time_limit_seconds')::int,
+          coalesce((p_settings ->> 'shuffle_questions')::boolean, false), coalesce((p_settings ->> 'shuffle_answers')::boolean, false),
+          coalesce((p_settings ->> 'show_answers')::boolean, true), coalesce((p_settings ->> 'show_explanations')::boolean, true),
+          coalesce((p_settings ->> 'required')::boolean, true), 0, 1, 'draft', null)
+  returning id into v_a;
+  for q in select * from jsonb_array_elements(p_questions) loop
+    i := i + 1; j := 0; v_correct := '{}';
+    insert into public.assessment_questions (assessment_id, question_type, prompt, code, points, sort_order)
+    values (v_a, (q ->> 'type')::public.question_type, q ->> 'prompt', q -> 'code', coalesce((q ->> 'points')::int, 1), i)
+    returning id into v_q;
+    for o in select * from jsonb_array_elements(coalesce(q -> 'options', '[]'::jsonb)) loop
+      j := j + 1;
+      insert into public.assessment_question_options (question_id, option_text, sort_order) values (v_q, o ->> 'text', j) returning id into v_o;
+      if coalesce((o ->> 'correct')::boolean, false) then v_correct := v_correct || v_o; end if;
+    end loop;
+    insert into public.assessment_question_keys (question_id, correct_option_ids, accepted_answers, explanation)
+    values (v_q, v_correct, coalesce(array(select jsonb_array_elements_text(q -> 'accepted')), '{}'), q ->> 'explanation');
+  end loop;
+  update public.assessments set status = 'published' where id = v_a;
+end $$;
+
+-- Optional practice quiz on a manual lesson (doesn't affect completion).
+update public.assessments a set title = 'KPI Quick Check', assessment_type = 'knowledge_check', required_for_completion = false,
+       description = 'Three optional practice questions. They don’t affect your progress.'
+from public.lessons l where l.id = a.lesson_id and l.slug = 'understanding-kpis' and a.title = 'KPI check';
+
+select pg_temp.seed_assessment('understanding-kpis', 'KPI Quick Check',
+  '{"type":"knowledge_check","pass":70,"required":false,"shuffle_answers":true,"description":"Three optional practice questions. They don’t affect your progress."}',
+  $json$[
+    {"type":"single_choice","prompt":"Which of these is the best KPI for an online shop's checkout performance?","options":[
+      {"text":"Number of products in the catalogue"},{"text":"Conversion rate","correct":true},{"text":"Number of employees"}],
+     "explanation":"Conversion rate directly measures how many visits turn into orders."},
+    {"type":"true_false","prompt":"A KPI should be calculated the same way every time it is reported.","options":[{"text":"True","correct":true},{"text":"False"}],
+     "explanation":"Consistency is what makes a KPI comparable over time."},
+    {"type":"single_choice","prompt":"Average order value is calculated as…","options":[
+      {"text":"orders ÷ revenue"},{"text":"revenue ÷ orders","correct":true},{"text":"revenue − orders"}],
+     "explanation":"Divide total revenue by the number of orders."}
+  ]$json$);
+
+select pg_temp.seed_assessment('data-fundamentals-knowledge-check', 'Data Fundamentals Knowledge Check',
+  '{"type":"knowledge_check","pass":70,"required":true,"shuffle_questions":true,"shuffle_answers":true,"show_answers":true,"show_explanations":true,"description":"Ten questions on the Data Fundamentals course. Questions are worth 1 or 2 points."}',
+  $json$[
+    {"type":"single_choice","prompt":"Which step of the data analysis process comes first?","options":[
+      {"text":"Analyse"},{"text":"Ask","correct":true},{"text":"Share"},{"text":"Process"}],
+     "explanation":"Every analysis starts by defining the question and how the answer will be used. Without a clear question, it's impossible to know which data matters."},
+    {"type":"single_choice","prompt":"Which type of analysis answers the question “Why did it happen?”","options":[
+      {"text":"Descriptive"},{"text":"Diagnostic","correct":true},{"text":"Predictive"},{"text":"Prescriptive"}],
+     "explanation":"Diagnostic analysis drills into data to explain causes. Descriptive analysis reports what happened; predictive and prescriptive look forward."},
+    {"type":"true_false","prompt":"In a tidy dataset, each row is one record and each column is one attribute of that record.","options":[{"text":"True","correct":true},{"text":"False"}],
+     "explanation":"That's the definition of tidy data: one observation per row, one variable per column, one value per cell."},
+    {"type":"multiple_choice","points":2,"prompt":"Which of these are usually structured data? Select all that apply.","options":[
+      {"text":"A sales table in a database","correct":true},{"text":"Customer emails"},{"text":"A spreadsheet of CRM records","correct":true},{"text":"Product photos"}],
+     "explanation":"Structured data fits into rows and columns, like database tables and spreadsheets. Emails and images have no predefined model, so they are unstructured."},
+    {"type":"single_choice","prompt":"What happens when numbers are stored as text, for example \"1,200\"?","options":[
+      {"text":"They sort alphabetically and can't be summed","correct":true},{"text":"Spreadsheets convert them automatically every time"},{"text":"They are ignored by every tool"},{"text":"They create duplicate rows"}],
+     "explanation":"Text values sort character by character (\"1,200\" before \"900\") and aren't included in sums, so convert them to numbers before analysing."},
+    {"type":"multiple_choice","points":2,"prompt":"Which of these are common data quality problems? Select all that apply.","options":[
+      {"text":"Missing values","correct":true},{"text":"Duplicate records","correct":true},{"text":"Inconsistent formats such as UK and U.K.","correct":true},{"text":"Summarising data with a pivot table"}],
+     "explanation":"Missing values, duplicates and inconsistent formats all distort results. A pivot table is an analysis tool, not a quality problem."},
+    {"type":"short_answer","prompt":"What does the abbreviation KPI stand for?","accepted":["Key performance indicator","Key performance indicators"],
+     "explanation":"KPI stands for key performance indicator: a measurable value that shows how well an objective is being achieved."},
+    {"type":"true_false","prompt":"Page views are usually a better KPI than conversions for measuring sales success.","options":[{"text":"True"},{"text":"False","correct":true}],
+     "explanation":"Page views are a vanity metric. Conversions measure the outcome the business actually cares about."},
+    {"type":"single_choice","prompt":"How is average order value calculated?","options":[
+      {"text":"Total revenue ÷ number of orders","correct":true},{"text":"Number of orders ÷ total revenue"},{"text":"Total revenue − number of orders"},{"text":"Number of customers ÷ number of orders"}],
+     "explanation":"Average order value = total revenue divided by the number of orders."},
+    {"type":"short_answer","prompt":"A column that only holds the values true and false has which data type?","accepted":["Boolean","Bool"],
+     "explanation":"True/false values are booleans. They're useful for filtering and counting."}
+  ]$json$);
+
+select pg_temp.seed_assessment('sql-basics-knowledge-check', 'SQL Basics Knowledge Check',
+  '{"type":"knowledge_check","pass":75,"max_attempts":3,"time_limit_seconds":600,"required":true,"shuffle_questions":true,"shuffle_answers":true,"show_answers":false,"show_explanations":false,"description":"Seven conceptual questions on SQL basics. 10-minute time limit, 3 attempts."}',
+  $json$[
+    {"type":"single_choice","prompt":"Which SQL clause is primarily used to filter individual rows?","options":[
+      {"text":"GROUP BY"},{"text":"HAVING"},{"text":"WHERE","correct":true},{"text":"ORDER BY"}],
+     "explanation":"WHERE filters rows before grouping and aggregation. HAVING is normally used to filter groups after aggregation."},
+    {"type":"single_choice","prompt":"Which clause names the table a query reads from?","options":[
+      {"text":"SELECT"},{"text":"FROM","correct":true},{"text":"WHERE"},{"text":"LIMIT"}],
+     "explanation":"FROM names the table; SELECT lists the columns to return."},
+    {"type":"short_answer","prompt":"Which SQL keyword removes duplicate rows from a result?","accepted":["DISTINCT"],
+     "explanation":"SELECT DISTINCT returns each unique row once."},
+    {"type":"true_false","prompt":"WHERE email = NULL returns the rows where email is missing.","options":[{"text":"True"},{"text":"False","correct":true}],
+     "explanation":"Comparisons with NULL are unknown, so they never match. Use IS NULL instead."},
+    {"type":"multiple_choice","points":2,"prompt":"Which of these are SQL aggregate functions? Select all that apply.","options":[
+      {"text":"SUM","correct":true},{"text":"AVG","correct":true},{"text":"WHERE"},{"text":"COUNT","correct":true}],
+     "explanation":"SUM, AVG and COUNT aggregate many rows into one value. WHERE is a clause, not a function."},
+    {"type":"single_choice","prompt":"In what order does ORDER BY sort results by default?","options":[
+      {"text":"Ascending","correct":true},{"text":"Descending"},{"text":"Random"},{"text":"By primary key"}],
+     "explanation":"ORDER BY is ascending unless you add DESC."},
+    {"type":"single_choice","prompt":"What does this query return?","code":{"language":"sql","code":"SELECT name\nFROM products\nORDER BY price DESC\nLIMIT 1;"},"options":[
+      {"text":"The name of the most expensive product","correct":true},{"text":"The name of the cheapest product"},{"text":"Every product name, most expensive first"},{"text":"The first product added to the table"}],
+     "explanation":"Sorting by price descending puts the most expensive product first, and LIMIT 1 keeps only that row."}
+  ]$json$);
 
 insert into public.exercises (lesson_id, title, exercise_type, instructions, starter_code, dataset, level, xp_reward, status, created_by)
 select l.id, 'Customers in Amsterdam', 'sql',

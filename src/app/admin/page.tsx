@@ -34,7 +34,7 @@ export default async function AdminOverviewPage() {
       </section>
 
       <Callout variant="hint" title="Coming next." className="mt-8">
-        Creating and editing content, uploading resources and managing quizzes arrive in the admin CMS phase. For now,
+        Creating and editing content, uploading resources and editing assessment questions arrive in the admin CMS phase. For now,
         content is managed through the database (see <code className="inline">supabase/seed.sql</code>).
       </Callout>
     </>

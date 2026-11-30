@@ -45,6 +45,8 @@ export type LessonOutline = {
   title: string;
   summary: string | null;
   lessonType: LessonType;
+  /** How the lesson is completed: manual ("Mark as complete") or by passing its assessment. */
+  completionType: CompletionType;
   estimatedMinutes: number | null;
   xpReward: number;
   sortOrder: number;
@@ -97,7 +99,6 @@ export type PathOutline = {
 export type LessonDetail = LessonOutline & {
   content: unknown;
   videoUrl: string | null;
-  completionType: CompletionType;
 };
 
 /** A downloadable file or external link attached to a lesson. */

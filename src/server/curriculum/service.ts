@@ -111,7 +111,7 @@ export const getPathOutline = cache(async (slug: string, includeDrafts = false):
     moduleIds.length
       ? supabase
           .from("lessons")
-          .select("id, module_id, slug, title, summary, lesson_type, estimated_minutes, xp_reward, sort_order, status, is_required")
+          .select("id, module_id, slug, title, summary, lesson_type, completion_type, estimated_minutes, xp_reward, sort_order, status, is_required")
           .in("module_id", moduleIds)
           .order("sort_order")
           .order("title")
@@ -165,6 +165,7 @@ export const getPathOutline = cache(async (slug: string, includeDrafts = false):
             title: l.title,
             summary: l.summary,
             lessonType: l.lesson_type,
+            completionType: l.completion_type,
             estimatedMinutes: l.estimated_minutes,
             xpReward: l.xp_reward,
             sortOrder: l.sort_order,

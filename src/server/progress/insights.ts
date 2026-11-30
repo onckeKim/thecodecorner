@@ -9,7 +9,14 @@ import type { LessonRecord, PathOutline, PathProgress } from "@/types/domain";
 // ---------------------------------------------------------------------------
 // Recent activity
 // ---------------------------------------------------------------------------
-export type ActivityKind = "enrolled" | "lesson_started" | "lesson_completed" | "module_completed" | "course_completed";
+export type ActivityKind =
+  | "enrolled"
+  | "lesson_started"
+  | "lesson_completed"
+  | "module_completed"
+  | "course_completed"
+  | "assessment_passed"
+  | "assessment_attempted";
 
 export type ActivityItem = {
   id: string;
@@ -27,7 +34,12 @@ export const ACTIVITY_LABELS: Record<ActivityKind, string> = {
   lesson_completed: "Completed",
   module_completed: "Finished module",
   course_completed: "Completed course",
+  assessment_passed: "Passed",
+  assessment_attempted: "Attempted",
 };
+
+/** Latest submitted attempt of an assessment (one per assessment). */
+export type AssessmentEvent = { assessmentId: string; title: string; lessonId: string | null; submittedAt: string; passed: boolean };
 
 /**
  * Builds the learner's recent activity from lesson/course progress and the enrolment.
@@ -36,9 +48,15 @@ export const ACTIVITY_LABELS: Record<ActivityKind, string> = {
 export function recentActivity(
   path: PathOutline,
   records: ReadonlyMap<string, LessonRecord>,
-  options: { enrolledAt?: string | null; courseCompletedAt?: ReadonlyMap<string, string | null>; limit?: number },
+  options: {
+    enrolledAt?: string | null;
+    courseCompletedAt?: ReadonlyMap<string, string | null>;
+    assessments?: readonly AssessmentEvent[];
+    limit?: number;
+  },
 ): ActivityItem[] {
   const items: ActivityItem[] = [];
+  const assessmentLessons = new Set((options.assessments ?? []).map((a) => a.lessonId).filter(Boolean));
   if (options.enrolledAt) items.push({ id: `enrolled:${path.id}`, kind: "enrolled", title: path.title, at: options.enrolledAt });
 
   for (const course of path.courses) {
@@ -59,7 +77,10 @@ export function recentActivity(
         const r = records.get(lesson.id);
         if (!r) continue;
         const target = { courseSlug: course.slug, moduleSlug: mod.slug, lessonSlug: lesson.slug };
-        if (r.status === "completed" && r.completedAt) {
+        // Lessons completed by an assessment are reported by the assessment event instead.
+        if (r.status === "completed" && r.completedAt && lesson.completionType === "assessment" && assessmentLessons.has(lesson.id)) {
+          continue;
+        } else if (r.status === "completed" && r.completedAt) {
           items.push({ id: `lesson-done:${lesson.id}`, kind: "lesson_completed", title: lesson.title, at: r.completedAt, target });
         } else if (r.startedAt) {
           items.push({ id: `lesson-start:${lesson.id}`, kind: "lesson_started", title: lesson.title, at: r.startedAt, target });
@@ -68,7 +89,20 @@ export function recentActivity(
     }
   }
 
-  const order: Record<ActivityKind, number> = { course_completed: 0, module_completed: 1, lesson_completed: 2, lesson_started: 3, enrolled: 4 };
+  const lessonTargets = new Map<string, ActivityItem["target"]>();
+  for (const course of path.courses)
+    for (const mod of course.modules)
+      for (const lesson of mod.lessons) lessonTargets.set(lesson.id, { courseSlug: course.slug, moduleSlug: mod.slug, lessonSlug: lesson.slug });
+  for (const a of options.assessments ?? []) {
+    // Only assessments in this path (their lesson is in the outline).
+    const target = a.lessonId ? lessonTargets.get(a.lessonId) : undefined;
+    if (!target) continue;
+    items.push({ id: `assessment:${a.assessmentId}`, kind: a.passed ? "assessment_passed" : "assessment_attempted", title: a.title, at: a.submittedAt, target });
+  }
+
+  const order: Record<ActivityKind, number> = {
+    course_completed: 0, module_completed: 1, assessment_passed: 2, lesson_completed: 3, assessment_attempted: 4, lesson_started: 5, enrolled: 6,
+  };
   return items
     .sort((a, b) => b.at.localeCompare(a.at) || order[a.kind] - order[b.kind])
     .slice(0, options.limit ?? 5);

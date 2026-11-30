@@ -13,8 +13,9 @@ import { parseContent } from "@/lib/content/blocks";
 import { LESSON_TYPE_LABELS } from "@/lib/curriculum/labels";
 import { courseAfter, firstLessonOf, locateLesson } from "@/lib/curriculum/navigation";
 import { routes } from "@/lib/routes";
-import { formatMinutes, pluralise } from "@/lib/utils";
-import { getLessonActivities } from "@/server/assessment/service";
+import { formatMinutes } from "@/lib/utils";
+import { AssessmentCard } from "@/components/assessment/assessment-card";
+import { getAssessmentLabels, getLessonAssessments, getLessonExercises } from "@/server/assessment/service";
 import { getLessonDetail, getLessonResources } from "@/server/curriculum/service";
 import { loadLearnerPath } from "@/server/progress/learner-context";
 import { recordLessonVisit } from "@/server/progress/service";
@@ -35,7 +36,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
  */
 export default async function LessonPage({ params }: Props) {
   const p = await params;
-  const { path, progress, canStudy } = await loadLearnerPath(p.pathSlug);
+  const { viewer, path, progress, canStudy } = await loadLearnerPath(p.pathSlug);
   const loc = locateLesson(path, p.courseSlug, p.moduleSlug, p.lessonSlug);
   if (!loc) notFound();
 
@@ -83,10 +84,12 @@ export default async function LessonPage({ params }: Props) {
     );
   }
 
-  const [detail, activities, resources] = await Promise.all([
+  const [detail, assessments, exercises, resources, assessmentLabels] = await Promise.all([
     getLessonDetail(lesson.id),
-    getLessonActivities(lesson.id),
+    getLessonAssessments(viewer.id, lesson.id),
+    getLessonExercises(lesson.id),
     getLessonResources(lesson.id),
+    getAssessmentLabels(viewer.id, course.modules.flatMap((m) => m.lessons.filter((l) => l.completionType === "assessment").map((l) => l.id))),
   ]);
   if (!detail) notFound();
 
@@ -96,8 +99,13 @@ export default async function LessonPage({ params }: Props) {
   const completed = (visitStatus ?? state?.status) === "completed";
 
   const hasContent = parseContent(detail.content).blocks.length > 0;
-  if (!hasContent) console.warn("[lesson] published lesson has no renderable content", { lessonId: lesson.id });
   const manual = detail.completionType === "manual";
+  const byAssessment = detail.completionType === "assessment";
+  if (!hasContent && !assessments.length) console.warn("[lesson] published lesson has no renderable content", { lessonId: lesson.id });
+  if (byAssessment && !assessments.some((a) => a.questionCount > 0)) {
+    console.warn("[lesson] assessment lesson has no usable published assessment", { lessonId: lesson.id });
+  }
+  const lessonRef = { pathSlug: path.slug, courseSlug: course.slug, moduleSlug: mod.slug, lessonSlug: lesson.slug };
 
   // Previous / next across modules and courses. A next lesson the learner can't open yet
   // (e.g. the first lesson of a locked course) is shown without a link.
@@ -137,7 +145,9 @@ export default async function LessonPage({ params }: Props) {
     formatMinutes(lesson.estimatedMinutes) && `≈ ${formatMinutes(lesson.estimatedMinutes)} (estimate)`,
   ].filter(Boolean);
 
-  const contents = <CourseContents pathSlug={path.slug} course={course} progress={progress} currentLessonId={lesson.id} />;
+  const contents = (
+    <CourseContents pathSlug={path.slug} course={course} progress={progress} currentLessonId={lesson.id} notes={assessmentLabels} />
+  );
 
   return (
     <div className="site-container py-10" data-topic={course.theme ?? undefined}>
@@ -174,19 +184,21 @@ export default async function LessonPage({ params }: Props) {
             </details>
           </header>
 
-          <LessonContent content={detail.content} resources={resources} />
+          {(hasContent || !assessments.length) && <LessonContent content={detail.content} resources={resources} />}
 
-          {(activities.quizzes.length > 0 || activities.exercises.length > 0) && (
+          {assessments.length > 0 && (
+            <div className="mt-10 grid gap-6">
+              {assessments.map((a) => (
+                <AssessmentCard key={a.id} assessment={a} lesson={lessonRef} completesLesson={byAssessment} />
+              ))}
+            </div>
+          )}
+
+          {exercises.length > 0 && (
             <section aria-labelledby="practice-heading" className="mt-10">
               <h2 id="practice-heading" className="mb-3 text-xl">Practise this lesson</h2>
               <ul className="m-0 grid list-none gap-3 p-0">
-                {activities.quizzes.map((q) => (
-                  <li key={q.id} className="card flex flex-wrap items-center justify-between gap-3 p-4">
-                    <span><b>Quiz:</b> {q.title} <span className="text-muted">· {pluralise(q.questionCount, "question")} · pass mark {q.passMark}%</span></span>
-                    <span className="tag whitespace-normal">Interactive quizzes arrive in a later phase</span>
-                  </li>
-                ))}
-                {activities.exercises.map((e) => (
+                {exercises.map((e) => (
                   <li key={e.id} className="card flex flex-wrap items-center justify-between gap-3 p-4">
                     <span><b>Exercise:</b> {e.title} <span className="text-muted">· {e.type.toUpperCase()}</span></span>
                     <span className="tag whitespace-normal">Graded exercises arrive in a later phase</span>
@@ -203,9 +215,11 @@ export default async function LessonPage({ params }: Props) {
               alreadyCompleted={completed}
               canComplete={hasContent && manual}
               blockedReason={
-                !hasContent
-                  ? "This lesson can’t be completed until its content is published."
-                  : "This lesson is completed by finishing its activity."
+                byAssessment
+                  ? "Pass the required assessment above to complete this lesson."
+                  : !hasContent
+                    ? "This lesson can’t be completed until its content is published."
+                    : "This lesson is completed by finishing its activity."
               }
               next={nextLink}
               courseHref={courseHref}

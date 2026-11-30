@@ -34,7 +34,13 @@ export async function setContentStatusAction(_prev: AdminActionState, formData: 
     .eq("id", parsed.data.id)
     .select("id");
 
-  if (error) return { status: "error", message: "The change could not be saved." };
+  if (error) {
+    // Invalid assessments are refused by the database (assert_assessment_publishable).
+    if (error.code === "23514" && error.message.startsWith("Assessment cannot be published")) {
+      return { status: "error", message: error.message.replace(/Question [0-9a-f-]{36}/g, "A question") };
+    }
+    return { status: "error", message: "The change could not be saved." };
+  }
   if (!data?.length) return { status: "error", message: "Item not found, or you don’t have permission to change it." };
 
   revalidatePath("/", "layout");

@@ -12,6 +12,7 @@ import { ProgressBar } from "@/components/ui/progress-bar";
 import { routes } from "@/lib/routes";
 import { pluralise } from "@/lib/utils";
 import { firstLessonOf } from "@/lib/curriculum/navigation";
+import { getAssessmentLabels } from "@/server/assessment/service";
 import { findCourse } from "@/server/curriculum/service";
 import { loadLearnerPath } from "@/server/progress/learner-context";
 
@@ -26,9 +27,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /** Course summary: status, progress, prerequisites, modules/lessons and the next lesson. */
 export default async function CoursePage({ params }: Props) {
   const { pathSlug, courseSlug } = await params;
-  const { path, progress, canStudy } = await loadLearnerPath(pathSlug);
+  const { viewer, path, progress, canStudy } = await loadLearnerPath(pathSlug);
   const course = findCourse(path, courseSlug);
   if (!course) notFound();
+  const notes = canStudy
+    ? await getAssessmentLabels(viewer.id, course.modules.flatMap((m) => m.lessons.filter((l) => l.completionType === "assessment").map((l) => l.id)))
+    : {};
 
   const state = progress.courses[course.id];
   const index = path.courses.findIndex((c) => c.id === course.id) + 1;
@@ -123,7 +127,7 @@ export default async function CoursePage({ params }: Props) {
                     {canStudy && ms ? `${ms.completedLessons} / ${ms.totalLessons} done` : pluralise(mod.lessons.length, "lesson")}
                   </span>
                 </div>
-                <LessonList pathSlug={path.slug} courseSlug={course.slug} module={mod} progress={canStudy ? progress : null} />
+                <LessonList pathSlug={path.slug} courseSlug={course.slug} module={mod} progress={canStudy ? progress : null} notes={notes} />
               </section>
             );
           })}

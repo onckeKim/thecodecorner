@@ -9,7 +9,7 @@ import type { ContentStatus } from "@/types/database";
  * admin (admin layout + assertAdmin); RLS independently restricts these reads.
  */
 
-export const CONTENT_ENTITIES = ["paths", "courses", "modules", "lessons", "quizzes", "projects"] as const;
+export const CONTENT_ENTITIES = ["paths", "courses", "modules", "lessons", "assessments", "projects"] as const;
 export type ContentEntity = (typeof CONTENT_ENTITIES)[number];
 
 export const ENTITY_TABLE = {
@@ -17,7 +17,7 @@ export const ENTITY_TABLE = {
   courses: "courses",
   modules: "modules",
   lessons: "lessons",
-  quizzes: "quizzes",
+  assessments: "assessments",
   projects: "projects",
 } as const satisfies Record<ContentEntity, string>;
 
@@ -26,7 +26,7 @@ export const ENTITY_LABEL: Record<ContentEntity, { singular: string; plural: str
   courses: { singular: "Course", plural: "Courses" },
   modules: { singular: "Module", plural: "Modules" },
   lessons: { singular: "Lesson", plural: "Lessons" },
-  quizzes: { singular: "Quiz", plural: "Quizzes" },
+  assessments: { singular: "Assessment", plural: "Assessments" },
   projects: { singular: "Project", plural: "Projects" },
 };
 
@@ -93,14 +93,14 @@ export async function listContent(entity: ContentEntity): Promise<AdminContentRo
         .sort((a, b) => key(a.module_id)[0] - key(b.module_id)[0] || a.sort_order - b.sort_order)
         .map((r) => ({ id: r.id, title: r.title, status: r.status, context: key(r.module_id)[1], sortOrder: r.sort_order, updatedAt: r.updated_at }));
     }
-    case "quizzes": {
+    case "assessments": {
       const [{ data, error }, lessons] = await Promise.all([
-        supabase.from("quizzes").select("id, title, status, sort_order, updated_at, lesson_id").order("sort_order"),
+        supabase.from("assessments").select("id, title, status, sort_order, updated_at, lesson_id").order("sort_order"),
         supabase.from("lessons").select("id, title"),
       ]);
       if (error) fail(error);
       const l = titleMap(lessons.data);
-      return (data ?? []).map((r) => ({ id: r.id, title: r.title, status: r.status, context: r.lesson_id ? `Lesson: ${l.get(r.lesson_id) ?? ""}` : "Module quiz", sortOrder: r.sort_order, updatedAt: r.updated_at }));
+      return (data ?? []).map((r) => ({ id: r.id, title: r.title, status: r.status, context: r.lesson_id ? `Lesson: ${l.get(r.lesson_id) ?? ""}` : "Module/course assessment", sortOrder: r.sort_order, updatedAt: r.updated_at }));
     }
     case "projects": {
       const [{ data, error }, paths] = await Promise.all([

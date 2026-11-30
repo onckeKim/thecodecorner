@@ -1,5 +1,6 @@
 import "server-only";
 
+import { getAssessmentActivity } from "@/server/assessment/service";
 import { getPathOutline } from "@/server/curriculum/service";
 import { getLearnerPlan } from "@/server/onboarding/service";
 import { getProfile } from "@/server/profile/service";
@@ -17,7 +18,8 @@ import type { Enrolment, PathOutline, PathProgress, Viewer } from "@/types/domai
  *   enrolment         enrolments (restored via ensure_default_enrolment() if missing)
  *   path & roadmap    learning_paths / courses / modules / lessons (published, ordered)
  *   progress          lesson_progress (+ computePathProgress)
- *   recent activity   lesson_progress timestamps, course_progress.completed_at, enrolled_at
+ *   recent activity   lesson_progress timestamps, course_progress.completed_at, enrolled_at,
+ *                     latest submitted assessment attempt per assessment
  *   weekly target     learner_preferences.weekly_target_id → weekly_learning_targets
  *   time zone         profiles.timezone
  */
@@ -43,13 +45,14 @@ export async function getDashboardData(viewer: Viewer, now = new Date()): Promis
   if (primary.kind === "missing") return { kind: "no_enrolment", reason: primary.reason };
 
   // Batched: outline, progress records, completion times, plan, profile and settings.
-  const [path, records, completions, plan, profile, enforce] = await Promise.all([
+  const [path, records, completions, plan, profile, enforce, assessments] = await Promise.all([
     getPathOutline(primary.pathSlug),
     getLessonRecords(viewer.id),
     getCourseCompletionTimes(viewer.id),
     getLearnerPlan(viewer.id),
     getProfile(viewer.id),
     getEnforcePrerequisites(),
+    getAssessmentActivity(viewer.id),
   ]);
 
   if (!path || !path.courses.some((c) => c.modules.some((m) => m.lessons.length))) {
@@ -71,7 +74,7 @@ export async function getDashboardData(viewer: Viewer, now = new Date()): Promis
     weeklyLabel: plan.weekly,
     goal: plan.goal,
     level: plan.level,
-    activity: recentActivity(path, records, { enrolledAt: primary.enrolment.enrolledAt, courseCompletedAt: completions, limit: 5 }),
+    activity: recentActivity(path, records, { enrolledAt: primary.enrolment.enrolledAt, courseCompletedAt: completions, assessments, limit: 5 }),
     message: dashboardMessage(progress, weekly, path),
   };
 }

@@ -135,44 +135,78 @@ export type LessonResourceRow = Timestamps & {
   created_by: string | null;
 };
 
-export type QuizRow = Timestamps &
+export type AssessmentType = "quiz" | "knowledge_check" | "module_assessment" | "course_assessment";
+export type AttemptStatus = "in_progress" | "submitted";
+
+/** An assessment attached to exactly one lesson, module or course. */
+export type AssessmentRow = Timestamps &
   Publishable & {
     id: string;
     lesson_id: string | null;
     module_id: string | null;
+    course_id: string | null;
     title: string;
     description: string | null;
+    assessment_type: AssessmentType;
     pass_mark_percent: number;
     time_limit_seconds: number | null;
     max_attempts: number | null;
+    shuffle_questions: boolean;
+    shuffle_answers: boolean;
+    show_answers_after_submission: boolean;
+    show_explanations: boolean;
+    required_for_completion: boolean;
     xp_reward: number;
     created_by: string | null;
   };
 
-export type QuizQuestionRow = Timestamps & {
+/** Learner-readable question wording (no correctness). */
+export type AssessmentQuestionRow = Timestamps & {
   id: string;
-  quiz_id: string;
+  assessment_id: string;
   question_type: QuestionType;
   prompt: string;
   code: Json | null;
-  options: Json;
   hint: string | null;
   points: number;
   sort_order: number;
+  is_active: boolean;
 };
 
-export type QuizAttemptRow = {
+/** Learner-readable option (correctness lives in the admin-only keys table). */
+export type AssessmentQuestionOptionRow = Timestamps & {
+  id: string;
+  question_id: string;
+  option_text: string;
+  sort_order: number;
+};
+
+/** Admin-only answer key. */
+export type AssessmentQuestionKeyRow = {
+  question_id: string;
+  correct_option_ids: string[];
+  accepted_answers: string[];
+  case_sensitive: boolean;
+  explanation: string | null;
+  updated_at: string;
+};
+
+export type AssessmentAttemptRow = {
   id: string;
   user_id: string;
-  quiz_id: string;
-  answers: Json;
-  score: number | null;
-  max_score: number | null;
+  assessment_id: string;
+  attempt_number: number;
+  status: AttemptStatus;
+  points_earned: number | null;
+  points_available: number | null;
   percent: number | null;
   passed: boolean | null;
   started_at: string;
+  expires_at: string | null;
   submitted_at: string | null;
+  submission_reason: "learner" | "time_limit" | null;
   created_at: string;
+  updated_at: string;
 };
 
 export type ExerciseRow = Timestamps &
@@ -342,9 +376,11 @@ export type Database = {
       module_prerequisites: TableDef<ModulePrerequisiteRow, "module_id" | "required_module_id">;
       lessons: TableDef<LessonRow, "module_id" | "slug" | "title">;
       lesson_resources: TableDef<LessonResourceRow, "lesson_id" | "title" | "resource_type">;
-      quizzes: TableDef<QuizRow, "title">;
-      quiz_questions: TableDef<QuizQuestionRow, "quiz_id" | "prompt">;
-      quiz_attempts: TableDef<QuizAttemptRow, "user_id" | "quiz_id">;
+      assessments: TableDef<AssessmentRow, "title">;
+      assessment_questions: TableDef<AssessmentQuestionRow, "assessment_id" | "prompt">;
+      assessment_question_options: TableDef<AssessmentQuestionOptionRow, "question_id" | "option_text">;
+      assessment_question_keys: TableDef<AssessmentQuestionKeyRow, "question_id">;
+      assessment_attempts: TableDef<AssessmentAttemptRow, "user_id" | "assessment_id" | "attempt_number">;
       exercises: TableDef<ExerciseRow, "title">;
       projects: TableDef<ProjectRow, "path_id" | "slug" | "title">;
       project_submissions: TableDef<ProjectSubmissionRow, "project_id">;
@@ -369,6 +405,10 @@ export type Database = {
       start_lesson: { Args: { p_lesson_id: string }; Returns: ProgressStatus };
       complete_lesson: { Args: { p_lesson_id: string }; Returns: Json };
       can_access_lesson: { Args: { p_user_id: string; p_lesson_id: string }; Returns: boolean };
+      start_assessment_attempt: { Args: { p_assessment_id: string }; Returns: string };
+      save_assessment_answer: { Args: { p_attempt_question_id: string; p_option_ids: string[] | null; p_text: string | null }; Returns: Json };
+      submit_assessment_attempt: { Args: { p_attempt_id: string }; Returns: Json };
+      get_assessment_attempt: { Args: { p_attempt_id: string }; Returns: Json };
       get_learning_summary: { Args: Record<PropertyKey, never>; Returns: LearningSummaryRow[] };
       ensure_profile: { Args: Record<PropertyKey, never>; Returns: undefined };
       complete_onboarding: { Args: Record<PropertyKey, never>; Returns: Json };
@@ -382,6 +422,8 @@ export type Database = {
       progress_status: ProgressStatus;
       enrolment_status: EnrolmentStatus;
       question_type: QuestionType;
+      assessment_type: AssessmentType;
+      attempt_status: AttemptStatus;
       exercise_type: ExerciseType;
       submission_status: SubmissionStatus;
       xp_source: XpSource;

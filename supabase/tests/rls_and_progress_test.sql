@@ -32,6 +32,24 @@ begin
   end if;
   raise exception 'FAILED: % (statement succeeded, % rows)', label, n;
 end $$;
+
+-- Test helper: fills an attempt's answers from its protected snapshot (runs as the test
+-- owner, so it bypasses RLS like a person who knows the answers would type them).
+-- mode: 'correct' | 'wrong'. p_match limits it to questions whose prompt matches (ILIKE).
+create or replace function tests.answer(p_attempt uuid, p_mode text, p_match text default '%') returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  update public.assessment_attempt_questions q set
+    selected_option_ids = case
+      when q.question_type = 'short_answer' then '{}'
+      when p_mode = 'correct' then q.correct_option_ids
+      else array[(select (o ->> 'id')::uuid from jsonb_array_elements(q.options) o
+                  where not ((o ->> 'id')::uuid = any (q.correct_option_ids)) limit 1)] end,
+    text_response = case when q.question_type <> 'short_answer' then null
+                         when p_mode = 'correct' then q.accepted_answers[1] else 'not the answer' end,
+    answered_at = now()
+  where q.attempt_id = p_attempt and q.prompt ilike p_match;
+end $$;
 grant execute on all functions in schema tests to anon, authenticated;
 
 -- Test users ------------------------------------------------------------------------
@@ -50,11 +68,11 @@ begin;
 set local role anon;
 select tests.ok((select count(*) = 1 from public.learning_paths), 'anon sees the published path');
 select tests.ok((select count(*) = 5 from public.courses), 'anon sees published courses');
-select tests.ok((select count(*) = 18 from public.lessons), 'anon sees the 18 published lessons');
+select tests.ok((select count(*) = 20 from public.lessons), 'anon sees the 20 published lessons');
 select tests.ok((select count(*) = 0 from public.lessons where status = 'draft'), 'anon cannot see draft lessons');
 select tests.ok((select count(*) = 0 from public.profiles), 'anon cannot read profiles');
-select tests.ok((select count(*) = 0 from public.quiz_question_keys), 'anon cannot read quiz answer keys');
-select tests.ok((select count(*) = 0 from public.quizzes), 'quizzes require sign-in');
+select tests.ok((select count(*) = 0 from public.assessment_question_keys), 'anon cannot read assessment answer keys');
+select tests.ok((select count(*) = 0 from public.assessments), 'assessments require sign-in');
 select tests.denied($$update public.lessons set title = 'hacked'$$, 'anon cannot edit lessons', true);
 select tests.denied($$select public.complete_lesson((select id from public.lessons limit 1))$$, 'anon cannot call complete_lesson');
 commit;
@@ -96,7 +114,7 @@ select tests.ok((select (public.complete_lesson(id) ->> 'already_completed')::bo
 select tests.ok((select count(*) = 1 from public.lesson_progress where lesson_id = (select id from public.lessons where slug = 'what-is-data-analysis')), 'repeat completion keeps a single progress row');
 select tests.ok(public.start_lesson((select id from public.lessons where slug = 'what-is-data-analysis')) = 'completed', 'revisiting never downgrades a completed lesson');
 select tests.ok((select total_xp = 0 and lessons_completed = 1 and achievements_earned = 0 from public.get_learning_summary()), 'Phase 4: completion awards no XP or achievements (later phase)');
-select tests.ok((select completed_lessons = 1 and total_lessons = 7 and status = 'in_progress' from public.course_progress), 'course progress counts published required lessons only');
+select tests.ok((select completed_lessons = 1 and total_lessons = 8 and status = 'in_progress' from public.course_progress), 'course progress counts published required lessons only');
 select tests.denied($$select public.complete_lesson((select id from public.lessons where slug = 'grouping-and-aggregation'))$$, 'cannot complete a draft lesson');
 commit;
 
@@ -109,7 +127,11 @@ set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000a","r
 select tests.denied($$select public.complete_lesson((select id from public.lessons where slug = 'navigating-workbooks'))$$, 'Excel is locked until Data Fundamentals is complete');
 select public.complete_lesson(l.id)
 from public.lessons l join public.modules m on m.id = l.module_id join public.courses c on c.id = m.course_id
-where c.slug = 'data-fundamentals' order by m.sort_order, l.sort_order;
+where c.slug = 'data-fundamentals' and l.completion_type = 'manual' order by m.sort_order, l.sort_order;
+select tests.ok((select cp.status = 'in_progress' from public.course_progress cp join public.courses c on c.id = cp.course_id where c.slug = 'data-fundamentals'), 'Data Fundamentals stays incomplete until its knowledge check is passed');
+create temp table t_alice_attempt as select public.start_assessment_attempt(id) as id from public.assessments where title = 'Data Fundamentals Knowledge Check';
+select tests.answer((select id from t_alice_attempt), 'correct');
+select public.submit_assessment_attempt((select id from t_alice_attempt));
 select tests.ok((select cp.status = 'completed' and cp.percent_complete = 100 from public.course_progress cp join public.courses c on c.id = cp.course_id where c.slug = 'data-fundamentals'), 'Data Fundamentals is complete');
 select tests.ok((select not (public.complete_lesson(id) ->> 'already_completed')::boolean from public.lessons where slug = 'navigating-workbooks'), 'Excel unlocks once its prerequisite is complete');
 select tests.ok((select count(*) = 0 from public.user_achievements) and (select count(*) = 0 from public.xp_transactions), 'no achievements or XP are awarded in Phase 4');
@@ -149,8 +171,8 @@ begin;
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000ad","role":"authenticated"}';
 select tests.ok(public.is_admin(), 'admin is recognised');
-select tests.ok((select count(*) = 19 from public.lessons), 'admin sees draft lessons too');
-select tests.ok((select count(*) = 3 from public.quiz_question_keys), 'admin can read answer keys');
+select tests.ok((select count(*) = 21 from public.lessons), 'admin sees draft lessons too');
+select tests.ok((select count(*) = 20 from public.assessment_question_keys), 'admin can read answer keys');
 select tests.ok((select count(*) = 3 from public.profiles), 'admin can list all profiles');
 update public.lessons set status = 'published' where slug = 'grouping-and-aggregation';
 select tests.ok((select published_at is not null from public.lessons where slug = 'grouping-and-aggregation'), 'publishing stamps published_at');
@@ -224,7 +246,7 @@ select tests.ok(public.prerequisites_enforced(), 'prerequisites are enforced by 
 -- Optional lessons don't count towards completion
 insert into public.lessons (module_id, slug, title, status, is_required, created_by)
 select id, 'optional-extra', 'Optional extra', 'published', false, null from public.modules where slug = 'introduction-to-data-analysis';
-select tests.ok((select count(*) = 7 from public.course_lesson_ids((select id from public.courses where slug = 'data-fundamentals'))), 'optional lessons are excluded from course totals');
+select tests.ok((select count(*) = 8 from public.course_lesson_ids((select id from public.courses where slug = 'data-fundamentals'))), 'optional lessons are excluded from course totals');
 select tests.ok(public.is_course_completed('00000000-0000-0000-0000-00000000000a', (select id from public.courses where slug = 'data-fundamentals')), 'Alice''s completed course stays complete after an optional lesson is added');
 
 -- A course with no required lessons doesn't block the next course
@@ -317,5 +339,140 @@ select tests.ok((select count(*) = 0 from storage.objects where bucket_id = 'lea
 commit;
 
 select tests.denied($$delete from public.lessons where slug = 'what-is-data-analysis'$$, 'a lesson with learner progress cannot be hard-deleted');
+
+
+-- =====================================================================================
+-- Phase 5: assessment engine
+-- =====================================================================================
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-0000000000f1', 'frank@example.test', '{"first_name":"Frank","last_name":"Quiz"}');
+update public.profiles set onboarding_completed = true, onboarding_completed_at = now() where id = '00000000-0000-0000-0000-0000000000f1';
+insert into public.enrolments (user_id, path_id) select '00000000-0000-0000-0000-0000000000f1', id from public.learning_paths where slug = 'data-analyst';
+
+-- Test-only assessments: an optional, timed one with 2 attempts and hidden feedback; a draft;
+-- an invalid one; and one with no questions.
+insert into public.assessments (lesson_id, title, assessment_type, pass_mark_percent, max_attempts, time_limit_seconds,
+       show_answers_after_submission, show_explanations, required_for_completion, status, created_by)
+select id, t.title, 'quiz', 50, t.max_attempts, t.time_limit, false, false, false, 'draft', null
+from public.lessons, (values ('Timed practice', 2, 60), ('Draft quiz', null, null), ('Broken quiz', null, null), ('Empty quiz', null, null)) as t(title, max_attempts, time_limit)
+where slug = 'what-is-data-analysis';
+insert into public.assessment_questions (assessment_id, question_type, prompt, points, sort_order)
+select id, 'single_choice', 'Pick B', 1, 1 from public.assessments where title in ('Timed practice', 'Draft quiz', 'Broken quiz');
+insert into public.assessment_question_options (question_id, option_text, sort_order)
+select q.id, x.t, x.o from public.assessment_questions q, (values ('A', 1), ('B', 2)) x(t, o) where q.prompt = 'Pick B';
+insert into public.assessment_question_keys (question_id, correct_option_ids, explanation)
+select q.id, case when a.title = 'Broken quiz' then array(select id from public.assessment_question_options where question_id = q.id)
+                  else array(select id from public.assessment_question_options where question_id = q.id and option_text = 'B') end,
+       'B is right'
+from public.assessment_questions q join public.assessments a on a.id = q.assessment_id where q.prompt = 'Pick B';
+update public.assessments set status = 'published' where title = 'Timed practice';
+select tests.denied($$update public.assessments set status = 'published' where title = 'Broken quiz'$$, 'a single-choice question with two correct options blocks publishing');
+select tests.denied($$update public.assessments set status = 'published' where title = 'Empty quiz'$$, 'an assessment without questions cannot be published');
+select tests.ok(cardinality(public.assessment_problems((select id from public.assessments where title = 'Data Fundamentals Knowledge Check'))) = 0, 'seeded knowledge check is valid');
+select tests.ok(not exists (select 1 from information_schema.columns where table_name = 'assessment_question_options' and column_name ilike '%correct%'), 'learner-readable options table holds no correctness data');
+
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000f1","role":"authenticated"}';
+select tests.ok((select count(*) = 0 from public.assessment_question_keys), 'learners cannot read answer keys');
+select tests.ok((select count(*) = 0 from public.assessment_attempt_questions), 'learners cannot read attempt snapshots directly');
+select tests.ok((select count(*) = 10 from public.assessment_questions q join public.assessments a on a.id = q.assessment_id where a.title = 'Data Fundamentals Knowledge Check'), 'learners can read published question wording');
+select tests.ok((select count(*) = 0 from public.assessments where title = 'Draft quiz'), 'draft assessments are invisible to learners');
+select tests.denied($$select public.start_assessment_attempt((select id from public.assessments where title = 'Draft quiz'))$$, 'cannot start an unpublished assessment (direct id)');
+select tests.denied($$select public.start_assessment_attempt((select id from public.assessments where title = 'SQL Basics Knowledge Check'))$$, 'cannot start an assessment in a locked course');
+select tests.denied($$insert into public.assessment_attempts (user_id, assessment_id, attempt_number, status) select auth.uid(), id, 1, 'in_progress' from public.assessments where title = 'Data Fundamentals Knowledge Check'$$, 'learners cannot create attempts directly');
+select tests.denied($$update public.assessments set pass_mark_percent = 0$$, 'learners cannot change pass marks', true);
+select tests.denied($$select public.finalize_assessment_attempt(gen_random_uuid(), 'learner')$$, 'learners cannot call the internal scoring function');
+
+-- Attempt 1: start, resume, stable order, no answer leakage, save validation, fail
+create temp table t_a1 as select public.start_assessment_attempt(id) as id from public.assessments where title = 'Data Fundamentals Knowledge Check';
+select tests.ok((select public.start_assessment_attempt(id) = (select id from t_a1) from public.assessments where title = 'Data Fundamentals Knowledge Check'), 'starting again resumes the active attempt (refresh-safe)');
+select tests.ok((select count(*) = 1 and max(attempt_number) = 1 from public.assessment_attempts where user_id = auth.uid()), 'one attempt, numbered 1');
+create temp table t_g1 as select public.get_assessment_attempt((select id from t_a1)) as j;
+select tests.ok((select jsonb_array_length(j -> 'questions') = 10 from t_g1), 'the attempt presents 10 questions');
+select tests.ok((select bool_and(not (q ?| array['correct_option_ids', 'accepted_answer', 'explanation', 'is_correct', 'points_earned'])) from t_g1, jsonb_array_elements(j -> 'questions') q)
+                 and (select (j -> 'questions')::text not like '%Every analysis starts%' from t_g1),
+                'before submission the attempt payload contains no answers, keys or explanations');
+select tests.ok((select (select jsonb_agg(q -> 'id') from jsonb_array_elements(j -> 'questions') q) = (select jsonb_agg(q -> 'id') from jsonb_array_elements(public.get_assessment_attempt((select id from t_a1)) -> 'questions') q) from t_g1),
+                'question order is stable within an attempt');
+select tests.ok((select (select jsonb_agg(q -> 'options') from jsonb_array_elements(j -> 'questions') q) = (select jsonb_agg(q -> 'options') from jsonb_array_elements(public.get_assessment_attempt((select id from t_a1)) -> 'questions') q) from t_g1),
+                'option order is stable within an attempt');
+create temp table t_q as select (q ->> 'id')::uuid as id, q ->> 'question_type' as qtype, q -> 'options' as options from t_g1, jsonb_array_elements(j -> 'questions') q;
+select tests.denied($$select public.save_assessment_answer((select id from t_q where qtype = 'single_choice' limit 1), array[gen_random_uuid()], null)$$, 'saving an option from another question is rejected');
+select tests.denied($$select public.save_assessment_answer((select id from t_q where qtype = 'single_choice' limit 1), (select array_agg((o ->> 'id')::uuid) from t_q, jsonb_array_elements(options) o where t_q.id = (select id from t_q where qtype = 'single_choice' limit 1)), null)$$, 'single-choice questions accept only one option');
+select tests.ok((select (public.save_assessment_answer(id, array[(options -> 0 ->> 'id')::uuid], null) ->> 'saved')::boolean from t_q where qtype = 'single_choice' limit 1), 'a learner can save an answer');
+select tests.ok((select (public.save_assessment_answer(id, null, '  hello  ') ->> 'answered')::boolean from t_q where qtype = 'short_answer' limit 1), 'a short answer can be saved');
+select tests.ok((select (q ->> 'answered')::boolean and q ->> 'text_response' = 'hello' from jsonb_array_elements(public.get_assessment_attempt((select id from t_a1)) -> 'questions') q where (q ->> 'id')::uuid = (select id from t_q where qtype = 'short_answer' limit 1)), 'saved answers are restored (trimmed)');
+select tests.answer((select id from t_a1), 'wrong');
+create temp table t_r1 as select public.submit_assessment_attempt((select id from t_a1)) as r;
+select tests.ok((select not (r ->> 'passed')::boolean and (r ->> 'percent')::numeric = 0 and (r ->> 'points_available')::int = 12 from t_r1), 'all-wrong attempt: 0/12, failed (server scored)');
+select tests.ok((select not exists (select 1 from public.lesson_progress lp join public.lessons l on l.id = lp.lesson_id where lp.user_id = auth.uid() and l.slug = 'data-fundamentals-knowledge-check' and lp.status = 'completed')), 'a failed required assessment leaves its lesson incomplete');
+select tests.ok((select (public.submit_assessment_attempt((select id from t_a1)) ->> 'already_submitted')::boolean), 'submitting twice is idempotent');
+select tests.ok((select count(*) = 1 from public.assessment_attempts where user_id = auth.uid() and status = 'submitted'), 'double submission keeps one result');
+select tests.denied($$select public.save_assessment_answer((select id from t_q limit 1), null, 'x')$$, 'answers cannot change after submission');
+select tests.denied($$update public.assessment_attempts set passed = true, percent = 100$$, 'learners cannot set passed or score on their attempts', true);
+select tests.ok((select not passed from public.assessment_attempts where id = (select id from t_a1)), 'the failed result is unchanged');
+select tests.ok((select (q ? 'correct_option_ids') and (q ? 'explanation') and (q ? 'is_correct') from jsonb_array_elements(public.get_assessment_attempt((select id from t_a1)) -> 'questions') q limit 1), 'after submission, review shows answers and explanations when the assessment allows it');
+
+-- Attempt 2: weighted points, 8/12 = 66.67% fails
+create temp table t_a2 as select public.start_assessment_attempt(id) as id from public.assessments where title = 'Data Fundamentals Knowledge Check';
+select tests.ok((select attempt_number = 2 from public.assessment_attempts where id = (select id from t_a2)), 'a retake is attempt 2 with a new id');
+select tests.ok((select (select string_agg(q ->> 'prompt', '|' order by (q ->> 'position')::int) from jsonb_array_elements(public.get_assessment_attempt((select id from t_a1)) -> 'questions') q)
+                    <> (select string_agg(q ->> 'prompt', '|' order by (q ->> 'position')::int) from jsonb_array_elements(public.get_assessment_attempt((select id from t_a2)) -> 'questions') q)),
+                'shuffled question order differs between attempts');
+select tests.answer((select id from t_a2), 'correct');
+select tests.answer((select id from t_a2), 'wrong', '%Select all that apply%');
+select tests.ok((select (r ->> 'points_earned')::int = 8 and (r ->> 'percent')::numeric = 66.67 and not (r ->> 'passed')::boolean from (select public.submit_assessment_attempt((select id from t_a2)) r) x), 'weighted scoring: 8/12 points = 66.67%, below 70% fails');
+
+-- Attempt 3: short-answer normalisation, 11/12 passes and completes the lesson
+create temp table t_a3 as select public.start_assessment_attempt(id) as id from public.assessments where title = 'Data Fundamentals Knowledge Check';
+select tests.answer((select id from t_a3), 'correct');
+create temp table t_q3 as select (x ->> 'id')::uuid as id, x ->> 'prompt' as prompt, x -> 'options' as options from jsonb_array_elements(public.get_assessment_attempt((select id from t_a3)) -> 'questions') x;
+select public.save_assessment_answer(id, null, '  KEY performance   Indicator ') from t_q3 where prompt like 'What does the abbreviation KPI%';
+select public.save_assessment_answer(id, null, 'integer') from t_q3 where prompt like 'A column that only holds%';
+create temp table t_r3 as select public.submit_assessment_attempt((select id from t_a3)) as r;
+select tests.ok((select (r ->> 'points_earned')::int = 11 and (r ->> 'passed')::boolean and (r ->> 'lesson_completed')::boolean from t_r3), 'case/space-insensitive short answer accepted, wrong one rejected: 11/12 passes');
+select tests.ok((select count(*) = 1 from public.lesson_progress lp join public.lessons l on l.id = lp.lesson_id where lp.user_id = auth.uid() and l.slug = 'data-fundamentals-knowledge-check' and lp.status = 'completed'), 'passing the required assessment completes its lesson');
+select tests.ok((select completed_lessons = 1 from public.course_progress cp join public.courses c on c.id = cp.course_id where cp.user_id = auth.uid() and c.slug = 'data-fundamentals'), 'course progress counts the assessment lesson');
+
+-- Attempt 4: a later low score doesn't undo the pass
+create temp table t_a4 as select public.start_assessment_attempt(id) as id from public.assessments where title = 'Data Fundamentals Knowledge Check';
+select tests.answer((select id from t_a4), 'wrong');
+select public.submit_assessment_attempt((select id from t_a4));
+select tests.ok((select count(*) = 1 from public.lesson_progress lp join public.lessons l on l.id = lp.lesson_id where lp.user_id = auth.uid() and l.slug = 'data-fundamentals-knowledge-check' and lp.status = 'completed'), 'a later failed retake keeps the lesson completed');
+select tests.ok((select max(percent) = 91.67 and count(*) = 4 from public.assessment_attempts where user_id = auth.uid()), 'all attempts are kept; best score is 91.67%');
+
+-- Optional, timed, limited assessment with hidden feedback
+create temp table t_t1 as select public.start_assessment_attempt(id) as id from public.assessments where title = 'Timed practice';
+select tests.ok((select expires_at between now() + interval '59 seconds' and now() + interval '61 seconds' from public.assessment_attempts where id = (select id from t_t1)), 'timed attempt expiry comes from the server start time');
+select tests.answer((select id from t_t1), 'correct');
+select tests.ok((select (r ->> 'passed')::boolean and not (r ->> 'lesson_completed')::boolean from (select public.submit_assessment_attempt((select id from t_t1)) r) x), 'passing an optional quiz on a manual lesson doesn''t complete the lesson');
+select tests.ok((select not (q ? 'correct_option_ids') and not (q ? 'explanation') and (q ? 'is_correct') from jsonb_array_elements(public.get_assessment_attempt((select id from t_t1)) -> 'questions') q limit 1), 'hidden feedback settings are enforced by the server');
+create temp table t_t2 as select public.start_assessment_attempt(id) as id from public.assessments where title = 'Timed practice';
+create temp table t_t2_pre as select id from t_t2;
+create temp table t_qt as select (x ->> 'id')::uuid as id, x -> 'options' as options from jsonb_array_elements((select public.get_assessment_attempt(id) from t_t2_pre) -> 'questions') x;
+commit;
+
+-- time passes (simulated by moving the attempt's expiry into the past)
+update public.assessment_attempts set expires_at = now() - interval '1 minute' where id = (select id from t_t2);
+
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000f1","role":"authenticated"}';
+select tests.ok((select (public.save_assessment_answer(id, array[(options -> 0 ->> 'id')::uuid], null) ->> 'expired')::boolean from t_qt limit 1),
+                'answers after the time limit are refused and the attempt is auto-submitted');
+select tests.ok((select status = 'submitted' and submission_reason = 'time_limit' from public.assessment_attempts where id = (select id from t_t2)), 'expired attempt is scored with reason time_limit');
+select tests.denied($$select public.start_assessment_attempt((select id from public.assessments where title = 'Timed practice'))$$, 'max attempts (2) cannot be exceeded');
+commit;
+
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated"}';
+select tests.ok((select count(*) = 0 from public.assessment_attempts), 'Bob cannot see Frank''s attempts');
+select tests.denied($$select public.get_assessment_attempt((select id from t_a1))$$, 'Bob cannot open Frank''s result by id');
+select tests.denied($$select public.submit_assessment_attempt((select id from t_a3))$$, 'Bob cannot submit Frank''s attempt');
+select tests.denied($$select public.save_assessment_answer((select id from t_q limit 1), null, 'x')$$, 'Bob cannot answer Frank''s attempt');
+select tests.denied($$select public.start_assessment_attempt((select id from public.assessments where title = 'Data Fundamentals Knowledge Check'))$$, 'an unenrolled learner cannot start an assessment');
+commit;
 
 \echo 'ALL RLS & PROGRESS TESTS PASSED'

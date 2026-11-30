@@ -24,11 +24,14 @@ export function CourseContents({
   course,
   progress,
   currentLessonId,
+  notes = {},
 }: {
   pathSlug: string;
   course: CourseOutline;
   progress: PathProgress;
   currentLessonId: string;
+  /** Extra per-lesson status, e.g. assessment state ("Passed · best 92%"). */
+  notes?: Record<string, string>;
 }) {
   return (
     <ol className="m-0 grid list-none gap-4 p-0">
@@ -55,6 +58,7 @@ export function CourseContents({
                       <span className="min-w-0 flex-1 text-sm leading-snug">
                         {lesson.title}
                         {!lesson.isRequired && <span className="text-subtle"> · optional</span>}
+                        {notes[lesson.id] && <span className="block text-xs text-subtle">{notes[lesson.id]}</span>}
                       </span>
                       <span className="sr-only">({STATE_TEXT[state]})</span>
                     </>

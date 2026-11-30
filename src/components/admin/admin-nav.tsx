@@ -9,7 +9,7 @@ const ITEMS = [
   { href: "/admin/courses", label: "Courses" },
   { href: "/admin/modules", label: "Modules" },
   { href: "/admin/lessons", label: "Lessons" },
-  { href: "/admin/quizzes", label: "Quizzes" },
+  { href: "/admin/assessments", label: "Assessments" },
   { href: "/admin/projects", label: "Projects" },
   { href: "/admin/users", label: "Users" },
 ];

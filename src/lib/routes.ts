@@ -15,6 +15,12 @@ export const routes = {
   learnCourse: (path: string, course: string) => `/learn/${path}/${course}`,
   learnModule: (path: string, course: string, mod: string) => `/learn/${path}/${course}/${mod}`,
   lesson: (path: string, course: string, mod: string, lesson: string) => `/learn/${path}/${course}/${mod}/${lesson}`,
+  /** An assessment attempt being taken (start/resume lands here). */
+  assessmentAttempt: (path: string, course: string, mod: string, lesson: string, attemptId: string) =>
+    `/learn/${path}/${course}/${mod}/${lesson}/assessment/${attemptId}`,
+  /** The result / review of a submitted attempt. */
+  assessmentResult: (path: string, course: string, mod: string, lesson: string, attemptId: string) =>
+    `/learn/${path}/${course}/${mod}/${lesson}/assessment/results/${attemptId}`,
   practice: "/practice",
   projects: "/projects",
   profile: "/profile",
