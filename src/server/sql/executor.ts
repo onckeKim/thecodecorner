@@ -16,9 +16,15 @@ import { toCell, type ExecResult } from "../../lib/sql/result.ts";
  * (Node-only: uses worker_threads, so it can never be bundled for the browser.)
  */
 
-const require = createRequire(import.meta.url);
-// The inline build embeds the .wasm binary, so nothing has to be located on disk at runtime.
-const SQL_JS_PATH = require.resolve("sql.js/dist/sql-wasm-inline.js");
+// The inline build embeds the .wasm binary, so only this one JS file is needed at runtime.
+// It is resolved from the project root at runtime (not via a static require.resolve, which
+// the bundler would rewrite); next.config.ts ships the file with the serverless functions.
+const SQL_JS_ENTRY = ["sql.js", "dist", "sql-wasm-inline.js"].join("/");
+let sqlJsPath: string | null = null;
+function resolveSqlJs(): string {
+  if (!sqlJsPath) sqlJsPath = createRequire(`${process.cwd()}/package.json`).resolve(SQL_JS_ENTRY);
+  return sqlJsPath;
+}
 
 const WORKER_SOURCE = `
 const { parentPort, workerData } = require("node:worker_threads");
@@ -59,12 +65,18 @@ export function executeSandboxed(
   query: string,
   { timeoutMs = SQL_LIMITS.serverTimeoutMs, maxRows = SQL_LIMITS.maxGradingRows, startupMs = 5000 } = {},
 ): Promise<ExecResult> {
+  let enginePath: string;
+  try {
+    enginePath = resolveSqlJs();
+  } catch {
+    return Promise.resolve({ ok: false, kind: "unavailable", message: "engine not found" });
+  }
   return new Promise((resolve) => {
     let settled = false;
     let timer: ReturnType<typeof setTimeout>;
     const worker = new Worker(WORKER_SOURCE, {
       eval: true,
-      workerData: { sqlJsPath: SQL_JS_PATH, datasetSql, query, maxRows },
+      workerData: { sqlJsPath: enginePath, datasetSql, query, maxRows },
       resourceLimits: { maxOldGenerationSizeMb: 128, maxYoungGenerationSizeMb: 32 },
       env: {}, // no environment variables (and so no secrets) inside the sandbox
     });
@@ -86,7 +98,7 @@ export function executeSandboxed(
       const r = m as ExecResult;
       finish(r.ok ? { ...r, rows: r.rows.map((row) => row.map((v: unknown) => toCell(v))) } : r);
     });
-    worker.once("error", () => finish({ ok: false, kind: "unavailable", message: "worker" }));
+    worker.once("error", (e) => finish({ ok: false, kind: "unavailable", message: `worker: ${e instanceof Error ? e.message : String(e)}` }));
     worker.once("exit", () => finish({ ok: false, kind: "unavailable", message: "exit" }));
   });
 }

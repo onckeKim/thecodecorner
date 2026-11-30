@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
 
 import { CodeBlock } from "@/components/curriculum/code-block";
+import { InlineText } from "@/components/curriculum/inline-text";
 import { Callout } from "@/components/ui/callout";
 import type { DatasetInfo } from "@/lib/sql/types";
 import { getSolutionAction, revealHintAction, submitSqlChallengeAction, type SubmitChallengeResult } from "@/server/sql/actions";
@@ -103,7 +104,7 @@ export function ChallengeView(p: Props) {
           {shown === 0 && <p className="m-0 text-sm text-muted">Stuck? Reveal hints one at a time. Using hints never affects whether you pass.</p>}
           <ol className="m-0 grid list-none gap-2 p-0">
             {p.hints.slice(0, shown).map((h, i) => (
-              <li key={h.id} className="callout callout--hint"><strong>Hint {i + 1}.</strong> {h.text}</li>
+              <li key={h.id} className="callout callout--hint"><strong>Hint {i + 1}.</strong> <InlineText text={h.text} /></li>
             ))}
           </ol>
           {shown < p.hints.length && (
