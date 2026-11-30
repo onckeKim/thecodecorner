@@ -7,7 +7,7 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { themeInitScript } from "@/components/layout/theme";
 
 export const metadata: Metadata = {
-  title: { default: "The Code Corner", template: "%s · The Code Corner" },
+  title: { default: "The Code Corner", template: "%s | The Code Corner" },
   description:
     "Build practical technology skills through structured learning paths, hands-on lessons, exercises and real-world projects.",
 };

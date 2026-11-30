@@ -26,7 +26,7 @@ Then set up the database ([Supabase setup](#supabase-setup)) and make yourself a
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | ESLint (Next.js core-web-vitals + TypeScript rules) |
 | `npm test` | Unit tests for progress/lock logic, content parsing and redirect safety |
-| `npm run test:db` | Migrations + seed + 93 RLS/progress/onboarding checks on a plain PostgreSQL server ([details](supabase/tests/README.md)) |
+| `npm run test:db` | Migrations + seed + 112 RLS/progress/onboarding/lesson-engine checks on a plain PostgreSQL server ([details](supabase/tests/README.md)) |
 | `npm run check` | typecheck + lint + build |
 
 ## Environment variables
@@ -56,7 +56,9 @@ to Supabase → Authentication → URL Configuration → Redirect URLs.
    - Dashboard → SQL Editor: run each file in `supabase/migrations/` in order.
    (Already applied to the `thecodecorner` project, together with the seed.)
 2. **Load the demo curriculum** (development only): run `supabase/seed.sql` in the SQL Editor.
-   It's safe to re-run. It switches prerequisites **off** so every course can be tested.
+   It's safe to re-run (it refreshes the demo lessons' content and order).
+   Then upload the demo resource files: `ADMIN_EMAIL=… ADMIN_PASSWORD=… node --env-file=.env.local scripts/upload-dev-resources.mjs`
+   (an admin account is needed; the files are in `supabase/dev/resources/`).
 3. **Auth settings** (Dashboard → Authentication). See [Authentication setup](#authentication-setup) below.
 4. **Make yourself an admin** after registering through the site:
    ```sql
@@ -131,6 +133,32 @@ can't be opened or completed by changing URLs or sending API requests.
 `DemoLearner123`) at different stages of the path (new, returning, first course done, path
 done, missing enrolment, onboarding unfinished). Remove them with
 `delete from auth.users where email like 'demo-%@thecodecorner.test';`.
+
+## Lesson engine (Phase 4)
+
+The engine is path-agnostic: everything comes from the curriculum tables, so a new path only
+needs content.
+
+- **Routes**: `/learn/[path]/[course]` and `/learn/[path]/[course]/[module]/[lesson]`. Slugs are
+  resolved through the whole hierarchy (`src/lib/curriculum/navigation.ts`), so a lesson under
+  the wrong module or course is a 404.
+- **Content**: `lessons.content` is an ordered JSON array of typed blocks validated with zod
+  (`src/lib/content/blocks.ts`): heading, paragraph (inline `**bold**`, `*italic*`, `` `code` ``),
+  list, callout, code, table, key_terms, example, image, video, link, resources. Content is never
+  rendered as HTML; URLs must be https; videos embed only from YouTube (nocookie) / Vimeo by id.
+  Invalid blocks are skipped; a lesson with no valid blocks shows a "coming soon" state and can't be completed.
+- **Lesson types**: reading, video, practical, resource, mixed (exercise/quiz/project reserved).
+  **Completion strategy**: `lessons.completion_type` (manual / assessment / challenge / project);
+  only manual lessons can be completed with "Mark as complete".
+- **Progress**: `start_lesson()` creates one row per learner + lesson (`started_at`) and refreshes
+  `last_viewed_at` at most once a minute; `complete_lesson()` is idempotent (advisory lock, keeps
+  the original `completed_at`). Module/course/path progress is derived by `computePathProgress()`.
+- **Navigation**: previous/next follow curriculum order across modules and courses; a next lesson in
+  a locked course is shown but not linked. Completing a course shows a hand-off (continue / roadmap /
+  review); the last lesson of the path shows a path-complete state.
+- **Resources**: `lesson_resources` (file or link, format, MIME type, size). Files live in the private
+  `learning-resources` bucket; `/downloads/[id]` checks access and redirects to a 60-second signed URL.
+  The storage policy only allows downloads of files attached to lessons the learner can access.
 
 ## Architecture
 

@@ -69,7 +69,7 @@ end $$;
 
 do $$
 declare u uuid;
-  df text[] := array['what-is-data-analysis','what-does-a-data-analyst-do','understanding-datasets','understanding-kpis','data-quality-basics','structured-vs-unstructured-data'];
+  df text[] := array['what-is-data-analysis','what-does-a-data-analyst-do','understanding-datasets','understanding-kpis','data-quality-basics','structured-vs-unstructured-data','data-types'];
   all_lessons text[];
 begin
   select array_agg(l.slug) into all_lessons

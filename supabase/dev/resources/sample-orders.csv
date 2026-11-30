@@ -1,0 +1,13 @@
+order_id,order_date,customer,region,product,quantity,amount
+1001,2024-03-01,Northwind Cafe,North,Coffee beans 1kg,4,120.50
+1002,2024-03-01,Atlas Books,South,Notebook pack,10,89.00
+1003,2024-03-02,Harbor & Co,North,Espresso machine,1,240.00
+1004,2024-03-02,Juniper Studio,East,Notebook pack,5,44.50
+1005,2024-03-03,Atlas Books,South,Pens (box),20,36.00
+1006,2024-03-04,Maple Bakery,,Coffee beans 1kg,6,180.75
+1007,2024-03-05,Northwind Cafe,North,Paper cups (500),2,58.00
+1007,2024-03-05,Northwind Cafe,North,Paper cups (500),2,58.00
+1008,2024-03-06,Harbor & Co,North,Coffee beans 1kg,3,90.38
+1009,2024-03-07,Juniper Studio,East,Desk lamp,2,64.00
+1010,2024-03-08,Maple Bakery,West,Paper cups (500),4,116.00
+1011,2024-03-09,Atlas Books,South,Notebook pack,8,71.20

@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await params;
   const { path } = await loadLearnerPath(p.pathSlug);
   const loc = locateLesson(path, p.courseSlug, p.moduleSlug, p.lessonSlug);
-  return { title: loc ? `${loc.lesson.title} · ${loc.course.title}` : "Lesson" };
+  return { title: loc?.lesson.title ?? "Lesson" };
 }
 
 /**

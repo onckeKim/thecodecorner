@@ -320,8 +320,8 @@ on conflict (module_id, slug) do update set
 insert into public.lesson_resources (lesson_id, title, description, resource_type, resource_format, storage_path, external_url, mime_type, file_size_bytes, sort_order, created_by)
 select l.id, r.title, r.description, r.rtype, r.format, r.path, r.url, r.mime, r.size, r.ord, null
 from (values
-  ('understanding-datasets', 'Sample orders dataset', 'A small orders table (CSV) to explore in a spreadsheet.', 'file', 'csv', 'data-analyst/data-fundamentals/sample-orders.csv', null, 'text/csv', null::bigint, 1),
-  ('understanding-kpis', 'KPI cheat sheet', 'One-page summary of common KPIs and their formulas (PDF).', 'file', 'pdf', 'data-analyst/data-fundamentals/kpi-cheat-sheet.pdf', null, 'application/pdf', null::bigint, 1),
+  ('understanding-datasets', 'Sample orders dataset', 'A small orders table (CSV) to explore in a spreadsheet.', 'file', 'csv', 'data-analyst/data-fundamentals/sample-orders.csv', null, 'text/csv', 761::bigint, 1),
+  ('understanding-kpis', 'KPI cheat sheet', 'One-page summary of common KPIs and their formulas (PDF).', 'file', 'pdf', 'data-analyst/data-fundamentals/kpi-cheat-sheet.pdf', null, 'application/pdf', 28781::bigint, 1),
   ('filtering-data-with-where', 'PostgreSQL: the WHERE clause', 'Official documentation for WHERE conditions.', 'link', 'link', null, 'https://www.postgresql.org/docs/current/queries-table-expressions.html#QUERIES-WHERE', null, null::bigint, 1)
 ) as r(lesson_slug, title, description, rtype, format, path, url, mime, size, ord)
 join public.lessons l on l.slug = r.lesson_slug
