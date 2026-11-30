@@ -11,7 +11,7 @@ import { listPaths } from "@/server/curriculum/service";
 const STEPS = [
   { title: "Follow a path", body: "Each path is a structured sequence of courses, modules and short lessons, so you always know what to learn next." },
   { title: "Learn by doing", body: "Lessons pair clear explanations with real examples, exercises and quizzes that check your understanding." },
-  { title: "Track your progress", body: "Earn XP, keep your streak going and unlock achievements as you complete lessons and courses." },
+  { title: "Track your progress", body: "See every lesson and course you complete, pick up where you left off and keep to your weekly study target." },
 ];
 
 export default async function HomePage() {

@@ -157,7 +157,7 @@ export async function completeLesson(lessonId: string): Promise<CompleteLessonRe
   const { data, error } = await supabase.rpc("complete_lesson", { p_lesson_id: lessonId });
   if (error) {
     // Messages raised by the database function are written for learners.
-    const known = ["not enrolled", "locked", "not found", "Not authenticated"].some((k) => error.message.includes(k));
+    const known = ["not enrolled", "locked", "not found", "Not authenticated", "no content yet", "finishing its activity"].some((k) => error.message.includes(k));
     throw new ProgressError(known ? error.message : "Something went wrong while saving your progress.");
   }
   return parseCompleteResult(data);
@@ -165,16 +165,11 @@ export async function completeLesson(lessonId: string): Promise<CompleteLessonRe
 
 function parseCompleteResult(raw: unknown): CompleteLessonResult {
   const obj = (raw && typeof raw === "object" ? raw : {}) as Record<string, unknown>;
-  const num = (v: unknown) => (typeof v === "number" ? v : Number(v) || 0);
-  const achievements = Array.isArray(obj.new_achievements) ? obj.new_achievements : [];
   return {
     alreadyCompleted: obj.already_completed === true,
-    xpAwarded: num(obj.xp_awarded),
-    currentStreak: num(obj.current_streak),
+    moduleCompleted: obj.module_completed === true,
     courseCompleted: obj.course_completed === true,
-    coursePercent: num(obj.course_percent),
-    newAchievements: achievements
-      .filter((a): a is Record<string, unknown> => !!a && typeof a === "object")
-      .map((a) => ({ slug: String(a.slug ?? ""), title: String(a.title ?? ""), xpReward: num(a.xp_reward) })),
+    coursePercent: typeof obj.course_percent === "number" ? obj.course_percent : Number(obj.course_percent) || 0,
+    pathCompleted: obj.path_completed === true,
   };
 }

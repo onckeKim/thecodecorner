@@ -3,14 +3,19 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Breadcrumbs } from "@/components/curriculum/breadcrumbs";
-import { CompleteLessonForm } from "@/components/curriculum/complete-lesson-form";
+import { CompleteLessonForm, type CourseHandoff } from "@/components/curriculum/complete-lesson-form";
+import { CourseContents } from "@/components/curriculum/course-contents";
 import { EnrolPrompt } from "@/components/curriculum/enrol-prompt";
 import { LessonContent } from "@/components/curriculum/lesson-content";
 import { Callout } from "@/components/ui/callout";
+import { ProgressBar } from "@/components/ui/progress-bar";
+import { parseContent } from "@/lib/content/blocks";
+import { LESSON_TYPE_LABELS } from "@/lib/curriculum/labels";
+import { courseAfter, firstLessonOf, locateLesson } from "@/lib/curriculum/navigation";
 import { routes } from "@/lib/routes";
 import { formatMinutes, pluralise } from "@/lib/utils";
 import { getLessonActivities } from "@/server/assessment/service";
-import { getLessonDetail, locateLesson } from "@/server/curriculum/service";
+import { getLessonDetail, getLessonResources } from "@/server/curriculum/service";
 import { loadLearnerPath } from "@/server/progress/learner-context";
 import { recordLessonVisit } from "@/server/progress/service";
 
@@ -19,9 +24,15 @@ type Props = { params: Promise<{ pathSlug: string; courseSlug: string; moduleSlu
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = await params;
   const { path } = await loadLearnerPath(p.pathSlug);
-  return { title: locateLesson(path, p.courseSlug, p.moduleSlug, p.lessonSlug)?.lesson.title ?? "Lesson" };
+  const loc = locateLesson(path, p.courseSlug, p.moduleSlug, p.lessonSlug);
+  return { title: loc ? `${loc.lesson.title} · ${loc.course.title}` : "Lesson" };
 }
 
+/**
+ * Lesson page. Access is checked in layers: signed in + onboarded (layout and
+ * loadLearnerPath), the full slug hierarchy (locateLesson), enrolment and prerequisites
+ * (computePathProgress), and again by RLS and the start/complete database functions.
+ */
 export default async function LessonPage({ params }: Props) {
   const p = await params;
   const { path, progress, canStudy } = await loadLearnerPath(p.pathSlug);
@@ -32,6 +43,7 @@ export default async function LessonPage({ params }: Props) {
   const state = progress.lessons[lesson.id];
   const locked = state?.locked ?? false;
   const courseHref = routes.learnCourse(path.slug, course.slug);
+  const courseState = progress.courses[course.id];
 
   const crumbs = (
     <Breadcrumbs
@@ -55,7 +67,7 @@ export default async function LessonPage({ params }: Props) {
         ) : (
           <div className="grid gap-4">
             <Callout variant="hint" title="This lesson is locked." role="status">
-              Complete {progress.courses[course.id]?.blockedBy.join(" and ") || "the earlier lessons"} to unlock it.
+              Complete {courseState?.blockedBy.join(" and ") || "the earlier lessons"} to unlock it.
             </Callout>
             <div className="flex flex-wrap gap-3">
               {progress.current && (
@@ -71,29 +83,98 @@ export default async function LessonPage({ params }: Props) {
     );
   }
 
-  const [detail, activities] = await Promise.all([getLessonDetail(lesson.id), getLessonActivities(lesson.id)]);
+  const [detail, activities, resources] = await Promise.all([
+    getLessonDetail(lesson.id),
+    getLessonActivities(lesson.id),
+    getLessonResources(lesson.id),
+  ]);
   if (!detail) notFound();
 
-  // Record the visit (marks the lesson "in progress"); never downgrades completed lessons.
+  // Record the visit: creates the progress row once (started_at), keeps completion, and
+  // only refreshes the last-accessed time at most once a minute.
   const visitStatus = await recordLessonVisit(lesson.id);
   const completed = (visitStatus ?? state?.status) === "completed";
 
+  const hasContent = parseContent(detail.content).blocks.length > 0;
+  if (!hasContent) console.warn("[lesson] published lesson has no renderable content", { lessonId: lesson.id });
+  const manual = detail.completionType === "manual";
+
+  // Previous / next across modules and courses. A next lesson the learner can't open yet
+  // (e.g. the first lesson of a locked course) is shown without a link.
+  const nextLocked = loc.next ? (progress.lessons[loc.next.lessonId]?.locked ?? false) : false;
+  const nextLink = loc.next && !nextLocked ? { title: loc.next.title, href: loc.next.href } : null;
+
+  // Course hand-off once the course is complete.
+  let handoff: CourseHandoff | null = null;
+  if (courseState?.state === "completed") {
+    const nextCourse = courseAfter(path, course.id);
+    const ncState = nextCourse ? progress.courses[nextCourse.id] : undefined;
+    const ncLesson = ncState?.nextLesson;
+    handoff = {
+      courseTitle: course.title,
+      reviewHref: firstLessonOf(path, course)?.href ?? null,
+      roadmapHref: routes.learnPath(path.slug),
+      dashboardHref: routes.dashboard,
+      pathTitle: path.title,
+      pathComplete: progress.isComplete,
+      nextCourse:
+        nextCourse && ncState
+          ? {
+              title: nextCourse.title,
+              href: ncLesson
+                ? routes.lesson(path.slug, ncLesson.courseSlug, ncLesson.moduleSlug, ncLesson.lessonSlug)
+                : (firstLessonOf(path, nextCourse)?.href ?? null),
+              locked: ncState.locked,
+              blockedBy: ncState.blockedBy,
+              hasContent: ncState.hasContent,
+            }
+          : null,
+    };
+  }
+
+  const meta = [
+    LESSON_TYPE_LABELS[lesson.lessonType],
+    formatMinutes(lesson.estimatedMinutes) && `≈ ${formatMinutes(lesson.estimatedMinutes)} (estimate)`,
+  ].filter(Boolean);
+
+  const contents = <CourseContents pathSlug={path.slug} course={course} progress={progress} currentLessonId={lesson.id} />;
+
   return (
     <div className="site-container py-10" data-topic={course.theme ?? undefined}>
-      <div className="mx-auto max-w-3xl">
-        {crumbs}
-        <article aria-labelledby="lesson-title">
-          <header className="mb-8">
-            <div className="mb-4 flex flex-wrap items-center gap-2">
-              <span className="tag tag--topic">{course.title}</span>
-              {formatMinutes(lesson.estimatedMinutes) && <span className="tag">{formatMinutes(lesson.estimatedMinutes)}</span>}
-              <span className="tag">{lesson.xpReward} XP</span>
+      {crumbs}
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start [&>*]:min-w-0">
+        <article aria-labelledby="lesson-title" className="mx-auto w-full max-w-3xl lg:mx-0">
+          <header className="mb-8 grid gap-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <Link className="tag tag--topic hover:underline" href={courseHref}>{course.title}</Link>
+              <span className="tag">{mod.title}</span>
+              {!lesson.isRequired && <span className="tag">Optional</span>}
+              {completed && (
+                <span className="tag" style={{ color: "var(--success)", background: "var(--success-soft)", borderColor: "transparent" }}>✓ Completed</span>
+              )}
             </div>
-            <h1 id="lesson-title" className="text-[clamp(1.9rem,1.3rem+2.4vw,2.75rem)]">{lesson.title}</h1>
-            {lesson.summary && <p className="mt-3 text-lg text-muted">{lesson.summary}</p>}
+            <div>
+              <p className="m-0 font-code text-xs text-subtle">
+                Lesson {loc.courseIndex} of {loc.courseTotal} in this course · {meta.join(" · ")}
+              </p>
+              <h1 id="lesson-title" className="mt-2 text-[clamp(1.9rem,1.3rem+2.4vw,2.75rem)]">{lesson.title}</h1>
+              {lesson.summary && <p className="mt-3 text-lg text-muted">{lesson.summary}</p>}
+            </div>
+            {courseState?.hasContent && (
+              <ProgressBar
+                value={courseState.percent}
+                theme={course.theme}
+                label="Course progress"
+                detail={`${courseState.completedLessons}/${courseState.totalLessons} lessons · ${courseState.percent}%`}
+              />
+            )}
+            <details className="card p-4 lg:hidden">
+              <summary className="cursor-pointer font-medium">Course contents</summary>
+              <nav aria-label="Course contents" className="mt-4">{contents}</nav>
+            </details>
           </header>
 
-          <LessonContent content={detail.content} />
+          <LessonContent content={detail.content} resources={resources} />
 
           {(activities.quizzes.length > 0 || activities.exercises.length > 0) && (
             <section aria-labelledby="practice-heading" className="mt-10">
@@ -102,7 +183,7 @@ export default async function LessonPage({ params }: Props) {
                 {activities.quizzes.map((q) => (
                   <li key={q.id} className="card flex flex-wrap items-center justify-between gap-3 p-4">
                     <span><b>Quiz:</b> {q.title} <span className="text-muted">· {pluralise(q.questionCount, "question")} · pass mark {q.passMark}%</span></span>
-                    <span className="tag whitespace-normal">Interactive quizzes arrive in Phase 2</span>
+                    <span className="tag whitespace-normal">Interactive quizzes arrive in a later phase</span>
                   </li>
                 ))}
                 {activities.exercises.map((e) => (
@@ -116,15 +197,56 @@ export default async function LessonPage({ params }: Props) {
           )}
 
           <footer className="mt-12 grid gap-6 border-t border-line pt-8">
-            <CompleteLessonForm lessonId={lesson.id} pathSlug={path.slug} alreadyCompleted={completed} next={loc.next} courseHref={courseHref} />
-            <nav aria-label="Lesson navigation" className="flex flex-wrap justify-between gap-3 text-sm">
+            <CompleteLessonForm
+              lessonId={lesson.id}
+              pathSlug={path.slug}
+              alreadyCompleted={completed}
+              canComplete={hasContent && manual}
+              blockedReason={
+                !hasContent
+                  ? "This lesson can’t be completed until its content is published."
+                  : "This lesson is completed by finishing its activity."
+              }
+              next={nextLink}
+              courseHref={courseHref}
+              handoff={handoff}
+              showHandoff={completed && loc.lastInCourse}
+            />
+            <nav aria-label="Previous and next lesson" className="grid gap-3 text-sm sm:grid-cols-2">
               {loc.previous ? (
-                <Link className="link" href={loc.previous.href}>← {loc.previous.title}</Link>
-              ) : <span />}
-              {loc.next && <Link className="link" href={loc.next.href}>{loc.next.title} →</Link>}
+                <Link className="card card--hover grid gap-0.5 p-4" href={loc.previous.href}>
+                  <span className="font-code text-xs text-subtle">← Previous{loc.previous.sameCourse ? "" : " (previous course)"}</span>
+                  <span className="font-medium text-ink">{loc.previous.title}</span>
+                </Link>
+              ) : <span className="hidden sm:block" />}
+              {loc.next &&
+                (nextLink ? (
+                  <Link className="card card--hover grid gap-0.5 p-4 text-right" href={nextLink.href}>
+                    <span className="font-code text-xs text-subtle">{loc.next.sameCourse ? "Next" : "Next course"} →</span>
+                    <span className="font-medium text-ink">{loc.next.title}</span>
+                  </Link>
+                ) : (
+                  <div className="card grid gap-0.5 p-4 text-right opacity-75">
+                    <span className="font-code text-xs text-subtle">{loc.next.sameCourse ? "Next" : "Next course"} · locked</span>
+                    <span className="font-medium text-muted">{loc.next.title}</span>
+                    <span className="text-xs text-subtle">
+                      Unlocks after {progress.courses[loc.next.courseId]?.blockedBy.join(" and ") || "the earlier lessons"}
+                    </span>
+                  </div>
+                ))}
             </nav>
           </footer>
         </article>
+
+        <aside className="hidden lg:sticky lg:top-24 lg:block" aria-label="Course contents">
+          <div className="card grid max-h-[calc(100vh-8rem)] gap-4 overflow-y-auto p-4">
+            <div className="flex items-baseline justify-between gap-2">
+              <h2 className="m-0 text-base">Course contents</h2>
+              <Link className="link text-xs" href={courseHref}>Overview</Link>
+            </div>
+            {contents}
+          </div>
+        </aside>
       </div>
     </div>
   );

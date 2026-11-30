@@ -1,10 +1,13 @@
 import { Callout } from "@/components/ui/callout";
-import { parseContent, type ContentBlock } from "@/lib/content/blocks";
+import { parseContent, videoEmbed, type ContentBlock } from "@/lib/content/blocks";
+import type { LessonResource } from "@/types/domain";
 
 import { CodeBlock } from "./code-block";
+import { ExternalLink } from "./external-link";
 import { InlineText } from "./inline-text";
+import { ResourceList } from "./resource-list";
 
-function Block({ block }: { block: ContentBlock }) {
+function Block({ block, resources }: { block: ContentBlock; resources: LessonResource[] }) {
   switch (block.type) {
     case "heading":
       return block.level === 3 ? <h3><InlineText text={block.text} /></h3> : <h2><InlineText text={block.text} /></h2>;
@@ -51,30 +54,82 @@ function Block({ block }: { block: ContentBlock }) {
           ))}
         </dl>
       );
-    case "video":
+    case "example":
       return (
-        <Callout variant="hint" title="Video.">
-          <a className="link" href={block.url} target="_blank" rel="noopener noreferrer">
-            {block.title} (opens in a new tab)
-          </a>
-        </Callout>
+        <section className="card grid gap-3" aria-label={`Example: ${block.title}`}>
+          <span className="font-code text-xs uppercase tracking-wide text-accent">Example</span>
+          <h3 className="m-0 text-base">{block.title}</h3>
+          {block.text && <p className="m-0 text-muted"><InlineText text={block.text} /></p>}
+          {block.code && <CodeBlock code={block.code.code} language={block.code.language} />}
+        </section>
       );
+    case "image":
+      return (
+        <figure className="m-0 grid gap-2">
+          {/* Stored https URL with required alt text; next/image would need every host allowlisted. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={block.src} alt={block.alt} loading="lazy" referrerPolicy="no-referrer" className="h-auto max-w-full rounded-[var(--radius)] border border-line" />
+          {block.caption && <figcaption className="font-code text-xs text-subtle">{block.caption}</figcaption>}
+        </figure>
+      );
+    case "video": {
+      const embed = videoEmbed(block.url);
+      if (!embed) {
+        // Not an allowlisted provider: never embedded, offered as an external link instead.
+        return (
+          <Callout variant="hint" title="Video.">
+            <ExternalLink href={block.url}>{block.title}</ExternalLink>
+          </Callout>
+        );
+      }
+      return (
+        <figure className="m-0 grid gap-2">
+          <div className="relative aspect-video overflow-hidden rounded-[var(--radius)] border border-line bg-page-alt">
+            <iframe
+              src={embed.src}
+              title={block.title}
+              className="absolute inset-0 size-full"
+              loading="lazy"
+              allow="encrypted-media; picture-in-picture; fullscreen"
+              referrerPolicy="strict-origin-when-cross-origin"
+              sandbox="allow-scripts allow-same-origin allow-presentation allow-popups"
+            />
+          </div>
+          <figcaption className="font-code text-xs text-subtle">{block.title}</figcaption>
+        </figure>
+      );
+    }
+    case "link":
+      return (
+        <div className="card grid gap-1 p-4">
+          <ExternalLink href={block.url} className="link font-medium">{block.title}</ExternalLink>
+          {block.description && <p className="m-0 text-sm text-muted">{block.description}</p>}
+          <span className="font-code text-xs text-subtle">{new URL(block.url).hostname}</span>
+        </div>
+      );
+    case "resources":
+      return <ResourceList resources={resources} title={block.title} />;
   }
 }
 
-/** Renders validated lesson blocks. Invalid blocks are skipped and reported once. */
-export function LessonContent({ content }: { content: unknown }) {
+/**
+ * Renders validated lesson blocks. Invalid blocks are skipped and reported once.
+ * Resources appear where a "resources" block is placed, or at the end if there is none.
+ */
+export function LessonContent({ content, resources = [] }: { content: unknown; resources?: LessonResource[] }) {
   const { blocks, invalidCount } = parseContent(content);
   if (!blocks.length) {
     return (
-      <Callout variant="hint" title="Content coming soon.">
-        This lesson doesn’t have any content yet.
+      <Callout variant="hint" title="Content coming soon." role="status">
+        This lesson doesn’t have any content yet, so it can’t be completed. Please check back later.
       </Callout>
     );
   }
+  const placed = blocks.some((b) => b.type === "resources");
   return (
     <div className="prose-lesson">
-      {blocks.map((block, i) => <Block key={i} block={block} />)}
+      {blocks.map((block, i) => <Block key={i} block={block} resources={resources} />)}
+      {!placed && <ResourceList resources={resources} />}
       {invalidCount > 0 && (
         <Callout variant="error" title="Some content couldn’t be displayed.">
           {invalidCount} block{invalidCount === 1 ? "" : "s"} in this lesson didn’t pass validation and {invalidCount === 1 ? "was" : "were"} skipped.

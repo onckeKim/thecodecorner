@@ -1,11 +1,32 @@
 import { z } from "zod";
 
 /**
- * Lesson content is stored as an ordered JSON array of typed blocks (lessons.content).
- * This schema is the contract between the database / future admin CMS and the renderer.
- * Text fields support a tiny inline syntax: **bold**, *italic* and `code`.
+ * Lesson content model.
+ *
+ * Lessons store their content as an ordered JSON array of typed blocks (lessons.content).
+ * This schema is the contract between the database / future admin CMS and the renderer:
+ * every block is validated before rendering, and invalid blocks are skipped (never trusted).
+ *
+ * Content is never rendered as HTML. Text fields support a tiny inline syntax
+ * (**bold**, *italic*, `code`) that is turned into React elements, so stored content
+ * can't inject scripts. URLs must be https, and videos only embed from an allowlist.
  */
 const text = z.string().min(1).max(10_000);
+
+/** https URLs only: blocks javascript:, data:, http: and relative tricks. */
+export const safeUrl = z
+  .string()
+  .max(2000)
+  .refine((v) => {
+    try {
+      const u = new URL(v);
+      return u.protocol === "https:" && !!u.hostname && !u.username && !u.password;
+    } catch {
+      return false;
+    }
+  }, "Must be an https URL");
+
+const codeSample = z.object({ language: z.string().max(20).default("text"), code: z.string().min(1).max(20_000) });
 
 export const headingBlock = z.object({ type: z.literal("heading"), text, level: z.union([z.literal(2), z.literal(3)]).optional() });
 export const paragraphBlock = z.object({ type: z.literal("paragraph"), text });
@@ -36,11 +57,25 @@ export const keyTermsBlock = z.object({
   type: z.literal("key_terms"),
   items: z.array(z.object({ term: z.string().min(1).max(120), definition: text })).min(1).max(50),
 });
-export const videoBlock = z.object({
-  type: z.literal("video"),
-  title: z.string().min(1).max(160),
-  url: z.url({ protocol: /^https$/ }),
+/** A worked example: title plus explanation and/or a code sample. */
+export const exampleBlock = z
+  .object({ type: z.literal("example"), title: z.string().min(1).max(160), text: text.optional(), code: codeSample.optional() })
+  .refine((b) => b.text || b.code, "An example needs text or code");
+export const imageBlock = z.object({
+  type: z.literal("image"),
+  src: safeUrl,
+  alt: z.string().min(1, "Images need alt text").max(300),
+  caption: z.string().max(300).optional(),
 });
+export const videoBlock = z.object({ type: z.literal("video"), title: z.string().min(1).max(160), url: safeUrl });
+export const linkBlock = z.object({
+  type: z.literal("link"),
+  url: safeUrl,
+  title: z.string().min(1).max(160),
+  description: z.string().max(300).optional(),
+});
+/** Placeholder that renders the lesson's resources (lesson_resources) at this position. */
+export const resourcesBlock = z.object({ type: z.literal("resources"), title: z.string().max(120).optional() });
 
 export const contentBlock = z.discriminatedUnion("type", [
   headingBlock,
@@ -50,10 +85,15 @@ export const contentBlock = z.discriminatedUnion("type", [
   codeBlock,
   tableBlock,
   keyTermsBlock,
+  exampleBlock,
+  imageBlock,
   videoBlock,
+  linkBlock,
+  resourcesBlock,
 ]);
 
 export type ContentBlock = z.infer<typeof contentBlock>;
+export const BLOCK_TYPES = contentBlock.options.map((o) => o.shape.type.value);
 
 export type ParsedContent = {
   blocks: ContentBlock[];
@@ -72,4 +112,35 @@ export function parseContent(raw: unknown): ParsedContent {
     else invalidCount += 1;
   }
   return { blocks, invalidCount };
+}
+
+/**
+ * Turns an allowlisted video URL into a privacy-friendly embed URL.
+ * Only YouTube and Vimeo are embedded, and only by a validated video id; anything else
+ * returns null and the renderer shows a plain external link instead of an iframe.
+ */
+export function videoEmbed(url: string): { provider: "youtube" | "vimeo"; src: string } | null {
+  let u: URL;
+  try {
+    u = new URL(url);
+  } catch {
+    return null;
+  }
+  if (u.protocol !== "https:") return null;
+  const host = u.hostname.replace(/^www\./, "").replace(/^m\./, "");
+  let id: string | null = null;
+  if (host === "youtube.com" || host === "youtube-nocookie.com") {
+    id = u.pathname === "/watch" ? u.searchParams.get("v") : (u.pathname.match(/^\/(?:embed|shorts)\/([^/]+)/)?.[1] ?? null);
+    if (id && /^[A-Za-z0-9_-]{11}$/.test(id)) return { provider: "youtube", src: `https://www.youtube-nocookie.com/embed/${id}` };
+    return null;
+  }
+  if (host === "youtu.be") {
+    id = u.pathname.slice(1);
+    return /^[A-Za-z0-9_-]{11}$/.test(id) ? { provider: "youtube", src: `https://www.youtube-nocookie.com/embed/${id}` } : null;
+  }
+  if (host === "vimeo.com" || host === "player.vimeo.com") {
+    id = u.pathname.match(/(?:^|\/)(\d{6,12})(?:$|\/)/)?.[1] ?? null;
+    return id ? { provider: "vimeo", src: `https://player.vimeo.com/video/${id}?dnt=1` } : null;
+  }
+  return null;
 }

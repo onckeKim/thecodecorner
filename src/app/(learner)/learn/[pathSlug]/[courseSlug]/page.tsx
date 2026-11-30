@@ -11,6 +11,7 @@ import { LevelBadge } from "@/components/ui/level-badge";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { routes } from "@/lib/routes";
 import { pluralise } from "@/lib/utils";
+import { firstLessonOf } from "@/lib/curriculum/navigation";
 import { findCourse } from "@/server/curriculum/service";
 import { loadLearnerPath } from "@/server/progress/learner-context";
 
@@ -34,6 +35,7 @@ export default async function CoursePage({ params }: Props) {
   const prerequisites = path.courses.filter((c) => course.prerequisiteCourseIds.includes(c.id));
   const next = state?.nextLesson ?? null;
   const fallback = progress.current; // where to send learners who opened a locked course
+  const review = firstLessonOf(path, course);
 
   return (
     <div className="site-container py-12" data-topic={course.theme ?? undefined}>
@@ -72,10 +74,13 @@ export default async function CoursePage({ params }: Props) {
               <p className="text-sm text-muted">Lessons for this course are coming soon.</p>
             )}
             {state.state === "completed" ? (
-              <p className="text-sm font-medium text-success">✓ Course complete. You can revisit any lesson below.</p>
+              <>
+                <p className="text-sm font-medium text-success">✓ Course complete. You can revisit any lesson below.</p>
+                {review && <Link className="btn btn--ghost whitespace-normal text-center leading-snug" href={review.href}>Review course</Link>}
+              </>
             ) : next ? (
               <Link className="btn btn--primary whitespace-normal text-center leading-snug" href={routes.lesson(path.slug, next.courseSlug, next.moduleSlug, next.lessonSlug)}>
-                {state.state === "in_progress" ? "Continue" : "Start"}: {next.title}
+                {state.state === "in_progress" ? "Continue" : "Begin course"}: {next.title}
               </Link>
             ) : null}
           </div>

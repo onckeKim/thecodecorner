@@ -21,10 +21,12 @@ export const routes = {
   achievements: "/achievements",
   certificates: "/certificates",
   admin: "/admin",
+  /** Access-checked download of a lesson resource file. */
+  download: (resourceId: string) => `/downloads/${resourceId}`,
 } as const;
 
 /** Areas that require a signed-in user. /learn itself is public; anything below it is not. */
-const PROTECTED_PREFIXES = ["/onboarding", "/dashboard", "/practice", "/projects", "/profile", "/achievements", "/certificates", "/admin"];
+const PROTECTED_PREFIXES = ["/onboarding", "/downloads", "/dashboard", "/practice", "/projects", "/profile", "/achievements", "/certificates", "/admin"];
 
 export function isProtectedPath(pathname: string): boolean {
   if (pathname.startsWith("/learn/")) return true;

@@ -50,7 +50,7 @@ begin;
 set local role anon;
 select tests.ok((select count(*) = 1 from public.learning_paths), 'anon sees the published path');
 select tests.ok((select count(*) = 5 from public.courses), 'anon sees published courses');
-select tests.ok((select count(*) = 16 from public.lessons), 'anon sees the 16 published lessons');
+select tests.ok((select count(*) = 18 from public.lessons), 'anon sees the 18 published lessons');
 select tests.ok((select count(*) = 0 from public.lessons where status = 'draft'), 'anon cannot see draft lessons');
 select tests.ok((select count(*) = 0 from public.profiles), 'anon cannot read profiles');
 select tests.ok((select count(*) = 0 from public.quiz_question_keys), 'anon cannot read quiz answer keys');
@@ -91,11 +91,12 @@ select tests.denied($$insert into public.enrolments (user_id, path_id) select '0
 select tests.denied($$update public.enrolments set status = 'completed'$$, 'Alice cannot mark her enrolment completed', true);
 
 select tests.ok(public.start_lesson((select id from public.lessons where slug = 'what-is-data-analysis')) = 'in_progress', 'start_lesson marks a lesson in progress');
-select tests.ok((select (public.complete_lesson(id) ->> 'xp_awarded')::int = 10 from public.lessons where slug = 'what-is-data-analysis'), 'completing a lesson awards its XP');
-select tests.ok((select (public.complete_lesson(id) ->> 'xp_awarded')::int = 0 from public.lessons where slug = 'what-is-data-analysis'), 'completing it again awards no extra XP');
+select tests.ok((select not (public.complete_lesson(id) ->> 'already_completed')::boolean from public.lessons where slug = 'what-is-data-analysis'), 'completing a lesson records it as newly completed');
+select tests.ok((select (public.complete_lesson(id) ->> 'already_completed')::boolean from public.lessons where slug = 'what-is-data-analysis'), 'completing it again is reported as already completed (idempotent)');
+select tests.ok((select count(*) = 1 from public.lesson_progress where lesson_id = (select id from public.lessons where slug = 'what-is-data-analysis')), 'repeat completion keeps a single progress row');
 select tests.ok(public.start_lesson((select id from public.lessons where slug = 'what-is-data-analysis')) = 'completed', 'revisiting never downgrades a completed lesson');
-select tests.ok((select total_xp = 20 and lessons_completed = 1 and current_streak = 1 and achievements_earned = 1 from public.get_learning_summary()), 'summary: 10 lesson XP + 10 first-lesson achievement XP, streak 1');
-select tests.ok((select completed_lessons = 1 and total_lessons = 6 and status = 'in_progress' from public.course_progress), 'course progress counts published lessons only');
+select tests.ok((select total_xp = 0 and lessons_completed = 1 and achievements_earned = 0 from public.get_learning_summary()), 'Phase 4: completion awards no XP or achievements (later phase)');
+select tests.ok((select completed_lessons = 1 and total_lessons = 7 and status = 'in_progress' from public.course_progress), 'course progress counts published required lessons only');
 select tests.denied($$select public.complete_lesson((select id from public.lessons where slug = 'grouping-and-aggregation'))$$, 'cannot complete a draft lesson');
 commit;
 
@@ -110,8 +111,8 @@ select public.complete_lesson(l.id)
 from public.lessons l join public.modules m on m.id = l.module_id join public.courses c on c.id = m.course_id
 where c.slug = 'data-fundamentals' order by m.sort_order, l.sort_order;
 select tests.ok((select cp.status = 'completed' and cp.percent_complete = 100 from public.course_progress cp join public.courses c on c.id = cp.course_id where c.slug = 'data-fundamentals'), 'Data Fundamentals is complete');
-select tests.ok((select (public.complete_lesson(id) ->> 'xp_awarded')::int = 10 from public.lessons where slug = 'navigating-workbooks'), 'Excel unlocks once its prerequisite is complete');
-select tests.ok((select count(*) = 3 from public.user_achievements), 'first-lesson, five-lessons and first-course achievements awarded');
+select tests.ok((select not (public.complete_lesson(id) ->> 'already_completed')::boolean from public.lessons where slug = 'navigating-workbooks'), 'Excel unlocks once its prerequisite is complete');
+select tests.ok((select count(*) = 0 from public.user_achievements) and (select count(*) = 0 from public.xp_transactions), 'no achievements or XP are awarded in Phase 4');
 select tests.denied($$select public.complete_lesson((select id from public.lessons where slug = 'what-is-sql'))$$, 'SQL course is still locked');
 commit;
 
@@ -148,13 +149,13 @@ begin;
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000ad","role":"authenticated"}';
 select tests.ok(public.is_admin(), 'admin is recognised');
-select tests.ok((select count(*) = 17 from public.lessons), 'admin sees draft lessons too');
+select tests.ok((select count(*) = 19 from public.lessons), 'admin sees draft lessons too');
 select tests.ok((select count(*) = 3 from public.quiz_question_keys), 'admin can read answer keys');
 select tests.ok((select count(*) = 3 from public.profiles), 'admin can list all profiles');
 update public.lessons set status = 'published' where slug = 'grouping-and-aggregation';
 select tests.ok((select published_at is not null from public.lessons where slug = 'grouping-and-aggregation'), 'publishing stamps published_at');
 update public.lessons set status = 'draft' where slug = 'grouping-and-aggregation';
-select tests.ok((select (public.complete_lesson(id) ->> 'xp_awarded')::int = 15 from public.lessons where slug = 'filtering-data-with-where'), 'admins bypass locks and enrolment for testing');
+select tests.ok((select not (public.complete_lesson(id) ->> 'already_completed')::boolean from public.lessons where slug = 'filtering-data-with-where'), 'admins bypass locks and enrolment for testing');
 commit;
 
 
@@ -223,7 +224,7 @@ select tests.ok(public.prerequisites_enforced(), 'prerequisites are enforced by 
 -- Optional lessons don't count towards completion
 insert into public.lessons (module_id, slug, title, status, is_required, created_by)
 select id, 'optional-extra', 'Optional extra', 'published', false, null from public.modules where slug = 'introduction-to-data-analysis';
-select tests.ok((select count(*) = 6 from public.course_lesson_ids((select id from public.courses where slug = 'data-fundamentals'))), 'optional lessons are excluded from course totals');
+select tests.ok((select count(*) = 7 from public.course_lesson_ids((select id from public.courses where slug = 'data-fundamentals'))), 'optional lessons are excluded from course totals');
 select tests.ok(public.is_course_completed('00000000-0000-0000-0000-00000000000a', (select id from public.courses where slug = 'data-fundamentals')), 'Alice''s completed course stays complete after an optional lesson is added');
 
 -- A course with no required lessons doesn't block the next course
@@ -258,5 +259,63 @@ set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000d1","role":"authenticated"}';
 select tests.ok((select public.ensure_default_enrolment() ->> 'status' = 'withdrawn'), 'recovery never silently re-activates a withdrawn enrolment');
 commit;
+
+
+-- =====================================================================================
+-- Phase 4: lesson engine
+-- =====================================================================================
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-0000000000e1', 'erin@example.test', '{"first_name":"Erin","last_name":"Engine"}');
+update public.profiles set onboarding_completed = true, onboarding_completed_at = now() where id = '00000000-0000-0000-0000-0000000000e1';
+insert into public.enrolments (user_id, path_id) select '00000000-0000-0000-0000-0000000000e1', id from public.learning_paths where slug = 'data-analyst';
+insert into storage.objects (bucket_id, name) values
+  ('learning-resources', 'data-analyst/data-fundamentals/sample-orders.csv'),
+  ('learning-resources', 'data-analyst/excel/locked-file.xlsx'),
+  ('learning-resources', 'unlisted/secret.pdf');
+insert into public.lesson_resources (lesson_id, title, resource_type, resource_format, storage_path)
+select id, 'Locked workbook', 'file', 'spreadsheet', 'data-analyst/excel/locked-file.xlsx' from public.lessons where slug = 'navigating-workbooks';
+-- A lesson reserved for a future assessment engine, and one with no content
+insert into public.lessons (module_id, slug, title, status, completion_type, content, sort_order, created_by)
+select id, 'kpi-quiz', 'KPI quiz', 'published', 'assessment', '[{"type":"paragraph","text":"Quiz"}]', 10, null from public.modules where slug = 'introduction-to-data-analysis';
+insert into public.lessons (module_id, slug, title, status, content, sort_order, is_required, created_by)
+select id, 'empty-lesson', 'Empty lesson', 'published', '[]', 11, false, null from public.modules where slug = 'introduction-to-data-analysis';
+
+select tests.ok((select count(*) = 3 from pg_enum e join pg_type t on t.oid = e.enumtypid where t.typname = 'lesson_type' and e.enumlabel in ('practical', 'resource', 'mixed')), 'new lesson types exist');
+select tests.ok((select lesson_type = 'reading' from public.lessons where slug = 'what-is-sql'), 'article lessons are now reading lessons');
+
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000e1","role":"authenticated"}';
+select public.start_lesson(id) from public.lessons where slug = 'what-is-data-analysis';
+create temp table t_first as select started_at, last_viewed_at from public.lesson_progress where user_id = auth.uid();
+select public.start_lesson(id) from public.lessons where slug = 'what-is-data-analysis';
+select public.start_lesson(id) from public.lessons where slug = 'what-is-data-analysis';
+select tests.ok((select count(*) = 1 from public.lesson_progress where user_id = auth.uid()), 'opening a lesson repeatedly keeps one progress row');
+select tests.ok((select lp.started_at = f.started_at and lp.last_viewed_at = f.last_viewed_at and lp.status = 'in_progress'
+                 from public.lesson_progress lp, t_first f where lp.user_id = auth.uid()), 'revisits within a minute don''t rewrite timestamps (throttled)');
+select public.complete_lesson(id) from public.lessons where slug = 'what-is-data-analysis';
+create temp table t_done as select completed_at from public.lesson_progress where user_id = auth.uid();
+select public.complete_lesson(id) from public.lessons where slug = 'what-is-data-analysis';
+select tests.ok((select lp.completed_at = d.completed_at from public.lesson_progress lp, t_done d where lp.user_id = auth.uid()), 'repeat completion keeps the original completed_at');
+select tests.ok(public.start_lesson((select id from public.lessons where slug = 'what-is-data-analysis')) = 'completed', 'reopening a completed lesson keeps it completed');
+select tests.denied($$select public.complete_lesson((select id from public.lessons where slug = 'kpi-quiz'))$$, 'assessment lessons cannot be completed manually');
+select tests.denied($$select public.complete_lesson((select id from public.lessons where slug = 'empty-lesson'))$$, 'lessons without content cannot be completed');
+select tests.ok(public.can_access_lesson(auth.uid(), (select id from public.lessons where slug = 'understanding-kpis')), 'access rule: unlocked lesson is accessible');
+select tests.ok(not public.can_access_lesson(auth.uid(), (select id from public.lessons where slug = 'navigating-workbooks')), 'access rule: locked course lesson is not accessible');
+select tests.ok(not public.can_access_lesson(auth.uid(), (select id from public.lessons where slug = 'grouping-and-aggregation')), 'access rule: draft lesson is not accessible');
+select tests.ok((select count(*) = 1 from storage.objects where name = 'data-analyst/data-fundamentals/sample-orders.csv'), 'resource of an accessible lesson can be downloaded');
+select tests.ok((select count(*) = 0 from storage.objects where name = 'data-analyst/excel/locked-file.xlsx'), 'resource of a locked lesson cannot be downloaded');
+select tests.ok((select count(*) = 0 from storage.objects where name = 'unlisted/secret.pdf'), 'files not attached to any lesson cannot be downloaded');
+commit;
+
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated"}';
+select tests.ok(not public.can_access_lesson(auth.uid(), (select id from public.lessons where slug = 'what-is-data-analysis')), 'access rule: not enrolled means no access');
+select tests.ok(not public.can_access_lesson('00000000-0000-0000-0000-0000000000e1', (select id from public.lessons where slug = 'what-is-data-analysis')), 'access rule: learners can''t probe another learner''s access');
+select tests.ok((select count(*) = 0 from storage.objects where bucket_id = 'learning-resources'), 'unenrolled learners can''t download any resource file');
+commit;
+
+select tests.denied($$delete from public.lessons where slug = 'what-is-data-analysis'$$, 'a lesson with learner progress cannot be hard-deleted');
 
 \echo 'ALL RLS & PROGRESS TESTS PASSED'

@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { LESSON_TYPE_LABELS } from "@/lib/curriculum/labels";
 import { routes } from "@/lib/routes";
 import { formatMinutes } from "@/lib/utils";
 import type { ModuleOutline, PathProgress } from "@/types/domain";
@@ -33,9 +34,10 @@ export function LessonList({
             <span className="min-w-0 flex-1">
               <span className="block font-medium text-ink">{lesson.title}</span>
               {lesson.summary && <span className="block text-sm text-muted">{lesson.summary}</span>}
+              {!lesson.isRequired && <span className="mt-1 inline-block font-code text-xs text-subtle">Optional</span>}
             </span>
             <span className="hidden flex-none font-code text-xs text-subtle sm:block">
-              {[formatMinutes(lesson.estimatedMinutes), `${lesson.xpReward} XP`].filter(Boolean).join(" · ")}
+              {[LESSON_TYPE_LABELS[lesson.lessonType], formatMinutes(lesson.estimatedMinutes)].filter(Boolean).join(" · ")}
             </span>
             <span className="sr-only">{statusLabel(status, locked)}</span>
           </>

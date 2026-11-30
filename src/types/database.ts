@@ -11,7 +11,11 @@ export type Json = string | number | boolean | null | { [key: string]: Json | un
 
 export type ContentStatus = "draft" | "published" | "archived";
 export type DifficultyLevel = "beginner" | "intermediate" | "advanced";
-export type LessonType = "article" | "video" | "exercise" | "quiz" | "project";
+/** Content-driven types (reading..mixed) are rendered by the lesson engine; exercise/quiz/project are reserved for later engines. */
+export type LessonType = "reading" | "video" | "practical" | "resource" | "mixed" | "exercise" | "quiz" | "project";
+/** How a lesson is completed. Phase 4 only supports "manual". */
+export type CompletionType = "manual" | "assessment" | "challenge" | "project";
+export type ResourceFormat = "pdf" | "spreadsheet" | "csv" | "dataset" | "document" | "image" | "link" | "other";
 export type ProgressStatus = "not_started" | "in_progress" | "completed";
 export type EnrolmentStatus = "active" | "completed" | "withdrawn";
 export type QuestionType = "single_choice" | "multiple_choice" | "true_false" | "short_answer";
@@ -112,6 +116,7 @@ export type LessonRow = Timestamps &
     estimated_minutes: number | null;
     xp_reward: number;
     is_required: boolean;
+    completion_type: CompletionType;
     created_by: string | null;
   };
 
@@ -123,6 +128,9 @@ export type LessonResourceRow = Timestamps & {
   resource_type: "file" | "link";
   storage_path: string | null;
   external_url: string | null;
+  resource_format: ResourceFormat;
+  mime_type: string | null;
+  file_size_bytes: number | null;
   sort_order: number;
   created_by: string | null;
 };
@@ -360,6 +368,7 @@ export type Database = {
       is_admin: { Args: Record<PropertyKey, never>; Returns: boolean };
       start_lesson: { Args: { p_lesson_id: string }; Returns: ProgressStatus };
       complete_lesson: { Args: { p_lesson_id: string }; Returns: Json };
+      can_access_lesson: { Args: { p_user_id: string; p_lesson_id: string }; Returns: boolean };
       get_learning_summary: { Args: Record<PropertyKey, never>; Returns: LearningSummaryRow[] };
       ensure_profile: { Args: Record<PropertyKey, never>; Returns: undefined };
       complete_onboarding: { Args: Record<PropertyKey, never>; Returns: Json };
@@ -369,6 +378,7 @@ export type Database = {
       content_status: ContentStatus;
       difficulty_level: DifficultyLevel;
       lesson_type: LessonType;
+      completion_type: CompletionType;
       progress_status: ProgressStatus;
       enrolment_status: EnrolmentStatus;
       question_type: QuestionType;

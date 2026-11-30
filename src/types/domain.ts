@@ -1,9 +1,11 @@
 import type {
+  CompletionType,
   ContentStatus,
   DifficultyLevel,
   EnrolmentStatus,
   LessonType,
   ProgressStatus,
+  ResourceFormat,
   TopicTheme,
 } from "./database";
 
@@ -95,16 +97,20 @@ export type PathOutline = {
 export type LessonDetail = LessonOutline & {
   content: unknown;
   videoUrl: string | null;
+  completionType: CompletionType;
 };
 
-/** A lesson located within its path, with neighbours for prev/next navigation. */
-export type LessonLocation = {
-  path: PathOutline;
-  course: CourseOutline;
-  module: ModuleOutline;
-  lesson: LessonOutline;
-  previous: LessonLink | null;
-  next: LessonLink | null;
+/** A downloadable file or external link attached to a lesson. */
+export type LessonResource = {
+  id: string;
+  title: string;
+  description: string | null;
+  kind: "file" | "link";
+  format: ResourceFormat;
+  /** Only for links (https). Files are downloaded through the access-checked /downloads route. */
+  externalUrl: string | null;
+  mimeType: string | null;
+  sizeBytes: number | null;
 };
 
 export type LessonLink = {
@@ -211,13 +217,13 @@ export type LearningSummary = {
   achievementsEarned: number;
 };
 
+/** Result of complete_lesson(). Module/course/path completion is derived in the database. */
 export type CompleteLessonResult = {
   alreadyCompleted: boolean;
-  xpAwarded: number;
-  currentStreak: number;
+  moduleCompleted: boolean;
   courseCompleted: boolean;
   coursePercent: number;
-  newAchievements: Array<{ slug: string; title: string; xpReward: number }>;
+  pathCompleted: boolean;
 };
 
 // ---------------------------------------------------------------------------

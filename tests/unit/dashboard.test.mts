@@ -9,7 +9,7 @@ const { recentActivity, weeklySummary, weekStart, dashboardMessage } = await imp
 type Rec = { status: "not_started" | "in_progress" | "completed"; startedAt: string | null; lastViewedAt: string | null; completedAt: string | null };
 
 let order = 0;
-const L = (id: string, extra: Record<string, unknown> = {}) => ({ id, slug: id, title: `Lesson ${id}`, summary: null, lessonType: "article", estimatedMinutes: 5, xpReward: 10, sortOrder: order++, status: "published", isRequired: true, ...extra });
+const L = (id: string, extra: Record<string, unknown> = {}) => ({ id, slug: id, title: `Lesson ${id}`, summary: null, lessonType: "reading", estimatedMinutes: 5, xpReward: 10, sortOrder: order++, status: "published", isRequired: true, ...extra });
 const M = (id: string, lessons: ReturnType<typeof L>[], sortOrder = 0) => ({ id, slug: id, title: `Module ${id}`, summary: null, estimatedMinutes: null, sortOrder, status: "published", prerequisiteModuleIds: [] as string[], lessons });
 const C = (id: string, title: string, sortOrder: number, modules: ReturnType<typeof M>[], prereq: string[] = []) => ({ id, slug: id, title, summary: null, description: null, level: null, estimatedHours: null, icon: null, theme: null, sortOrder, status: "published", prerequisiteCourseIds: prereq, modules });
 

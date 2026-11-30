@@ -5,7 +5,7 @@ const { computePathProgress } = await import("../../src/server/progress/compute.
 const { parseContent } = await import("../../src/lib/content/blocks.ts");
 const { safeNextPath, isProtectedPath } = await import("../../src/lib/routes.ts");
 
-const lesson = (id: string) => ({ id, slug: id, title: id, summary: null, lessonType: "article", estimatedMinutes: 5, xpReward: 10, sortOrder: 0, status: "published", isRequired: true });
+const lesson = (id: string) => ({ id, slug: id, title: id, summary: null, lessonType: "reading", estimatedMinutes: 5, xpReward: 10, sortOrder: 0, status: "published", isRequired: true });
 const mod = (id: string, lessons: string[], prereq: string[] = []) => ({ id, slug: id, title: id, summary: null, estimatedMinutes: null, sortOrder: 0, status: "published", prerequisiteModuleIds: prereq, lessons: lessons.map(lesson) });
 const course = (id: string, mods: ReturnType<typeof mod>[], prereq: string[] = []) => ({ id, slug: id, title: id.toUpperCase(), summary: null, description: null, level: null, estimatedHours: null, icon: null, theme: null, sortOrder: 0, status: "published", prerequisiteCourseIds: prereq, modules: mods });
 const path = { id: "p", slug: "p", title: "P", summary: null, description: null, level: null, estimatedHours: null, icon: null, status: "published",

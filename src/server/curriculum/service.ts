@@ -3,15 +3,13 @@ import "server-only";
 import { cache } from "react";
 
 import { isSupabaseConfigured } from "@/lib/env";
-import { routes } from "@/lib/routes";
 import { orderOutline } from "@/server/progress/compute";
 import { createClient } from "@/lib/supabase/server";
 import type {
   CourseOutline,
   LessonDetail,
-  LessonLink,
-  LessonLocation,
   LessonOutline,
+  LessonResource,
   ModuleOutline,
   PathOutline,
   PathSummary,
@@ -204,35 +202,7 @@ export function findCourse(path: PathOutline, courseSlug: string): CourseOutline
   return path.courses.find((c) => c.slug === courseSlug) ?? null;
 }
 
-/** Locates a lesson in its path and works out previous/next lessons across modules and courses. */
-export function locateLesson(
-  path: PathOutline,
-  courseSlug: string,
-  moduleSlug: string,
-  lessonSlug: string,
-): LessonLocation | null {
-  const flat: Array<{ course: CourseOutline; module: ModuleOutline; lesson: LessonOutline }> = [];
-  for (const course of path.courses)
-    for (const mod of course.modules) for (const lesson of mod.lessons) flat.push({ course, module: mod, lesson });
-
-  const index = flat.findIndex(
-    (f) => f.course.slug === courseSlug && f.module.slug === moduleSlug && f.lesson.slug === lessonSlug,
-  );
-  const here = flat[index];
-  if (index === -1 || !here) return null;
-
-  const link = (f: (typeof flat)[number] | undefined): LessonLink | null =>
-    f ? { title: f.lesson.title, href: routes.lesson(path.slug, f.course.slug, f.module.slug, f.lesson.slug) } : null;
-
-  return {
-    path,
-    course: here.course,
-    module: here.module,
-    lesson: here.lesson,
-    previous: link(flat[index - 1]),
-    next: link(flat[index + 1]),
-  };
-}
+export { locateLesson } from "@/lib/curriculum/navigation";
 
 /** Lesson body. RLS returns nothing for unpublished lessons unless the user is an admin. */
 export const getLessonDetail = cache(async (lessonId: string): Promise<LessonDetail | null> => {
@@ -240,7 +210,7 @@ export const getLessonDetail = cache(async (lessonId: string): Promise<LessonDet
   const supabase = await createClient();
   const result = await supabase
     .from("lessons")
-    .select("id, slug, title, summary, lesson_type, estimated_minutes, xp_reward, sort_order, status, is_required, content, video_url")
+    .select("id, slug, title, summary, lesson_type, estimated_minutes, xp_reward, sort_order, status, is_required, content, video_url, completion_type")
     .eq("id", lessonId)
     .maybeSingle();
   if (result.error) throw new DataAccessError("the lesson", result.error);
@@ -259,7 +229,34 @@ export const getLessonDetail = cache(async (lessonId: string): Promise<LessonDet
     isRequired: l.is_required,
     content: l.content,
     videoUrl: l.video_url,
+    completionType: l.completion_type,
   };
+});
+
+/**
+ * Resources attached to a lesson. RLS only returns resources of lessons the user may see;
+ * file downloads are checked again (per lesson access) by the storage policy.
+ */
+export const getLessonResources = cache(async (lessonId: string): Promise<LessonResource[]> => {
+  if (!isSupabaseConfigured()) return [];
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("lesson_resources")
+    .select("id, title, description, resource_type, resource_format, external_url, mime_type, file_size_bytes, sort_order")
+    .eq("lesson_id", lessonId)
+    .order("sort_order")
+    .order("title");
+  if (error) throw new DataAccessError("the lesson resources", error);
+  return (data ?? []).map((r) => ({
+    id: r.id,
+    title: r.title,
+    description: r.description,
+    kind: r.resource_type,
+    format: r.resource_format,
+    externalUrl: r.resource_type === "link" ? r.external_url : null,
+    mimeType: r.mime_type,
+    sizeBytes: r.file_size_bytes,
+  }));
 });
 
 /** Platform switch: whether prerequisites lock later courses/modules. */
