@@ -40,6 +40,15 @@ Then set up the database ([Supabase setup](#supabase-setup)) and make yourself a
 The **service-role key is not used** anywhere in Phase 1. Never prefix it with `NEXT_PUBLIC_`.
 On Vercel, add the three variables under Project → Settings → Environment Variables.
 
+## Deploying
+
+**Netlify:** `netlify.toml` holds the build settings (`npm run build`, Node 22). Import the repo in
+Netlify, add `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `NEXT_PUBLIC_SITE_URL`
+(your Netlify URL) as environment variables, and deploy. Then add `https://<your-site>.netlify.app/**`
+to Supabase → Authentication → URL Configuration → Redirect URLs.
+
+**Vercel** works the same way with no config file.
+
 ## Supabase setup
 
 1. **Apply the schema.** Either:
