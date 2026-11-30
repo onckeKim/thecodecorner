@@ -383,6 +383,7 @@ select tests.denied($$select public.start_assessment_attempt((select id from pub
 select tests.denied($$insert into public.assessment_attempts (user_id, assessment_id, attempt_number, status) select auth.uid(), id, 1, 'in_progress' from public.assessments where title = 'Data Fundamentals Knowledge Check'$$, 'learners cannot create attempts directly');
 select tests.denied($$update public.assessments set pass_mark_percent = 0$$, 'learners cannot change pass marks', true);
 select tests.denied($$select public.finalize_assessment_attempt(gen_random_uuid(), 'learner')$$, 'learners cannot call the internal scoring function');
+select tests.denied($$select public.lesson_assessments_satisfied('00000000-0000-0000-0000-00000000000a', gen_random_uuid())$$, 'learners cannot probe another learner''s assessment results');
 
 -- Attempt 1: start, resume, stable order, no answer leakage, save validation, fail
 create temp table t_a1 as select public.start_assessment_attempt(id) as id from public.assessments where title = 'Data Fundamentals Knowledge Check';

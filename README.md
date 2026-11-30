@@ -26,7 +26,7 @@ Then set up the database ([Supabase setup](#supabase-setup)) and make yourself a
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | ESLint (Next.js core-web-vitals + TypeScript rules) |
 | `npm test` | Unit tests for progress/lock logic, content parsing and redirect safety |
-| `npm run test:db` | Migrations + seed + 112 RLS/progress/onboarding/lesson-engine checks on a plain PostgreSQL server ([details](supabase/tests/README.md)) |
+| `npm run test:db` | Migrations + seed + 165 RLS/progress/onboarding/lesson/assessment checks on a plain PostgreSQL server ([details](supabase/tests/README.md)) |
 | `npm run check` | typecheck + lint + build |
 
 ## Environment variables
@@ -159,6 +159,35 @@ needs content.
 - **Resources**: `lesson_resources` (file or link, format, MIME type, size). Files live in the private
   `learning-resources` bucket; `/downloads/[id]` checks access and redirects to a 60-second signed URL.
   The storage policy only allows downloads of files attached to lessons the learner can access.
+
+## Assessments (Phase 5)
+
+Assessments extend the Phase 1 quiz tables (renamed `assessments`, `assessment_questions`,
+`assessment_question_keys`, `assessment_attempts`) plus `assessment_question_options` and
+`assessment_attempt_questions`. An assessment belongs to exactly one lesson, module or course;
+the UI currently uses lesson assessments.
+
+- **Answer security**: options and questions are readable; correctness lives only in the
+  admin-only `assessment_question_keys`. Learners never read attempt snapshots directly: the
+  database function `get_assessment_attempt()` returns them and only adds answers/explanations
+  after submission when `show_answers_after_submission` / `show_explanations` allow it.
+- **Attempts**: `start_assessment_attempt()` resumes the active attempt or creates the next
+  numbered one (advisory lock + one-active-attempt unique index), enforcing enrolment, locks,
+  `max_attempts` and validity. Questions/options (shuffled once if configured) and the answer key
+  are snapshotted per attempt, so later curriculum edits don't change history.
+- **Saving**: `save_assessment_answer()` saves each answer as it changes (choices immediately,
+  short answers on pause/blur); option ids are validated against the attempt's snapshot.
+- **Scoring** (`submit_assessment_attempt()`, idempotent, one transaction): single choice and
+  true/false need the one correct option; multiple response needs exactly the correct set (no
+  partial credit); short answers match an accepted answer after trimming, collapsing spaces and
+  (unless case-sensitive) lower-casing. `percent = round(earned / available × 100, 2)`;
+  passed when `percent >= pass_mark_percent`, and the stored 2-dp value is what's displayed.
+- **Completion**: lessons with `completion_type = 'assessment'` complete when every required
+  published assessment on them has a passing attempt (or, if none is required, any is passed).
+  A later failed retake never undoes it. Optional quizzes never complete lessons.
+- **Time limits**: `expires_at` is set from the server's start time; the UI counts down using
+  the server clock and auto-submits at zero; the database also scores expired attempts on the
+  next request (save, open or start), so closing the browser can't extend the time.
 
 ## Architecture
 
