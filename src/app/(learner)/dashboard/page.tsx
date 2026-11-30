@@ -67,11 +67,14 @@ export default async function DashboardPage({ searchParams }: Props) {
   }
 
   const { path, progress } = data;
+  const hasStarted = progress.completedLessons > 0 || progress.current?.reason === "resume" || data.activity.some((a) => a.kind !== "enrolled");
   return (
     <div className="site-container py-12">
       <header className="section-head mb-8">
         <span className="eyebrow">Dashboard</span>
-        <h1 className="text-[clamp(1.9rem,1.3rem+2.4vw,2.75rem)]">{welcome ? `Welcome, ${firstName}!` : `Welcome back, ${firstName}`}</h1>
+        <h1 className="text-[clamp(1.9rem,1.3rem+2.4vw,2.75rem)]">
+          {welcome ? `Welcome, ${firstName}!` : hasStarted ? `Welcome back, ${firstName}` : `Welcome, ${firstName}`}
+        </h1>
         <p>{data.message}</p>
       </header>
 
@@ -86,12 +89,12 @@ export default async function DashboardPage({ searchParams }: Props) {
         </Callout>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start">
         <ContinueLearning path={path} progress={progress} />
         <PathSummary path={path} progress={progress} enrolment={data.enrolment} />
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+      <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start">
         <RoadmapSummary path={path} progress={progress} />
         <div className="grid content-start gap-6">
           <WeeklyTarget weekly={data.weekly} label={data.weeklyLabel} />

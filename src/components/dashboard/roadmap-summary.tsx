@@ -11,7 +11,7 @@ import type { PathOutline, PathProgress } from "@/types/domain";
  */
 export function RoadmapSummary({ path, progress }: { path: PathOutline; progress: PathProgress }) {
   return (
-    <section aria-labelledby="roadmap-heading" className="card grid gap-4">
+    <section aria-labelledby="roadmap-heading" className="card grid content-start gap-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <h2 id="roadmap-heading" className="text-xl">Your {path.title} roadmap</h2>
         <Link className="link text-sm" href={routes.learnPath(path.slug)}>Open roadmap</Link>
@@ -48,7 +48,8 @@ export function RoadmapSummary({ path, progress }: { path: PathOutline; progress
                 <ProgressBar
                   value={s.percent}
                   theme={course.theme}
-                  label={`${course.title} course progress`}
+                  label="Course progress"
+                  ariaLabel={`${course.title} course progress`}
                   detail={`${s.percent}% complete · ${s.completedLessons}/${s.totalLessons} lessons`}
                 />
               )}

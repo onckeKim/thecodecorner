@@ -6,7 +6,7 @@ architecture supports any number of paths.
 
 **Stack:** Next.js 16 (App Router, TypeScript) · Tailwind CSS 4 · Supabase (Postgres, Auth, Storage, RLS) · deployable to Vercel.
 
-**Status:** Phase 1 (platform foundation) and Phase 2 (authentication & learner onboarding) are complete. See [What exists today](#what-exists-today).
+**Status:** Phases 1–3 are complete: platform foundation, authentication & onboarding, and the learner dashboard & Data Analyst roadmap. See [What exists today](#what-exists-today).
 
 ---
 
@@ -26,7 +26,7 @@ Then set up the database ([Supabase setup](#supabase-setup)) and make yourself a
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | ESLint (Next.js core-web-vitals + TypeScript rules) |
 | `npm test` | Unit tests for progress/lock logic, content parsing and redirect safety |
-| `npm run test:db` | Migrations + seed + 83 RLS/progress/onboarding checks on a plain PostgreSQL server ([details](supabase/tests/README.md)) |
+| `npm run test:db` | Migrations + seed + 93 RLS/progress/onboarding checks on a plain PostgreSQL server ([details](supabase/tests/README.md)) |
 | `npm run check` | typecheck + lint + build |
 
 ## Environment variables
@@ -54,8 +54,8 @@ On Vercel, add the three variables under Project → Settings → Environment Va
    insert into public.user_roles (user_id, role_id)
    select id, 'admin' from auth.users where email = 'you@example.com';
    ```
-5. When the real curriculum is ready, turn prerequisites back on from **/admin** (or
-   `update platform_settings set value = 'true' where key = 'enforce_prerequisites';`).
+5. Prerequisites are enforced for learners (Phase 3). Administrators bypass locks, so test
+   later courses while signed in as an admin rather than switching prerequisites off.
 
 ## Authentication setup
 
@@ -91,6 +91,37 @@ browser they registered in. To make links work in *any* browser or device, chang
 
 Sessions live in HTTP-only cookies (`@supabase/ssr`), are refreshed by `src/proxy.ts` on each request and
 verified server-side with `auth.getUser()`. Nothing in `localStorage` is trusted for auth.
+
+## Dashboard & progress (Phase 3)
+
+All progress logic lives in two pure modules, used by the dashboard, path, course and lesson
+pages and covered by `tests/unit/dashboard.test.mts`:
+
+- `src/server/progress/compute.ts`: `computePathProgress()` returns lesson/module/course
+  states, course status (`locked | available | in_progress | completed`), percentages,
+  completed-course counts, the Continue Learning lesson, the lesson after it and the next course.
+- `src/server/progress/insights.ts`: recent activity, the weekly activity summary and the
+  dashboard message (deterministic).
+
+| Rule | Definition |
+| --- | --- |
+| Counted content | Published lessons in published modules/courses with `is_required = true` |
+| Course progress | completed required lessons ÷ required lessons (rounded, 0–100) |
+| Path progress | completed required lessons ÷ required lessons across the path |
+| Course completed | has required lessons and all are complete. A course with none never blocks the next one |
+| Locked | prerequisites enforced and a prerequisite course isn't complete (admins bypass) |
+| Continue Learning | most recently viewed started-but-unfinished lesson that's unlocked; otherwise the first incomplete required lesson in curriculum order |
+| Weekly target | active learning days (Mon–Sun, learner time zone) vs `weekly_learning_targets.target_active_days`. Study time is never claimed |
+
+The database enforces the same rules (`start_lesson` / `complete_lesson`), so locked lessons
+can't be opened or completed by changing URLs or sending API requests.
+
+### Demo learners (development only)
+
+`supabase/dev/demo_learners.sql` creates six `@thecodecorner.test` accounts (password
+`DemoLearner123`) at different stages of the path (new, returning, first course done, path
+done, missing enrolment, onboarding unfinished). Remove them with
+`delete from auth.users where email like 'demo-%@thecodecorner.test';`.
 
 ## Architecture
 
@@ -184,7 +215,7 @@ editing; achievements and certificates pages; projects (briefs); admin overview,
 prerequisite switch, publish/unpublish for paths/courses/modules/lessons/quizzes/projects,
 and a users list; light/dark theme.
 
-**Next phases:** learner dashboard (Phase 3), admin CMS editing, quiz engine, graded exercises / SQL environment,
+**Next phases:** lesson experience (Phase 4), admin CMS editing, quiz engine, graded exercises / SQL environment,
 project submissions & review, certificate generation. Not planned yet: payments,
 community features.
 

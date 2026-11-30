@@ -1,7 +1,7 @@
 # Database tests
 
 `rls_and_progress_test.sql` checks the security and business rules of the migration with
-simulated learners and an admin plus anonymous access. It runs **83 checks**,
+simulated learners and an admin plus anonymous access. It runs **93 checks**,
 including that:
 
 - learners can't read each other's data, grant themselves XP/achievements/admin, or write
@@ -12,7 +12,9 @@ including that:
 - drafts are hidden, answer keys are admin-only, and storage folders are per-user;
 - (Phase 2) profiles are created once, onboarding can only be completed via `complete_onboarding()`
   with every answer present, it enrols in Data Analyst exactly once, and learners can't read or edit
-  each other's onboarding answers or grant themselves admin.
+  each other's onboarding answers or grant themselves admin;
+- (Phase 3) optional lessons don't count, empty courses don't block, enrolment recovery is
+  idempotent and never re-activates a withdrawn enrolment, and locked lessons can't be completed.
 
 ## Running
 

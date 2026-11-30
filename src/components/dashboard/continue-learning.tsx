@@ -13,7 +13,7 @@ export function ContinueLearning({ path, progress }: { path: PathOutline; progre
 
   if (progress.isComplete) {
     return (
-      <section aria-labelledby="continue-heading" className="card grid gap-4 border-t-[3px] border-t-success">
+      <section aria-labelledby="continue-heading" className="card grid content-start gap-4 border-t-[3px] border-t-success">
         <span className="eyebrow">Path complete</span>
         <h2 id="continue-heading" className="text-2xl">You’ve finished every course in {path.title} 🎉</h2>
         <p className="text-muted">
@@ -28,7 +28,7 @@ export function ContinueLearning({ path, progress }: { path: PathOutline; progre
 
   if (!current) {
     return (
-      <section aria-labelledby="continue-heading" className="card grid gap-4">
+      <section aria-labelledby="continue-heading" className="card grid content-start gap-4">
         <span className="eyebrow">Continue learning</span>
         <h2 id="continue-heading" className="text-2xl">Your next lesson isn’t available yet</h2>
         <p className="text-muted">The remaining content is locked or hasn’t been published yet. Check the roadmap to see what’s needed.</p>
@@ -41,7 +41,7 @@ export function ContinueLearning({ path, progress }: { path: PathOutline; progre
 
   const href = routes.lesson(path.slug, current.courseSlug, current.moduleSlug, current.lessonSlug);
   return (
-    <section aria-labelledby="continue-heading" className="card topic-card grid gap-4" data-topic={theme}>
+    <section aria-labelledby="continue-heading" className="card topic-card grid content-start gap-4" data-topic={theme}>
       <span className="eyebrow">{EYEBROW[current.reason]}</span>
       <div className="flex flex-wrap items-center gap-2">
         <span className="tag tag--topic">{current.courseTitle}</span>
