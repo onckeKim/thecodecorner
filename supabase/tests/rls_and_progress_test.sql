@@ -214,4 +214,49 @@ select tests.ok((select count(*) = 0 from public.learner_preferences) and (selec
 select tests.ok((select count(*) = 1 from public.profiles), 'Bob still sees only his own profile');
 commit;
 
+
+-- =====================================================================================
+-- Phase 3: required lessons, empty courses, enrolment recovery
+-- =====================================================================================
+select tests.ok(public.prerequisites_enforced(), 'prerequisites are enforced by default');
+
+-- Optional lessons don't count towards completion
+insert into public.lessons (module_id, slug, title, status, is_required, created_by)
+select id, 'optional-extra', 'Optional extra', 'published', false, null from public.modules where slug = 'introduction-to-data-analysis';
+select tests.ok((select count(*) = 6 from public.course_lesson_ids((select id from public.courses where slug = 'data-fundamentals'))), 'optional lessons are excluded from course totals');
+select tests.ok(public.is_course_completed('00000000-0000-0000-0000-00000000000a', (select id from public.courses where slug = 'data-fundamentals')), 'Alice''s completed course stays complete after an optional lesson is added');
+
+-- A course with no required lessons doesn't block the next course
+insert into public.learning_paths (slug, title, status, created_by) values ('test-path', 'Test path', 'published', null);
+insert into public.courses (path_id, slug, title, sort_order, status, created_by)
+select id, 'empty-course', 'Empty course', 1, 'published'::public.content_status, null::uuid from public.learning_paths where slug = 'test-path'
+union all select id, 'after-empty', 'After empty', 2, 'published', null from public.learning_paths where slug = 'test-path';
+insert into public.course_prerequisites (course_id, required_course_id)
+select (select id from public.courses where slug = 'after-empty'), (select id from public.courses where slug = 'empty-course');
+select tests.ok(public.is_course_unlocked('00000000-0000-0000-0000-00000000000b', (select id from public.courses where slug = 'after-empty')), 'an empty prerequisite course does not lock the next course');
+
+-- Enrolment recovery
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-0000000000d1', 'dana@example.test', '{"first_name":"Dana","last_name":"Lost"}');
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000d1","role":"authenticated"}';
+select tests.denied($$select public.ensure_default_enrolment()$$, 'enrolment recovery requires completed onboarding');
+commit;
+update public.profiles set onboarding_completed = true, onboarding_completed_at = now() where id = '00000000-0000-0000-0000-0000000000d1';
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000d1","role":"authenticated"}';
+select tests.ok((select (public.ensure_default_enrolment() ->> 'created')::boolean), 'missing enrolment is restored');
+select tests.ok((select not (public.ensure_default_enrolment() ->> 'created')::boolean), 'running recovery again does not duplicate');
+select tests.ok((select count(*) = 1 from public.enrolments), 'exactly one enrolment after recovery');
+select tests.denied($$select public.complete_lesson((select id from public.lessons where slug = 'navigating-workbooks'))$$, 'locked Excel lesson cannot be completed directly by a learner');
+commit;
+update public.enrolments set status = 'withdrawn' where user_id = '00000000-0000-0000-0000-0000000000d1';
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000d1","role":"authenticated"}';
+select tests.ok((select public.ensure_default_enrolment() ->> 'status' = 'withdrawn'), 'recovery never silently re-activates a withdrawn enrolment');
+commit;
+
 \echo 'ALL RLS & PROGRESS TESTS PASSED'

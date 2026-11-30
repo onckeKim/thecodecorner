@@ -5,7 +5,19 @@ import Link from "next/link";
 import { Callout } from "./callout";
 
 /** Shared body for route error boundaries. */
-export function ErrorState({ error, reset, title = "Something went wrong" }: { error: Error & { digest?: string }; reset: () => void; title?: string }) {
+export function ErrorState({
+  error,
+  reset,
+  title = "Something went wrong",
+  homeHref = "/",
+  homeLabel = "Go home",
+}: {
+  error: Error & { digest?: string };
+  reset: () => void;
+  title?: string;
+  homeHref?: string;
+  homeLabel?: string;
+}) {
   return (
     <div className="site-container py-16">
       <div className="mx-auto grid max-w-xl gap-5">
@@ -18,8 +30,8 @@ export function ErrorState({ error, reset, title = "Something went wrong" }: { e
           <button type="button" className="btn btn--primary" onClick={reset}>
             Try again
           </button>
-          <Link className="btn btn--ghost" href="/">
-            Go home
+          <Link className="btn btn--ghost" href={homeHref}>
+            {homeLabel}
           </Link>
         </div>
       </div>

@@ -62,5 +62,5 @@ export async function setEnforcePrerequisitesAction(_prev: AdminActionState, for
   if (error) return { status: "error", message: "The setting could not be saved." };
 
   revalidatePath("/", "layout");
-  return { status: "success", message: parsed.data.enforce === "true" ? "Prerequisites are now enforced." : "All content is now unlocked for testing." };
+  return { status: "success", message: parsed.data.enforce === "true" ? "Prerequisites are now enforced." : "Prerequisites are now off: every course is unlocked for all learners." };
 }

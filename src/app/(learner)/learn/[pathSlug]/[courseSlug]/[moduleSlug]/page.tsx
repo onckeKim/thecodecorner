@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Breadcrumbs } from "@/components/curriculum/breadcrumbs";
@@ -45,7 +46,23 @@ export default async function ModulePage({ params }: Props) {
       )}
       <div className="mt-6 grid gap-5">
         {!canStudy && <EnrolPrompt pathSlug={path.slug} pathTitle={path.title} />}
-        {state?.locked && <Callout variant="hint" title="This module is locked.">Complete the earlier course or module first.</Callout>}
+        {state?.locked && (
+          <div className="grid gap-4">
+            <Callout variant="hint" title="This module is locked." role="status">
+              {progress.courses[course.id]?.blockedBy.length
+                ? `Complete ${progress.courses[course.id]?.blockedBy.join(" and ")} to unlock it.`
+                : "Complete the earlier module in this course to unlock it."}
+            </Callout>
+            <div className="flex flex-wrap gap-3">
+              {progress.current && (
+                <Link className="btn btn--primary" href={routes.lesson(path.slug, progress.current.courseSlug, progress.current.moduleSlug, progress.current.lessonSlug)}>
+                  Go to your next lesson
+                </Link>
+              )}
+              <Link className="btn btn--ghost" href={routes.learnPath(path.slug)}>Back to the roadmap</Link>
+            </div>
+          </div>
+        )}
         <div className="card">
           <LessonList pathSlug={path.slug} courseSlug={course.slug} module={mod} progress={canStudy ? progress : null} />
         </div>

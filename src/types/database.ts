@@ -111,6 +111,7 @@ export type LessonRow = Timestamps &
     video_url: string | null;
     estimated_minutes: number | null;
     xp_reward: number;
+    is_required: boolean;
     created_by: string | null;
   };
 
@@ -298,7 +299,7 @@ export type OptionRow = Timestamps & {
   is_active: boolean;
 };
 export type ToolRow = Omit<OptionRow, "description">;
-export type WeeklyTargetRow = Omit<OptionRow, "description"> & { min_hours: number; max_hours: number | null };
+export type WeeklyTargetRow = Omit<OptionRow, "description"> & { min_hours: number; max_hours: number | null; target_active_days: number };
 
 export type LearnerPreferencesRow = Timestamps & {
   user_id: string;
@@ -362,6 +363,7 @@ export type Database = {
       get_learning_summary: { Args: Record<PropertyKey, never>; Returns: LearningSummaryRow[] };
       ensure_profile: { Args: Record<PropertyKey, never>; Returns: undefined };
       complete_onboarding: { Args: Record<PropertyKey, never>; Returns: Json };
+      ensure_default_enrolment: { Args: Record<PropertyKey, never>; Returns: Json };
     };
     Enums: {
       content_status: ContentStatus;

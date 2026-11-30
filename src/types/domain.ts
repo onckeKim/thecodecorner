@@ -47,6 +47,8 @@ export type LessonOutline = {
   xpReward: number;
   sortOrder: number;
   status: ContentStatus;
+  /** Optional lessons are shown but don't count towards completion. */
+  isRequired: boolean;
 };
 
 export type ModuleOutline = {
@@ -125,6 +127,7 @@ export type LessonState = {
   lessonId: string;
   status: ProgressStatus;
   locked: boolean;
+  required: boolean;
 };
 
 export type ModuleState = {
@@ -135,26 +138,68 @@ export type ModuleState = {
   locked: boolean;
 };
 
+/** Learner-facing course status (single source: computePathProgress). */
+export type CourseStatus = "locked" | "available" | "in_progress" | "completed";
+
+/** A lesson located in its path, enough to build a link and a label. */
+export type LessonRef = {
+  lessonId: string;
+  courseId: string;
+  courseSlug: string;
+  courseTitle: string;
+  moduleSlug: string;
+  moduleTitle: string;
+  lessonSlug: string;
+  title: string;
+};
+
 export type CourseState = {
   courseId: string;
   completedLessons: number;
   totalLessons: number;
   percent: number;
+  /** Raw progress status (not_started / in_progress / completed). */
   status: ProgressStatus;
+  /** Learner-facing status: locked / available / in_progress / completed. */
+  state: CourseStatus;
   locked: boolean;
+  /** False when the course has no required published lessons yet. */
+  hasContent: boolean;
   /** Titles of incomplete prerequisite courses (for "complete X first" messages). */
   blockedBy: string[];
+  /** First incomplete, unlocked required lesson in this course (curriculum order). */
+  nextLesson: LessonRef | null;
 };
 
 export type PathProgress = {
   percent: number;
   completedLessons: number;
   totalLessons: number;
+  completedCourses: number;
+  totalCourses: number;
+  /** Every required lesson in the path is complete. */
+  isComplete: boolean;
   lessons: Record<string, LessonState>;
   modules: Record<string, ModuleState>;
   courses: Record<string, CourseState>;
-  /** The next lesson to study: first incomplete, unlocked lesson in path order. */
+  /** The lesson the learner should continue with (null when complete or nothing is unlocked). */
+  current: (LessonRef & { reason: "resume" | "start" | "next" }) | null;
+  /** The course containing `current` (or the first unfinished course). */
+  currentCourseId: string | null;
+  /** The required lesson after `current`, for "up next". */
+  afterCurrent: LessonRef | null;
+  /** First course after the current one that isn't complete (often locked). */
+  nextCourseId: string | null;
+  /** @deprecated use `current` (kept for existing callers). */
   nextLesson: { courseSlug: string; moduleSlug: string; lessonSlug: string; title: string } | null;
+};
+
+/** Per-lesson learner record used by the progress calculations. */
+export type LessonRecord = {
+  status: ProgressStatus;
+  startedAt: string | null;
+  lastViewedAt: string | null;
+  completedAt: string | null;
 };
 
 export type LearningSummary = {

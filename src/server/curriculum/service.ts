@@ -4,6 +4,7 @@ import { cache } from "react";
 
 import { isSupabaseConfigured } from "@/lib/env";
 import { routes } from "@/lib/routes";
+import { orderOutline } from "@/server/progress/compute";
 import { createClient } from "@/lib/supabase/server";
 import type {
   CourseOutline,
@@ -112,7 +113,7 @@ export const getPathOutline = cache(async (slug: string, includeDrafts = false):
     moduleIds.length
       ? supabase
           .from("lessons")
-          .select("id, module_id, slug, title, summary, lesson_type, estimated_minutes, xp_reward, sort_order, status")
+          .select("id, module_id, slug, title, summary, lesson_type, estimated_minutes, xp_reward, sort_order, status, is_required")
           .in("module_id", moduleIds)
           .order("sort_order")
           .order("title")
@@ -170,11 +171,13 @@ export const getPathOutline = cache(async (slug: string, includeDrafts = false):
             xpReward: l.xp_reward,
             sortOrder: l.sort_order,
             status: l.status,
+            isRequired: l.is_required,
           })),
       })),
   }));
 
-  return {
+  // Explicit curriculum order (course → module → lesson), stable for duplicate sort values.
+  return orderOutline({
     id: path.id,
     slug: path.slug,
     title: path.title,
@@ -185,7 +188,16 @@ export const getPathOutline = cache(async (slug: string, includeDrafts = false):
     icon: path.icon,
     status: path.status,
     courses,
-  };
+  });
+});
+
+/** Slug of a visible learning path by id (null if missing or unpublished for this user). */
+export const getPathSlugById = cache(async (pathId: string): Promise<string | null> => {
+  if (!isSupabaseConfigured()) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("learning_paths").select("slug").eq("id", pathId).maybeSingle();
+  if (error) throw new DataAccessError("the learning path", error);
+  return data?.slug ?? null;
 });
 
 export function findCourse(path: PathOutline, courseSlug: string): CourseOutline | null {
@@ -228,7 +240,7 @@ export const getLessonDetail = cache(async (lessonId: string): Promise<LessonDet
   const supabase = await createClient();
   const result = await supabase
     .from("lessons")
-    .select("id, slug, title, summary, lesson_type, estimated_minutes, xp_reward, sort_order, status, content, video_url")
+    .select("id, slug, title, summary, lesson_type, estimated_minutes, xp_reward, sort_order, status, is_required, content, video_url")
     .eq("id", lessonId)
     .maybeSingle();
   if (result.error) throw new DataAccessError("the lesson", result.error);
@@ -244,6 +256,7 @@ export const getLessonDetail = cache(async (lessonId: string): Promise<LessonDet
     xpReward: l.xp_reward,
     sortOrder: l.sort_order,
     status: l.status,
+    isRequired: l.is_required,
     content: l.content,
     videoUrl: l.video_url,
   };

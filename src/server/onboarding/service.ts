@@ -11,12 +11,13 @@ import { DataAccessError } from "@/server/curriculum/service";
  * tools, weekly_learning_targets), so new choices can be added without code changes.
  */
 export type ChoiceOption = { id: string; label: string; description: string | null };
+export type WeeklyOption = ChoiceOption & { targetActiveDays: number };
 
 export type OnboardingOptions = {
   goals: ChoiceOption[];
   levels: ChoiceOption[];
   tools: ChoiceOption[];
-  weekly: ChoiceOption[];
+  weekly: WeeklyOption[];
 };
 
 export const getOnboardingOptions = cache(async (): Promise<OnboardingOptions> => {
@@ -25,14 +26,14 @@ export const getOnboardingOptions = cache(async (): Promise<OnboardingOptions> =
     supabase.from("learning_goals").select("id, label, description").eq("is_active", true).order("sort_order"),
     supabase.from("experience_levels").select("id, label, description").eq("is_active", true).order("sort_order"),
     supabase.from("tools").select("id, label").eq("is_active", true).order("sort_order"),
-    supabase.from("weekly_learning_targets").select("id, label").eq("is_active", true).order("sort_order"),
+    supabase.from("weekly_learning_targets").select("id, label, target_active_days").eq("is_active", true).order("sort_order"),
   ]);
   for (const r of [goals, levels, tools, weekly]) if (r.error) throw new DataAccessError("onboarding options", r.error);
   return {
     goals: goals.data ?? [],
     levels: levels.data ?? [],
     tools: (tools.data ?? []).map((t) => ({ ...t, description: null })),
-    weekly: (weekly.data ?? []).map((w) => ({ ...w, description: null })),
+    weekly: (weekly.data ?? []).map((w) => ({ id: w.id, label: w.label, description: null, targetActiveDays: w.target_active_days })),
   };
 });
 
@@ -70,6 +71,7 @@ export async function getLearnerPlan(userId: string) {
     goal: label(options.goals, answers.learningGoalId),
     level: label(options.levels, answers.experienceLevelId),
     weekly: label(options.weekly, answers.weeklyTargetId),
+    weeklyTargetDays: options.weekly.find((w) => w.id === answers.weeklyTargetId)?.targetActiveDays ?? null,
     tools: answers.toolIds.map((id) => label(options.tools, id)).filter((l): l is string => !!l),
     options,
   };

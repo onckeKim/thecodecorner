@@ -53,10 +53,19 @@ export default async function LessonPage({ params }: Props) {
         {!canStudy ? (
           <EnrolPrompt pathSlug={path.slug} pathTitle={path.title} />
         ) : (
-          <Callout variant="hint" title="This lesson is locked.">
-            Complete {progress.courses[course.id]?.blockedBy.join(", ") || "the earlier lessons"} first.{" "}
-            <Link className="link" href={courseHref}>Back to the course</Link>
-          </Callout>
+          <div className="grid gap-4">
+            <Callout variant="hint" title="This lesson is locked." role="status">
+              Complete {progress.courses[course.id]?.blockedBy.join(" and ") || "the earlier lessons"} to unlock it.
+            </Callout>
+            <div className="flex flex-wrap gap-3">
+              {progress.current && (
+                <Link className="btn btn--primary" href={routes.lesson(path.slug, progress.current.courseSlug, progress.current.moduleSlug, progress.current.lessonSlug)}>
+                  Go to your next lesson
+                </Link>
+              )}
+              <Link className="btn btn--ghost" href={routes.learnPath(path.slug)}>Back to the roadmap</Link>
+            </div>
+          </div>
         )}
       </div>
     );

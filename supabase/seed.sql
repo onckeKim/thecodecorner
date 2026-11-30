@@ -9,12 +9,10 @@
 -- project, run it once in the SQL editor (it is safe to re-run: existing rows are
 -- left alone).
 --
--- Prerequisites are switched OFF here so every course can be tested without
--- completing the earlier ones. Turn them on from /admin or with:
---   update public.platform_settings set value = 'true' where key = 'enforce_prerequisites';
+-- Prerequisites stay ENFORCED for learners (Phase 3). Administrators bypass locks, so
+-- sign in as an admin to test later courses. Demo learners at different stages of the
+-- path are in supabase/dev/demo_learners.sql.
 -- =============================================================================
-
-update public.platform_settings set value = 'false'::jsonb where key = 'enforce_prerequisites';
 
 -- -----------------------------------------------------------------------------
 -- Learning path

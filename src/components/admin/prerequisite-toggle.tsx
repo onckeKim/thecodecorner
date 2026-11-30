@@ -15,13 +15,13 @@ export function PrerequisiteToggle({ enforced }: { enforced: boolean }) {
       <p className="text-muted">
         Prerequisites are currently <b className="text-ink">{enforced ? "enforced" : "switched off"}</b>.{" "}
         {enforced
-          ? "Learners must finish earlier courses before later ones unlock."
-          : "Every course is unlocked, which is handy for testing. Switch this on before launch."}
+          ? "Learners must finish earlier courses before later ones unlock. Administrators always bypass locks, so you don’t need to switch this off to test content."
+          : "Every course is unlocked for every learner. Switch this back on: learners should progress in order."}
       </p>
       <input type="hidden" name="enforce" value={enforced ? "false" : "true"} />
       <div>
         <SubmitButton size="sm" variant={enforced ? "ghost" : "primary"} pendingLabel="Saving…">
-          {enforced ? "Unlock everything (testing)" : "Enforce prerequisites"}
+          {enforced ? "Turn off prerequisites for all learners" : "Enforce prerequisites"}
         </SubmitButton>
       </div>
       {state.status === "success" && <Callout variant="success" role="status">{state.message}</Callout>}
