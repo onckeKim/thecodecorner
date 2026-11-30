@@ -18,6 +18,10 @@ export const routes = {
   /** An assessment attempt being taken (start/resume lands here). */
   assessmentAttempt: (path: string, course: string, mod: string, lesson: string, attemptId: string) =>
     `/learn/${path}/${course}/${mod}/${lesson}/assessment/${attemptId}`,
+  /** A SQL challenge inside a lesson. */
+  challenge: (path: string, course: string, mod: string, lesson: string, slug: string) =>
+    `/learn/${path}/${course}/${mod}/${lesson}/challenges/${slug}`,
+  sqlPlayground: "/practice/sql",
   /** The result / review of a submitted attempt. */
   assessmentResult: (path: string, course: string, mod: string, lesson: string, attemptId: string) =>
     `/learn/${path}/${course}/${mod}/${lesson}/assessment/results/${attemptId}`,

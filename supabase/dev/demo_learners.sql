@@ -93,6 +93,26 @@ begin
   update public.assessment_attempts set submitted_at = now() - make_interval(days => p_days_ago, mins => 5) where id = v_attempt;
 end $$;
 
+-- Passes every published SQL challenge with a recorded (server-equivalent) passing attempt and
+-- completes the challenge lessons, as the grading function would.
+create or replace function pg_temp.demo_pass_challenges(p_user uuid, p_days_ago int)
+returns void language plpgsql as $$
+declare e record; l record;
+begin
+  for e in select x.id, x.lesson_id, s.solution from public.exercises x join public.exercise_solutions s on s.exercise_id = x.id
+           where x.exercise_type = 'sql' and x.status = 'published' loop
+    insert into public.exercise_attempts (user_id, exercise_id, attempt_number, request_id, submitted_sql, execution_status, passed, feedback_code, result_meta, created_at)
+    values (p_user, e.id, 1, gen_random_uuid(), e.solution, 'success', true, 'correct', '{}', now() - make_interval(days => p_days_ago));
+  end loop;
+  for l in select distinct ls.id, m.course_id from public.lessons ls join public.modules m on m.id = ls.module_id
+           where ls.completion_type = 'challenge' and ls.status = 'published' loop
+    insert into public.lesson_progress (user_id, lesson_id, status, started_at, last_viewed_at, completed_at)
+    values (p_user, l.id, 'completed', now() - make_interval(days => p_days_ago, mins => 30), now() - make_interval(days => p_days_ago), now() - make_interval(days => p_days_ago))
+    on conflict (user_id, lesson_id) do update set status = 'completed', completed_at = coalesce(public.lesson_progress.completed_at, excluded.completed_at);
+    perform public.recalculate_course_progress(p_user, l.course_id);
+  end loop;
+end $$;
+
 do $$
 declare u uuid;
   df text[] := array['what-is-data-analysis','what-does-a-data-analyst-do','understanding-datasets','understanding-kpis','data-quality-basics','structured-vs-unstructured-data','data-types'];
@@ -102,7 +122,7 @@ begin
   from public.lessons l join public.modules m on m.id = l.module_id join public.courses c on c.id = m.course_id
   join public.learning_paths p on p.id = c.path_id
   where p.slug = 'data-analyst' and l.status = 'published' and m.status = 'published' and c.status = 'published' and l.is_required
-    and l.completion_type = 'manual';  -- assessment lessons are completed by passing them (below)
+    and l.completion_type = 'manual';  -- assessment and challenge lessons are completed by passing them (below)
 
   perform pg_temp.demo_user('demo-new@thecodecorner.test', 'Nia', 'New', true, true);
 
@@ -118,6 +138,7 @@ begin
   u := pg_temp.demo_user('demo-path-done@thecodecorner.test', 'Pat', 'Finished', true, true);
   perform pg_temp.demo_progress(u, all_lessons, 'completed', 5);
   perform pg_temp.demo_pass(u, 'Data Fundamentals Knowledge Check', 5);
+  perform pg_temp.demo_pass_challenges(u, 5);
   perform pg_temp.demo_pass(u, 'SQL Basics Knowledge Check', 5);
 
   perform pg_temp.demo_user('demo-no-enrolment@thecodecorner.test', 'Max', 'Missing', true, false);

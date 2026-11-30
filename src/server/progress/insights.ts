@@ -16,7 +16,8 @@ export type ActivityKind =
   | "module_completed"
   | "course_completed"
   | "assessment_passed"
-  | "assessment_attempted";
+  | "assessment_attempted"
+  | "challenge_passed";
 
 export type ActivityItem = {
   id: string;
@@ -36,7 +37,11 @@ export const ACTIVITY_LABELS: Record<ActivityKind, string> = {
   course_completed: "Completed course",
   assessment_passed: "Passed",
   assessment_attempted: "Attempted",
+  challenge_passed: "Solved SQL challenge",
 };
+
+/** First passing attempt of a SQL challenge. */
+export type ChallengeEvent = { exerciseId: string; title: string; lessonId: string | null; passedAt: string };
 
 /** Latest submitted attempt of an assessment (one per assessment). */
 export type AssessmentEvent = { assessmentId: string; title: string; lessonId: string | null; submittedAt: string; passed: boolean };
@@ -52,6 +57,7 @@ export function recentActivity(
     enrolledAt?: string | null;
     courseCompletedAt?: ReadonlyMap<string, string | null>;
     assessments?: readonly AssessmentEvent[];
+    challenges?: readonly ChallengeEvent[];
     limit?: number;
   },
 ): ActivityItem[] {
@@ -100,8 +106,14 @@ export function recentActivity(
     items.push({ id: `assessment:${a.assessmentId}`, kind: a.passed ? "assessment_passed" : "assessment_attempted", title: a.title, at: a.submittedAt, target });
   }
 
+  for (const c of options.challenges ?? []) {
+    const target = c.lessonId ? lessonTargets.get(c.lessonId) : undefined;
+    if (!target) continue;
+    items.push({ id: `challenge:${c.exerciseId}`, kind: "challenge_passed", title: c.title, at: c.passedAt, target });
+  }
+
   const order: Record<ActivityKind, number> = {
-    course_completed: 0, module_completed: 1, assessment_passed: 2, lesson_completed: 3, assessment_attempted: 4, lesson_started: 5, enrolled: 6,
+    course_completed: 0, module_completed: 1, assessment_passed: 2, lesson_completed: 3, challenge_passed: 4, assessment_attempted: 5, lesson_started: 6, enrolled: 7,
   };
   return items
     .sort((a, b) => b.at.localeCompare(a.at) || order[a.kind] - order[b.kind])

@@ -1,5 +1,7 @@
 import { Callout } from "@/components/ui/callout";
 import { parseContent, videoEmbed, type ContentBlock } from "@/lib/content/blocks";
+import { SqlPractice } from "@/components/sql/sql-practice";
+import type { DatasetInfo } from "@/lib/sql/types";
 import type { LessonResource } from "@/types/domain";
 
 import { CodeBlock } from "./code-block";
@@ -7,7 +9,9 @@ import { ExternalLink } from "./external-link";
 import { InlineText } from "./inline-text";
 import { ResourceList } from "./resource-list";
 
-function Block({ block, resources }: { block: ContentBlock; resources: LessonResource[] }) {
+type BlockContext = { resources: LessonResource[]; datasets: DatasetInfo[]; draftScope?: string };
+
+function Block({ block, resources, datasets, draftScope }: { block: ContentBlock } & BlockContext) {
   switch (block.type) {
     case "heading":
       return block.level === 3 ? <h3><InlineText text={block.text} /></h3> : <h2><InlineText text={block.text} /></h2>;
@@ -109,6 +113,21 @@ function Block({ block, resources }: { block: ContentBlock; resources: LessonRes
       );
     case "resources":
       return <ResourceList resources={resources} title={block.title} />;
+    case "sql_practice": {
+      const dataset = datasets.find((d) => d.slug === block.dataset);
+      if (!dataset) {
+        return <Callout variant="hint" title="Practice unavailable.">This SQL practice activity’s dataset isn’t available right now.</Callout>;
+      }
+      return (
+        <SqlPractice
+          dataset={dataset}
+          title={block.title}
+          instructions={block.instructions}
+          starterSql={block.starter_sql}
+          draftKey={draftScope ? `tcc:practice:${draftScope}:${block.dataset}:${block.starter_sql.length}` : undefined}
+        />
+      );
+    }
   }
 }
 
@@ -116,7 +135,19 @@ function Block({ block, resources }: { block: ContentBlock; resources: LessonRes
  * Renders validated lesson blocks. Invalid blocks are skipped and reported once.
  * Resources appear where a "resources" block is placed, or at the end if there is none.
  */
-export function LessonContent({ content, resources = [] }: { content: unknown; resources?: LessonResource[] }) {
+export function LessonContent({
+  content,
+  resources = [],
+  datasets = [],
+  draftScope,
+}: {
+  content: unknown;
+  resources?: LessonResource[];
+  /** Datasets referenced by sql_practice blocks. */
+  datasets?: DatasetInfo[];
+  /** Per-learner scope for practice drafts (e.g. user id + lesson id). */
+  draftScope?: string;
+}) {
   const { blocks, invalidCount } = parseContent(content);
   if (!blocks.length) {
     return (
@@ -128,7 +159,7 @@ export function LessonContent({ content, resources = [] }: { content: unknown; r
   const placed = blocks.some((b) => b.type === "resources");
   return (
     <div className="prose-lesson">
-      {blocks.map((block, i) => <Block key={i} block={block} resources={resources} />)}
+      {blocks.map((block, i) => <Block key={i} block={block} resources={resources} datasets={datasets} draftScope={draftScope} />)}
       {!placed && <ResourceList resources={resources} />}
       {invalidCount > 0 && (
         <Callout variant="error" title="Some content couldn’t be displayed.">

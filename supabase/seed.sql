@@ -62,11 +62,12 @@ join (values
   ('data-fundamentals',       'introduction-to-data-analysis', 'Introduction to Data Analysis', 'The role, the process and the vocabulary of data analysis.',        60, 1, 'published'),
   ('data-fundamentals',       'working-with-data',             'Working with Data',             'Data types, data quality and tidy data.',                            45, 2, 'published'),
   ('excel-for-data-analysis', 'excel-essentials',              'Excel Essentials',              'Workbooks, formulas, references and lookups.',                       90, 1, 'published'),
-  ('sql-for-data-analysis',   'sql-fundamentals',              'SQL Fundamentals',              'Your first queries: selecting, filtering and sorting data.',         90, 1, 'published'),
+  ('sql-for-data-analysis',   'sql-fundamentals',              'SQL Fundamentals',              'Your first queries: selecting, filtering, sorting and removing duplicates.', 90, 1, 'published'),
+  ('sql-for-data-analysis',   'summarising-and-combining-data', 'Summarising and Combining Data', 'Aggregate functions, GROUP BY and JOINs.',                       90, 2, 'published'),
   ('power-bi',                'getting-started-with-power-bi', 'Getting Started with Power BI', 'The Power BI workflow from loading data to publishing a report.',    60, 1, 'published'),
   ('data-analyst-capstone',   'capstone-project',              'Capstone Project',              'The brief, the dataset and how your project will be assessed.',      30, 1, 'published')
 ) as m(course_slug, slug, title, summary, minutes, sort_order, status) on m.course_slug = c.slug
-on conflict (course_id, slug) do nothing;
+on conflict (course_id, slug) do update set title = excluded.title, summary = excluded.summary, sort_order = excluded.sort_order;
 
 -- -----------------------------------------------------------------------------
 -- Lessons (DEVELOPMENT CONTENT — representative, not the final curriculum)
@@ -243,47 +244,10 @@ join (values
 ('sql-fundamentals', 'what-is-sql', 'What is SQL?',
  'Relational databases and the language used to query them.', 'reading', 10, 10, 1, true, $json$[
   {"type":"paragraph","text":"**SQL** (Structured Query Language) is the standard language for working with relational databases. Analysts use it to retrieve exactly the data they need, even from tables with millions of rows."},
-  {"type":"paragraph","text":"A relational database stores data in tables that are linked by **keys**. A customer's `id` in the `customers` table appears as `customer_id` in the `orders` table, which lets you join the two."},
-  {"type":"code","language":"sql","filename":"first-query.sql","code":"SELECT name, city\nFROM customers;"}
-]$json$),
-('sql-fundamentals', 'selecting-columns', 'Selecting Columns',
- 'Choose which columns a query returns and give them clear names.', 'reading', 10, 10, 2, true, $json$[
-  {"type":"paragraph","text":"`SELECT` lists the columns you want; `FROM` names the table. Use `AS` to rename a column in the result."},
-  {"type":"code","language":"sql","filename":"select.sql","code":"SELECT name,\n       price,\n       price * 1.2 AS price_incl_vat\nFROM products;"},
-  {"type":"callout","variant":"hint","text":"Avoid SELECT * in production queries. Naming columns makes queries faster and easier to read."}
-]$json$),
-('sql-fundamentals', 'filtering-data-with-where', 'Filtering Data with WHERE',
- 'Return only the rows that match your conditions.', 'mixed', 20, 15, 3, true, $json$[
-  {"type":"heading","text":"The concept"},
-  {"type":"paragraph","text":"Most questions are about *some* of the data: last month’s orders, customers in one city, products over a price. `WHERE` filters rows **before** they are returned, so only matching rows reach your result."},
-  {"type":"heading","text":"Syntax"},
-  {"type":"code","language":"sql","filename":"syntax.sql","code":"SELECT column1, column2\nFROM table_name\nWHERE condition;"},
-  {"type":"paragraph","text":"The condition is checked for every row. Rows where it is *true* are kept; rows where it is *false* or *unknown* (NULL) are dropped."},
-  {"type":"heading","text":"Examples"},
-  {"type":"example","title":"One condition","code":{"language":"sql","code":"SELECT name, city\nFROM customers\nWHERE city = 'Amsterdam';"}},
-  {"type":"example","title":"Combining conditions","text":"Use `AND` when both must be true and `OR` when either may be.","code":{"language":"sql","code":"SELECT name, city\nFROM customers\nWHERE city = 'Amsterdam'\n  AND signup_date >= '2024-01-01';"}},
-  {"type":"table","columns":["Operator","Example"],"rows":[
-    ["=, <>, <, >","price > 50"],
-    ["IN","city IN ('Utrecht', 'Rotterdam')"],
-    ["BETWEEN","order_date BETWEEN '2024-01-01' AND '2024-03-31'"],
-    ["LIKE","email LIKE '%@example.com'"],
-    ["IS NULL","email IS NULL"]
-  ]},
-  {"type":"heading","text":"Common errors"},
-  {"type":"list","style":"bullet","items":[
-    "`WHERE email = NULL` never matches: comparisons with NULL are unknown, so use `IS NULL`.",
-    "Text values need quotes: `city = 'Amsterdam'`, not `city = Amsterdam`.",
-    "Mixing `AND` and `OR` without brackets changes the meaning: add parentheses to be explicit."
-  ]},
-  {"type":"heading","text":"Practice"},
-  {"type":"paragraph","text":"Write a query that returns the names of customers who **don’t** have an email address. You’ll be able to run queries like this in the SQL practice area in a later release."},
-  {"type":"callout","variant":"hint","title":"Key takeaways","text":"WHERE keeps rows whose condition is true. Use AND/OR to combine conditions, IN/BETWEEN/LIKE for common patterns, and IS NULL for missing values."},
-  {"type":"resources","title":"Further reading"}
-]$json$),
-('sql-fundamentals', 'sorting-results', 'Sorting Results',
- 'Order query results with ORDER BY and limit them with LIMIT.', 'reading', 10, 10, 4, true, $json$[
-  {"type":"code","language":"sql","filename":"order-by.sql","code":"SELECT name, price\nFROM products\nORDER BY price DESC, name\nLIMIT 5;"},
-  {"type":"paragraph","text":"`ORDER BY` sorts ascending by default; add `DESC` for descending. Later columns break ties. `LIMIT` returns only the first rows."}
+  {"type":"paragraph","text":"A relational database stores data in tables that are linked by **keys**. In the Ubuntu Logistics practice database, each shipment's `customer_id` matches a `customer_id` in the `customers` table, which lets you join the two."},
+  {"type":"code","language":"sql","filename":"first-query.sql","code":"SELECT customer_name, province\nFROM customers;"},
+  {"type":"callout","variant":"hint","title":"About the practice database","text":"The practice exercises use **SQLite**, a small SQL engine that runs in your browser. Ubuntu Logistics is a fictional courier company and all its data is synthetic. The SQL you learn here (SELECT, WHERE, ORDER BY, GROUP BY, JOIN) works the same way in PostgreSQL, SQL Server and MySQL; where SQLite differs, the lesson says so."},
+  {"type":"sql_practice","dataset":"ubuntu-logistics","title":"Run your first query","instructions":"Press **Run query** to see the result, then try changing the columns.","starter_sql":"SELECT customer_name, province\nFROM customers;"}
 ]$json$),
 -- Power BI › Getting Started -------------------------------------------------------
 ('getting-started-with-power-bi', 'the-power-bi-workflow', 'The Power BI Workflow',
@@ -348,7 +312,7 @@ join (values
     {"type":"callout","variant":"hint","title":"How it works","text":"Questions are worth different points. Your answers are saved as you go, so you can leave and come back. Passing completes this lesson."}
   ]$json$),
   ('sql-fundamentals', 'sql-basics-knowledge-check', 'SQL Basics Knowledge Check',
-   'A short, timed check of SELECT, FROM, WHERE, ORDER BY, DISTINCT and NULL.', 10, 5, $json$[
+   'A short, timed check of SELECT, FROM, WHERE, ORDER BY, DISTINCT and NULL.', 10, 6, $json$[
     {"type":"paragraph","text":"Test your understanding of the SQL basics covered in this module. This is a conceptual check: you won’t run any queries here."},
     {"type":"callout","variant":"hint","title":"Timed","text":"This check has a time limit and a limited number of attempts. The timer runs on our server, so it keeps counting if you leave the page."}
   ]$json$)
@@ -358,7 +322,103 @@ on conflict (module_id, slug) do update set
   completion_type = excluded.completion_type, estimated_minutes = excluded.estimated_minutes,
   sort_order = excluded.sort_order, is_required = excluded.is_required, content = excluded.content;
 
-update public.lessons set sort_order = 6 where slug = 'grouping-and-aggregation';
+update public.lessons set sort_order = 7 where slug = 'grouping-and-aggregation';
+
+-- -----------------------------------------------------------------------------
+-- SQL challenge lessons (Phase 6). completion_type = 'challenge': the lesson completes when
+-- every required SQL challenge on it has been passed (graded on the server). The challenges
+-- themselves are generated into supabase/seed_sql.sql by `npm run content:sql`.
+-- -----------------------------------------------------------------------------
+insert into public.lessons (module_id, slug, title, summary, lesson_type, completion_type, estimated_minutes, xp_reward, sort_order, is_required, status, created_by, content)
+select m.id, v.slug, v.title, v.summary, 'practical', 'challenge', v.minutes, 0, v.ord, true, 'published', null, v.content::jsonb
+from public.modules m
+join (values
+  ('sql-fundamentals', 'selecting-columns', 'Selecting Data',
+   'Choose which columns a query returns and give them clear names.', 15, 2, $json$[
+    {"type":"paragraph","text":"`SELECT` lists the columns you want; `FROM` names the table. `*` means every column. Use `AS` to rename a column in the result: the data itself doesn't change."},
+    {"type":"code","language":"sql","filename":"select.sql","code":"SELECT customer_name,\n       province AS customer_province\nFROM customers;"},
+    {"type":"callout","variant":"hint","text":"In real projects, avoid SELECT * in saved queries: naming the columns you need makes queries faster and easier to read."},
+    {"type":"sql_practice","dataset":"ubuntu-logistics","title":"Explore the customers table","instructions":"Look at the schema, run the query, then try selecting different columns.","starter_sql":"SELECT customer_name, industry\nFROM customers;"},
+    {"type":"heading","text":"Challenges"},
+    {"type":"paragraph","text":"Complete the three challenges below to finish this lesson. Your query is checked by the result it returns, so any correct query passes."}
+  ]$json$),
+  ('sql-fundamentals', 'filtering-data-with-where', 'Filtering Data with WHERE',
+   'Return only the rows that match your conditions.', 20, 3, $json$[
+    {"type":"heading","text":"The concept"},
+    {"type":"paragraph","text":"Most questions are about *some* of the data: delayed shipments, customers in one province, shipments above a value. `WHERE` filters rows **before** they are returned, so only matching rows reach your result."},
+    {"type":"code","language":"sql","filename":"syntax.sql","code":"SELECT column1, column2\nFROM table_name\nWHERE condition;"},
+    {"type":"example","title":"Combining conditions","text":"Use `AND` when both conditions must be true and `OR` when either may be.","code":{"language":"sql","code":"SELECT shipment_id, destination, weight_kg\nFROM shipments\nWHERE destination = 'Cape Town'\n  AND weight_kg > 2000;"}},
+    {"type":"table","columns":["Operator","Example"],"rows":[
+      ["=, <>, <, >","revenue > 5000"],
+      ["IN","province IN ('Gauteng', 'Limpopo')"],
+      ["BETWEEN","shipment_date BETWEEN '2025-03-01' AND '2025-03-31'"],
+      ["LIKE","customer_name LIKE '%Foods%'"],
+      ["IS NULL","delivery_date IS NULL"]
+    ]},
+    {"type":"heading","text":"Common errors"},
+    {"type":"list","style":"bullet","items":[
+      "`WHERE delivery_date = NULL` never matches: comparisons with NULL are unknown, so use `IS NULL`.",
+      "Text values need single quotes, and matching is case-sensitive: `'Delivered'` is not `'delivered'`.",
+      "Mixing `AND` and `OR` without brackets changes the meaning: add parentheses to be explicit."
+    ]},
+    {"type":"callout","variant":"hint","title":"Dialect note","text":"Dates in the practice database are stored as text in YYYY-MM-DD format, which sorts and compares correctly. PostgreSQL and SQL Server have real date types, but the WHERE syntax is the same."},
+    {"type":"sql_practice","dataset":"ubuntu-logistics","title":"Try it","instructions":"Change the condition and see how the rows change.","starter_sql":"SELECT shipment_id, status, delivery_date\nFROM shipments\nWHERE delivery_date IS NULL;"},
+    {"type":"heading","text":"Challenges"},
+    {"type":"paragraph","text":"Pass the three required challenges to complete this lesson. The fourth is optional practice."},
+    {"type":"resources","title":"Further reading"}
+  ]$json$),
+  ('sql-fundamentals', 'sorting-results', 'Sorting and Limiting Results',
+   'Order results with ORDER BY and keep the top rows with LIMIT.', 15, 4, $json$[
+    {"type":"code","language":"sql","filename":"order-by.sql","code":"SELECT shipment_id, revenue\nFROM shipments\nORDER BY revenue DESC\nLIMIT 5;"},
+    {"type":"paragraph","text":"`ORDER BY` sorts ascending by default; add `DESC` for descending. Later columns break ties. `LIMIT` returns only the first rows of the sorted result."},
+    {"type":"callout","variant":"hint","title":"Dialect note","text":"SQL Server uses `SELECT TOP 5 …` instead of `LIMIT 5`. PostgreSQL, MySQL and SQLite all use LIMIT."},
+    {"type":"sql_practice","dataset":"ubuntu-logistics","title":"Try it","starter_sql":"SELECT shipment_id, weight_kg\nFROM shipments\nORDER BY weight_kg DESC\nLIMIT 10;"},
+    {"type":"heading","text":"Challenges"}
+  ]$json$),
+  ('sql-fundamentals', 'removing-duplicates', 'Removing Duplicates',
+   'Return each value once with SELECT DISTINCT.', 10, 5, $json$[
+    {"type":"paragraph","text":"A column like `destination` repeats for every shipment that goes to the same city. `SELECT DISTINCT` removes duplicate rows from the result, so each combination of the selected columns appears once."},
+    {"type":"code","language":"sql","filename":"distinct.sql","code":"SELECT DISTINCT status\nFROM shipments;"},
+    {"type":"callout","variant":"hint","text":"DISTINCT applies to the whole row: `SELECT DISTINCT origin, destination` returns each origin–destination pair once."},
+    {"type":"sql_practice","dataset":"ubuntu-logistics","title":"Try it","starter_sql":"SELECT DISTINCT origin, destination\nFROM shipments\nORDER BY origin;"},
+    {"type":"heading","text":"Challenge"}
+  ]$json$),
+  ('summarising-and-combining-data', 'aggregate-functions', 'Aggregate Functions',
+   'Summarise many rows with COUNT, SUM, AVG, MIN and MAX.', 15, 1, $json$[
+    {"type":"paragraph","text":"Aggregate functions turn many rows into one value: `COUNT(*)` counts rows, `SUM` adds values, `AVG` averages them and `MIN`/`MAX` find the extremes. NULL values are ignored (except by `COUNT(*)`)."},
+    {"type":"code","language":"sql","filename":"aggregates.sql","code":"SELECT COUNT(*)      AS shipments,\n       SUM(revenue)  AS total_revenue,\n       MAX(weight_kg) AS heaviest_kg\nFROM shipments;"},
+    {"type":"sql_practice","dataset":"ubuntu-logistics","title":"Try it","starter_sql":"SELECT MIN(shipment_date) AS first_shipment,\n       MAX(shipment_date) AS last_shipment\nFROM shipments;"},
+    {"type":"heading","text":"Challenges"}
+  ]$json$),
+  ('summarising-and-combining-data', 'group-by', 'GROUP BY',
+   'Calculate a summary for every group of rows.', 20, 2, $json$[
+    {"type":"paragraph","text":"`GROUP BY` splits the rows into groups that share a value, and aggregate functions are then calculated **per group**. Every column in SELECT must either be in GROUP BY or inside an aggregate."},
+    {"type":"code","language":"sql","filename":"group-by.sql","code":"SELECT destination, COUNT(*) AS shipments\nFROM shipments\nGROUP BY destination\nORDER BY shipments DESC;"},
+    {"type":"callout","variant":"hint","text":"Filter rows **before** grouping with WHERE; filter groups **after** grouping with HAVING, e.g. `HAVING COUNT(*) > 20`."},
+    {"type":"sql_practice","dataset":"ubuntu-logistics","title":"Try it","starter_sql":"SELECT status, ROUND(AVG(revenue), 2) AS avg_revenue\nFROM shipments\nGROUP BY status;"},
+    {"type":"heading","text":"Challenges"}
+  ]$json$),
+  ('summarising-and-combining-data', 'joining-tables', 'JOINs',
+   'Combine rows from related tables.', 25, 3, $json$[
+    {"type":"paragraph","text":"`JOIN` combines rows from two tables where a condition matches, usually a key: `shipments.branch_id = branches.branch_id`. An **inner** JOIN keeps only matching rows; a **LEFT** JOIN keeps every row from the left table and fills unmatched columns with NULL."},
+    {"type":"code","language":"sql","filename":"join.sql","code":"SELECT s.shipment_id, b.branch_name\nFROM shipments AS s\nJOIN branches AS b ON b.branch_id = s.branch_id;"},
+    {"type":"callout","variant":"error","title":"Common mistake","text":"Forgetting the ON condition (or listing tables with a comma) pairs every row with every other row. 300 shipments × 40 customers is 12 000 rows!"},
+    {"type":"sql_practice","dataset":"ubuntu-logistics","title":"Try it","starter_sql":"SELECT b.branch_name, COUNT(*) AS shipments\nFROM shipments AS s\nJOIN branches AS b ON b.branch_id = s.branch_id\nGROUP BY b.branch_name;"},
+    {"type":"heading","text":"Challenges"}
+  ]$json$)
+) as v(module_slug, slug, title, summary, minutes, ord, content) on v.module_slug = m.slug
+on conflict (module_id, slug) do update set
+  title = excluded.title, summary = excluded.summary, lesson_type = excluded.lesson_type,
+  completion_type = excluded.completion_type, estimated_minutes = excluded.estimated_minutes,
+  sort_order = excluded.sort_order, is_required = excluded.is_required, content = excluded.content;
+
+-- The filtering lesson is created above, after the general lesson resources, so attach its link here.
+insert into public.lesson_resources (lesson_id, title, description, resource_type, resource_format, external_url, sort_order, created_by)
+select l.id, 'PostgreSQL: the WHERE clause', 'Official documentation for WHERE conditions (the same syntax works in SQLite).', 'link', 'link',
+       'https://www.postgresql.org/docs/current/queries-table-expressions.html#QUERIES-WHERE', 1, null
+from public.lessons l
+where l.slug = 'filtering-data-with-where'
+  and not exists (select 1 from public.lesson_resources x where x.lesson_id = l.id and x.title = 'PostgreSQL: the WHERE clause');
 
 -- Creates an assessment with its questions, options and answer keys from a JSON spec, then
 -- publishes it (publishing validates the definition). Skips assessments that already exist
@@ -468,17 +528,9 @@ select pg_temp.seed_assessment('sql-basics-knowledge-check', 'SQL Basics Knowled
      "explanation":"Sorting by price descending puts the most expensive product first, and LIMIT 1 keeps only that row."}
   ]$json$);
 
-insert into public.exercises (lesson_id, title, exercise_type, instructions, starter_code, dataset, level, xp_reward, status, created_by)
-select l.id, 'Customers in Amsterdam', 'sql',
-       '[{"type":"paragraph","text":"List the names of all customers based in Amsterdam, sorted alphabetically."}]'::jsonb,
-       E'SELECT name\nFROM customers\n', 'shop', 'beginner', 25, 'published', null
-from public.lessons l where l.slug = 'filtering-data-with-where'
-and not exists (select 1 from public.exercises e where e.lesson_id = l.id);
-
-insert into public.exercise_solutions (exercise_id, solution)
-select e.id, E'SELECT name\nFROM customers\nWHERE city = ''Amsterdam''\nORDER BY name;'
-from public.exercises e where e.title = 'Customers in Amsterdam'
-on conflict (exercise_id) do nothing;
+-- The Phase 1 placeholder exercise (sample "shop" dataset) is replaced by the Phase 6 SQL
+-- challenges in seed_sql.sql. It's archived rather than deleted.
+update public.exercises set status = 'archived' where title = 'Customers in Amsterdam' and slug is null;
 
 -- -----------------------------------------------------------------------------
 -- Projects

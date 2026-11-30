@@ -21,3 +21,7 @@ next-env.d.ts
 # misc
 .DS_Store
 npm-debug.log*
+
+# generated copy of the pinned sql.js engine (scripts/sync-sql-engine.mjs)
+/public/sql/sql-wasm.js
+/public/sql/sql-wasm.wasm

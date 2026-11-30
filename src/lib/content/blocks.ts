@@ -74,6 +74,14 @@ export const linkBlock = z.object({
   title: z.string().min(1).max(160),
   description: z.string().max(300).optional(),
 });
+/** Interactive SQL practice on an approved training dataset (runs in the browser; never graded). */
+export const sqlPracticeBlock = z.object({
+  type: z.literal("sql_practice"),
+  dataset: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/).max(60),
+  title: z.string().max(120).optional(),
+  instructions: z.string().max(1000).optional(),
+  starter_sql: z.string().max(5000).default("SELECT *\nFROM \nLIMIT 10;"),
+});
 /** Placeholder that renders the lesson's resources (lesson_resources) at this position. */
 export const resourcesBlock = z.object({ type: z.literal("resources"), title: z.string().max(120).optional() });
 
@@ -90,6 +98,7 @@ export const contentBlock = z.discriminatedUnion("type", [
   videoBlock,
   linkBlock,
   resourcesBlock,
+  sqlPracticeBlock,
 ]);
 
 export type ContentBlock = z.infer<typeof contentBlock>;

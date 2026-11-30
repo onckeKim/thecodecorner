@@ -14,9 +14,9 @@ const TOOLS = [
     icon: "?",
   },
   {
-    title: "SQL Lab",
-    body: "Write real SQL against a sample shop database in your browser and check it against the expected result.",
-    href: "/prototype/sql-lab.html",
+    title: "SQL Playground",
+    body: "Write and run your own SQL against the Ubuntu Logistics and Mzansi Retail training datasets, with a schema explorer.",
+    href: "/practice/sql",
     topic: "sql",
     icon: "SQL",
   },
@@ -26,9 +26,9 @@ export default function PracticePage() {
   return (
     <div className="site-container py-12">
       <PageHeader eyebrow="Practice" title="Practice tools" description="Sharpen your skills between lessons." />
-      <Callout variant="hint" title="Preview." className="mb-8">
-        These tools come from the original static prototype and keep their progress in this browser only. They will
-        be rebuilt into the platform, with progress saved to your account, in a later phase.
+      <Callout variant="hint" title="Graded SQL challenges" className="mb-8">
+        live in the SQL for Data Analysis lessons, where passing them counts towards your progress. Topic quizzes still
+        come from the original prototype and keep their progress in this browser only.
       </Callout>
       <div className="grid gap-5 md:grid-cols-2">
         {TOOLS.map((t) => (

@@ -1,6 +1,7 @@
 import "server-only";
 
 import { getAssessmentActivity } from "@/server/assessment/service";
+import { getChallengeActivity } from "@/server/sql/service";
 import { getPathOutline } from "@/server/curriculum/service";
 import { getLearnerPlan } from "@/server/onboarding/service";
 import { getProfile } from "@/server/profile/service";
@@ -45,7 +46,7 @@ export async function getDashboardData(viewer: Viewer, now = new Date()): Promis
   if (primary.kind === "missing") return { kind: "no_enrolment", reason: primary.reason };
 
   // Batched: outline, progress records, completion times, plan, profile and settings.
-  const [path, records, completions, plan, profile, enforce, assessments] = await Promise.all([
+  const [path, records, completions, plan, profile, enforce, assessments, challenges] = await Promise.all([
     getPathOutline(primary.pathSlug),
     getLessonRecords(viewer.id),
     getCourseCompletionTimes(viewer.id),
@@ -53,6 +54,7 @@ export async function getDashboardData(viewer: Viewer, now = new Date()): Promis
     getProfile(viewer.id),
     getEnforcePrerequisites(),
     getAssessmentActivity(viewer.id),
+    getChallengeActivity(viewer.id),
   ]);
 
   if (!path || !path.courses.some((c) => c.modules.some((m) => m.lessons.length))) {
@@ -74,7 +76,7 @@ export async function getDashboardData(viewer: Viewer, now = new Date()): Promis
     weeklyLabel: plan.weekly,
     goal: plan.goal,
     level: plan.level,
-    activity: recentActivity(path, records, { enrolledAt: primary.enrolment.enrolledAt, courseCompletedAt: completions, assessments, limit: 5 }),
+    activity: recentActivity(path, records, { enrolledAt: primary.enrolment.enrolledAt, courseCompletedAt: completions, assessments, challenges, limit: 5 }),
     message: dashboardMessage(progress, weekly, path),
   };
 }

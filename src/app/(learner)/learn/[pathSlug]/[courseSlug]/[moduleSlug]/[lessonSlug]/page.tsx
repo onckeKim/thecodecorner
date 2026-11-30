@@ -15,7 +15,9 @@ import { courseAfter, firstLessonOf, locateLesson } from "@/lib/curriculum/navig
 import { routes } from "@/lib/routes";
 import { formatMinutes } from "@/lib/utils";
 import { AssessmentCard } from "@/components/assessment/assessment-card";
+import { ChallengeList } from "@/components/sql/challenge-list";
 import { getAssessmentLabels, getLessonAssessments, getLessonExercises } from "@/server/assessment/service";
+import { getChallengeLabels, getLessonChallenges, listDatasets } from "@/server/sql/service";
 import { getLessonDetail, getLessonResources } from "@/server/curriculum/service";
 import { loadLearnerPath } from "@/server/progress/learner-context";
 import { recordLessonVisit } from "@/server/progress/service";
@@ -84,23 +86,32 @@ export default async function LessonPage({ params }: Props) {
     );
   }
 
-  const [detail, assessments, exercises, resources, assessmentLabels] = await Promise.all([
+  const lessonIdsBy = (type: string) => course.modules.flatMap((m) => m.lessons.filter((l) => l.completionType === type).map((l) => l.id));
+  const [detail, assessments, allExercises, challenges, resources, assessmentLabels, challengeLabels] = await Promise.all([
     getLessonDetail(lesson.id),
     getLessonAssessments(viewer.id, lesson.id),
     getLessonExercises(lesson.id),
+    getLessonChallenges(viewer.id, lesson.id),
     getLessonResources(lesson.id),
-    getAssessmentLabels(viewer.id, course.modules.flatMap((m) => m.lessons.filter((l) => l.completionType === "assessment").map((l) => l.id))),
+    getAssessmentLabels(viewer.id, lessonIdsBy("assessment")),
+    getChallengeLabels(viewer.id, lessonIdsBy("challenge")),
   ]);
   if (!detail) notFound();
+  // Exercises that aren't SQL challenges are still structure only (later phases).
+  const exercises = allExercises.filter((e) => e.type !== "sql");
+  const parsed = parseContent(detail.content);
+  const datasets = parsed.blocks.some((b) => b.type === "sql_practice") ? await listDatasets() : [];
 
   // Record the visit: creates the progress row once (started_at), keeps completion, and
   // only refreshes the last-accessed time at most once a minute.
   const visitStatus = await recordLessonVisit(lesson.id);
   const completed = (visitStatus ?? state?.status) === "completed";
 
-  const hasContent = parseContent(detail.content).blocks.length > 0;
+  const hasContent = parsed.blocks.length > 0;
   const manual = detail.completionType === "manual";
   const byAssessment = detail.completionType === "assessment";
+  const byChallenge = detail.completionType === "challenge";
+  if (byChallenge && !challenges.length) console.warn("[lesson] challenge lesson has no published SQL challenges", { lessonId: lesson.id });
   if (!hasContent && !assessments.length) console.warn("[lesson] published lesson has no renderable content", { lessonId: lesson.id });
   if (byAssessment && !assessments.some((a) => a.questionCount > 0)) {
     console.warn("[lesson] assessment lesson has no usable published assessment", { lessonId: lesson.id });
@@ -146,7 +157,7 @@ export default async function LessonPage({ params }: Props) {
   ].filter(Boolean);
 
   const contents = (
-    <CourseContents pathSlug={path.slug} course={course} progress={progress} currentLessonId={lesson.id} notes={assessmentLabels} />
+    <CourseContents pathSlug={path.slug} course={course} progress={progress} currentLessonId={lesson.id} notes={{ ...assessmentLabels, ...challengeLabels }} />
   );
 
   return (
@@ -184,7 +195,11 @@ export default async function LessonPage({ params }: Props) {
             </details>
           </header>
 
-          {(hasContent || !assessments.length) && <LessonContent content={detail.content} resources={resources} />}
+          {(hasContent || !assessments.length) && (
+            <LessonContent content={detail.content} resources={resources} datasets={datasets} draftScope={`${viewer.id}:${lesson.id}`} />
+          )}
+
+          {challenges.length > 0 && <ChallengeList challenges={challenges} lesson={lessonRef} completesLesson={byChallenge} />}
 
           {assessments.length > 0 && (
             <div className="mt-10 grid gap-6">
@@ -217,6 +232,8 @@ export default async function LessonPage({ params }: Props) {
               blockedReason={
                 byAssessment
                   ? "Pass the required assessment above to complete this lesson."
+                  : byChallenge
+                    ? "Pass every required SQL challenge above to complete this lesson."
                   : !hasContent
                     ? "This lesson can’t be completed until its content is published."
                     : "This lesson is completed by finishing its activity."

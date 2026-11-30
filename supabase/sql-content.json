@@ -1,0 +1,4432 @@
+{
+ "datasets": [
+  {
+   "slug": "ubuntu-logistics",
+   "version": 1,
+   "name": "Ubuntu Logistics",
+   "description": "A fictional South African courier company: customers, branches and six months of shipments (January to June 2025). All data is synthetic.",
+   "asset_path": "/datasets/ubuntu-logistics-v1.sql",
+   "checksum": "f14b67e47f3d56d1f571092213e2417715447c52ff33aed08969543fdd46b719",
+   "schema": {
+    "tables": [
+     {
+      "name": "customers",
+      "description": "Businesses that send shipments. Four customers have never shipped anything.",
+      "row_count": 40,
+      "columns": [
+       {
+        "name": "customer_id",
+        "type": "INTEGER",
+        "primary_key": true
+       },
+       {
+        "name": "customer_name",
+        "type": "TEXT"
+       },
+       {
+        "name": "industry",
+        "type": "TEXT"
+       },
+       {
+        "name": "province",
+        "type": "TEXT"
+       },
+       {
+        "name": "signup_date",
+        "type": "TEXT",
+        "note": "YYYY-MM-DD"
+       }
+      ]
+     },
+     {
+      "name": "branches",
+      "description": "Ubuntu Logistics branches that dispatch shipments.",
+      "row_count": 8,
+      "columns": [
+       {
+        "name": "branch_id",
+        "type": "INTEGER",
+        "primary_key": true
+       },
+       {
+        "name": "branch_name",
+        "type": "TEXT"
+       },
+       {
+        "name": "province",
+        "type": "TEXT"
+       },
+       {
+        "name": "region",
+        "type": "TEXT"
+       }
+      ]
+     },
+     {
+      "name": "shipments",
+      "description": "One row per shipment. delivery_date is NULL until a shipment is delivered.",
+      "row_count": 300,
+      "columns": [
+       {
+        "name": "shipment_id",
+        "type": "INTEGER",
+        "primary_key": true
+       },
+       {
+        "name": "customer_id",
+        "type": "INTEGER",
+        "references": "customers.customer_id"
+       },
+       {
+        "name": "branch_id",
+        "type": "INTEGER",
+        "references": "branches.branch_id"
+       },
+       {
+        "name": "origin",
+        "type": "TEXT"
+       },
+       {
+        "name": "destination",
+        "type": "TEXT"
+       },
+       {
+        "name": "shipment_date",
+        "type": "TEXT",
+        "note": "YYYY-MM-DD"
+       },
+       {
+        "name": "delivery_date",
+        "type": "TEXT",
+        "note": "YYYY-MM-DD, NULL if not delivered"
+       },
+       {
+        "name": "status",
+        "type": "TEXT",
+        "note": "Delivered, In transit, Delayed or Cancelled"
+       },
+       {
+        "name": "revenue",
+        "type": "REAL",
+        "note": "Rand"
+       },
+       {
+        "name": "weight_kg",
+        "type": "REAL"
+       }
+      ]
+     }
+    ]
+   },
+   "sort_order": 1
+  },
+  {
+   "slug": "mzansi-retail",
+   "version": 1,
+   "name": "Mzansi Retail",
+   "description": "A fictional South African retail chain: customers, products, stores and six months of sales. All data is synthetic.",
+   "asset_path": "/datasets/mzansi-retail-v1.sql",
+   "checksum": "0b20722802241d274602b687af3858fd2080b35ff2e49d84c0bbc94ab0a1bdc8",
+   "schema": {
+    "tables": [
+     {
+      "name": "customers",
+      "description": "Loyalty-card customers (fictional).",
+      "row_count": 60,
+      "columns": [
+       {
+        "name": "customer_id",
+        "type": "INTEGER",
+        "primary_key": true
+       },
+       {
+        "name": "customer_name",
+        "type": "TEXT"
+       },
+       {
+        "name": "city",
+        "type": "TEXT"
+       },
+       {
+        "name": "joined_date",
+        "type": "TEXT",
+        "note": "YYYY-MM-DD"
+       }
+      ]
+     },
+     {
+      "name": "products",
+      "description": "Products on sale. Two products have never been sold.",
+      "row_count": 25,
+      "columns": [
+       {
+        "name": "product_id",
+        "type": "INTEGER",
+        "primary_key": true
+       },
+       {
+        "name": "product_name",
+        "type": "TEXT"
+       },
+       {
+        "name": "category",
+        "type": "TEXT"
+       },
+       {
+        "name": "unit_price",
+        "type": "REAL",
+        "note": "Rand"
+       }
+      ]
+     },
+     {
+      "name": "branches",
+      "description": "Stores.",
+      "row_count": 6,
+      "columns": [
+       {
+        "name": "branch_id",
+        "type": "INTEGER",
+        "primary_key": true
+       },
+       {
+        "name": "branch_name",
+        "type": "TEXT"
+       },
+       {
+        "name": "city",
+        "type": "TEXT"
+       },
+       {
+        "name": "province",
+        "type": "TEXT"
+       }
+      ]
+     },
+     {
+      "name": "sales",
+      "description": "One row per till transaction. customer_id is NULL for walk-in customers.",
+      "row_count": 200,
+      "columns": [
+       {
+        "name": "sale_id",
+        "type": "INTEGER",
+        "primary_key": true
+       },
+       {
+        "name": "customer_id",
+        "type": "INTEGER",
+        "references": "customers.customer_id"
+       },
+       {
+        "name": "branch_id",
+        "type": "INTEGER",
+        "references": "branches.branch_id"
+       },
+       {
+        "name": "sale_date",
+        "type": "TEXT",
+        "note": "YYYY-MM-DD"
+       },
+       {
+        "name": "payment_method",
+        "type": "TEXT"
+       }
+      ]
+     },
+     {
+      "name": "sale_items",
+      "description": "Products in each sale.",
+      "row_count": 482,
+      "columns": [
+       {
+        "name": "sale_item_id",
+        "type": "INTEGER",
+        "primary_key": true
+       },
+       {
+        "name": "sale_id",
+        "type": "INTEGER",
+        "references": "sales.sale_id"
+       },
+       {
+        "name": "product_id",
+        "type": "INTEGER",
+        "references": "products.product_id"
+       },
+       {
+        "name": "quantity",
+        "type": "INTEGER"
+       },
+       {
+        "name": "unit_price",
+        "type": "REAL",
+        "note": "Rand"
+       }
+      ]
+     }
+    ]
+   },
+   "sort_order": 2
+  }
+ ],
+ "challenges": [
+  {
+   "lesson": "selecting-columns",
+   "slug": "all-customers",
+   "title": "Every customer, every column",
+   "instructions": [
+    {
+     "type": "paragraph",
+     "text": "Return **all columns** of **every row** in the `customers` table."
+    }
+   ],
+   "starter_code": "-- Return all columns from the customers table\nSELECT \nFROM customers;",
+   "dataset": {
+    "slug": "ubuntu-logistics",
+    "version": 1
+   },
+   "category": "select_columns",
+   "level": "beginner",
+   "required_for_completion": true,
+   "max_attempts": null,
+   "solution_reveal": "after_pass",
+   "sort_order": 1,
+   "hints": [
+    "`*` after SELECT means “every column”.",
+    "The table is called `customers`."
+   ],
+   "key": {
+    "solution": "SELECT * FROM customers;",
+    "expected_columns": [
+     "customer_id",
+     "customer_name",
+     "industry",
+     "province",
+     "signup_date"
+    ],
+    "expected_rows": [
+     [
+      1,
+      "Khaya Foods",
+      "Retail",
+      "Mpumalanga",
+      "2023-10-19"
+     ],
+     [
+      2,
+      "Protea Minerals",
+      "Construction",
+      "Limpopo",
+      "2024-12-30"
+     ],
+     [
+      3,
+      "Sebenza Pharmacy",
+      "Agriculture",
+      "Northern Cape",
+      "2024-04-20"
+     ],
+     [
+      4,
+      "Sizwe Motors",
+      "Mining",
+      "North West",
+      "2023-03-31"
+     ],
+     [
+      5,
+      "Ilanga Agri",
+      "Agriculture",
+      "Northern Cape",
+      "2023-12-03"
+     ],
+     [
+      6,
+      "Jabula Foods",
+      "Mining",
+      "Western Cape",
+      "2025-04-11"
+     ],
+     [
+      7,
+      "Karoo Motors",
+      "Manufacturing",
+      "Mpumalanga",
+      "2023-01-29"
+     ],
+     [
+      8,
+      "Tswelopele Packaging",
+      "Mining",
+      "Northern Cape",
+      "2023-07-03"
+     ],
+     [
+      9,
+      "Marula Motors",
+      "Construction",
+      "Northern Cape",
+      "2025-05-25"
+     ],
+     [
+      10,
+      "Lethabo Packaging",
+      "Mining",
+      "Northern Cape",
+      "2025-02-16"
+     ],
+     [
+      11,
+      "Thaba Engineering",
+      "Healthcare",
+      "Free State",
+      "2023-06-15"
+     ],
+     [
+      12,
+      "Sebenza Foods",
+      "Construction",
+      "Limpopo",
+      "2025-05-26"
+     ],
+     [
+      13,
+      "Kopano Motors",
+      "Construction",
+      "North West",
+      "2025-03-30"
+     ],
+     [
+      14,
+      "Fynbos Motors",
+      "Manufacturing",
+      "Gauteng",
+      "2024-04-10"
+     ],
+     [
+      15,
+      "Baobab Pharmacy",
+      "Mining",
+      "Limpopo",
+      "2023-05-02"
+     ],
+     [
+      16,
+      "Jabula Packaging",
+      "Mining",
+      "Northern Cape",
+      "2023-09-09"
+     ],
+     [
+      17,
+      "Ilanga Pharmacy",
+      "Manufacturing",
+      "KwaZulu-Natal",
+      "2023-07-31"
+     ],
+     [
+      18,
+      "Umoya Engineering",
+      "Retail",
+      "Limpopo",
+      "2024-01-12"
+     ],
+     [
+      19,
+      "Thaba Traders",
+      "Retail",
+      "Northern Cape",
+      "2023-12-12"
+     ],
+     [
+      20,
+      "Mvelo Motors",
+      "Healthcare",
+      "KwaZulu-Natal",
+      "2023-08-05"
+     ],
+     [
+      21,
+      "Kopano Pharmacy",
+      "Healthcare",
+      "KwaZulu-Natal",
+      "2024-02-23"
+     ],
+     [
+      22,
+      "Mvelo Textiles",
+      "Manufacturing",
+      "Limpopo",
+      "2024-11-15"
+     ],
+     [
+      23,
+      "Umoya Traders",
+      "Retail",
+      "Limpopo",
+      "2025-01-02"
+     ],
+     [
+      24,
+      "Jabula Minerals",
+      "Agriculture",
+      "Western Cape",
+      "2024-06-22"
+     ],
+     [
+      25,
+      "Fynbos Engineering",
+      "Retail",
+      "Limpopo",
+      "2023-06-22"
+     ],
+     [
+      26,
+      "Indlovu Motors",
+      "Retail",
+      "Free State",
+      "2023-09-29"
+     ],
+     [
+      27,
+      "Sebenza Traders",
+      "Mining",
+      "Northern Cape",
+      "2024-07-10"
+     ],
+     [
+      28,
+      "Karoo Foods",
+      "Healthcare",
+      "Gauteng",
+      "2024-11-06"
+     ],
+     [
+      29,
+      "Sebenza Agri",
+      "Construction",
+      "Eastern Cape",
+      "2023-07-15"
+     ],
+     [
+      30,
+      "Thaba Packaging",
+      "Construction",
+      "Western Cape",
+      "2023-10-04"
+     ],
+     [
+      31,
+      "Marula Engineering",
+      "Mining",
+      "Gauteng",
+      "2023-02-23"
+     ],
+     [
+      32,
+      "Lethabo Agri",
+      "Healthcare",
+      "North West",
+      "2023-11-16"
+     ],
+     [
+      33,
+      "Indlovu Traders",
+      "Agriculture",
+      "North West",
+      "2024-03-20"
+     ],
+     [
+      34,
+      "Zenzele Packaging",
+      "Agriculture",
+      "Western Cape",
+      "2024-09-16"
+     ],
+     [
+      35,
+      "Sizwe Builders",
+      "Healthcare",
+      "Gauteng",
+      "2024-03-12"
+     ],
+     [
+      36,
+      "Fynbos Foods",
+      "Construction",
+      "Limpopo",
+      "2023-08-11"
+     ],
+     [
+      37,
+      "Tswelopele Pharmacy",
+      "Mining",
+      "Eastern Cape",
+      "2023-03-20"
+     ],
+     [
+      38,
+      "Ilanga Minerals",
+      "Retail",
+      "KwaZulu-Natal",
+      "2025-06-08"
+     ],
+     [
+      39,
+      "Marula Packaging",
+      "Construction",
+      "Northern Cape",
+      "2023-01-24"
+     ],
+     [
+      40,
+      "Zenzele Agri",
+      "Mining",
+      "North West",
+      "2025-06-12"
+     ]
+    ],
+    "dataset_checksum": "f14b67e47f3d56d1f571092213e2417715447c52ff33aed08969543fdd46b719",
+    "order_matters": false,
+    "column_match": "names",
+    "allow_extra_columns": false,
+    "numeric_tolerance": 0.005,
+    "case_sensitive": true,
+    "ignore_duplicates": false
+   }
+  },
+  {
+   "lesson": "selecting-columns",
+   "slug": "customer-names-and-provinces",
+   "title": "Names and provinces",
+   "instructions": [
+    {
+     "type": "paragraph",
+     "text": "Return the `customer_name` and `province` of every customer. Return only those two columns."
+    }
+   ],
+   "starter_code": "SELECT \nFROM customers;",
+   "dataset": {
+    "slug": "ubuntu-logistics",
+    "version": 1
+   },
+   "category": "select_columns",
+   "level": "beginner",
+   "required_for_completion": true,
+   "max_attempts": null,
+   "solution_reveal": "after_pass",
+   "sort_order": 2,
+   "hints": [
+    "List the columns you want after SELECT, separated by a comma."
+   ],
+   "key": {
+    "solution": "SELECT customer_name, province FROM customers;",
+    "expected_columns": [
+     "customer_name",
+     "province"
+    ],
+    "expected_rows": [
+     [
+      "Khaya Foods",
+      "Mpumalanga"
+     ],
+     [
+      "Protea Minerals",
+      "Limpopo"
+     ],
+     [
+      "Sebenza Pharmacy",
+      "Northern Cape"
+     ],
+     [
+      "Sizwe Motors",
+      "North West"
+     ],
+     [
+      "Ilanga Agri",
+      "Northern Cape"
+     ],
+     [
+      "Jabula Foods",
+      "Western Cape"
+     ],
+     [
+      "Karoo Motors",
+      "Mpumalanga"
+     ],
+     [
+      "Tswelopele Packaging",
+      "Northern Cape"
+     ],
+     [
+      "Marula Motors",
+      "Northern Cape"
+     ],
+     [
+      "Lethabo Packaging",
+      "Northern Cape"
+     ],
+     [
+      "Thaba Engineering",
+      "Free State"
+     ],
+     [
+      "Sebenza Foods",
+      "Limpopo"
+     ],
+     [
+      "Kopano Motors",
+      "North West"
+     ],
+     [
+      "Fynbos Motors",
+      "Gauteng"
+     ],
+     [
+      "Baobab Pharmacy",
+      "Limpopo"
+     ],
+     [
+      "Jabula Packaging",
+      "Northern Cape"
+     ],
+     [
+      "Ilanga Pharmacy",
+      "KwaZulu-Natal"
+     ],
+     [
+      "Umoya Engineering",
+      "Limpopo"
+     ],
+     [
+      "Thaba Traders",
+      "Northern Cape"
+     ],
+     [
+      "Mvelo Motors",
+      "KwaZulu-Natal"
+     ],
+     [
+      "Kopano Pharmacy",
+      "KwaZulu-Natal"
+     ],
+     [
+      "Mvelo Textiles",
+      "Limpopo"
+     ],
+     [
+      "Umoya Traders",
+      "Limpopo"
+     ],
+     [
+      "Jabula Minerals",
+      "Western Cape"
+     ],
+     [
+      "Fynbos Engineering",
+      "Limpopo"
+     ],
+     [
+      "Indlovu Motors",
+      "Free State"
+     ],
+     [
+      "Sebenza Traders",
+      "Northern Cape"
+     ],
+     [
+      "Karoo Foods",
+      "Gauteng"
+     ],
+     [
+      "Sebenza Agri",
+      "Eastern Cape"
+     ],
+     [
+      "Thaba Packaging",
+      "Western Cape"
+     ],
+     [
+      "Marula Engineering",
+      "Gauteng"
+     ],
+     [
+      "Lethabo Agri",
+      "North West"
+     ],
+     [
+      "Indlovu Traders",
+      "North West"
+     ],
+     [
+      "Zenzele Packaging",
+      "Western Cape"
+     ],
+     [
+      "Sizwe Builders",
+      "Gauteng"
+     ],
+     [
+      "Fynbos Foods",
+      "Limpopo"
+     ],
+     [
+      "Tswelopele Pharmacy",
+      "Eastern Cape"
+     ],
+     [
+      "Ilanga Minerals",
+      "KwaZulu-Natal"
+     ],
+     [
+      "Marula Packaging",
+      "Northern Cape"
+     ],
+     [
+      "Zenzele Agri",
+      "North West"
+     ]
+    ],
+    "dataset_checksum": "f14b67e47f3d56d1f571092213e2417715447c52ff33aed08969543fdd46b719",
+    "order_matters": false,
+    "column_match": "names",
+    "allow_extra_columns": false,
+    "numeric_tolerance": 0.005,
+    "case_sensitive": true,
+    "ignore_duplicates": false
+   }
+  },
+  {
+   "lesson": "selecting-columns",
+   "slug": "rename-with-alias",
+   "title": "Rename columns with AS",
+   "instructions": [
+    {
+     "type": "paragraph",
+     "text": "Return every branch's name as a column called `branch` and its province as a column called `branch_province`."
+    }
+   ],
+   "starter_code": "SELECT branch_name AS , province AS \nFROM branches;",
+   "dataset": {
+    "slug": "ubuntu-logistics",
+    "version": 1
+   },
+   "category": "select_columns",
+   "level": "beginner",
+   "required_for_completion": true,
+   "max_attempts": null,
+   "solution_reveal": "after_pass",
+   "sort_order": 3,
+   "hints": [
+    "`column AS new_name` renames a column in the result.",
+    "You need two aliases: `branch` and `branch_province`."
+   ],
+   "key": {
+    "solution": "SELECT branch_name AS branch, province AS branch_province FROM branches;",
+    "expected_columns": [
+     "branch",
+     "branch_province"
+    ],
+    "expected_rows": [
+     [
+      "Johannesburg Hub",
+      "Gauteng"
+     ],
+     [
+      "Pretoria Depot",
+      "Gauteng"
+     ],
+     [
+      "Durban Port",
+      "KwaZulu-Natal"
+     ],
+     [
+      "Pietermaritzburg Depot",
+      "KwaZulu-Natal"
+     ],
+     [
+      "Cape Town Harbour",
+      "Western Cape"
+     ],
+     [
+      "Gqeberha Depot",
+      "Eastern Cape"
+     ],
+     [
+      "Bloemfontein Depot",
+      "Free State"
+     ],
+     [
+      "Polokwane Depot",
+      "Limpopo"
+     ]
+    ],
+    "dataset_checksum": "f14b67e47f3d56d1f571092213e2417715447c52ff33aed08969543fdd46b719",
+    "order_matters": false,
+    "column_match": "names",
+    "allow_extra_columns": false,
+    "numeric_tolerance": 0.005,
+    "case_sensitive": true,
+    "ignore_duplicates": false
+   }
+  },
+  {
+   "lesson": "filtering-data-with-where",
+   "slug": "delayed-shipments",
+   "title": "Delayed shipments",
+   "instructions": [
+    {
+     "type": "paragraph",
+     "text": "Return the `shipment_id` and `revenue` of every shipment whose `status` is **Delayed**."
+    }
+   ],
+   "starter_code": "SELECT shipment_id, revenue\nFROM shipments\nWHERE ",
+   "dataset": {
+    "slug": "ubuntu-logistics",
+    "version": 1
+   },
+   "category": "filter_rows",
+   "level": "beginner",
+   "required_for_completion": true,
+   "max_attempts": null,
+   "solution_reveal": "after_pass",
+   "sort_order": 1,
+   "hints": [
+    "Use WHERE to keep only matching rows.",
+    "Text values go in single quotes and are case-sensitive: `'Delayed'`."
+   ],
+   "key": {
+    "solution": "SELECT shipment_id, revenue FROM shipments WHERE status = 'Delayed';",
+    "expected_columns": [
+     "shipment_id",
+     "revenue"
+    ],
+    "expected_rows": [
+     [
+      1001,
+      24590.42
+     ],
+     [
+      1017,
+      560.52
+     ],
+     [
+      1018,
+      24286.42
+     ],
+     [
+      1019,
+      8348.12
+     ],
+     [
+      1020,
+      16625.19
+     ],
+     [
+      1024,
+      11586.05
+     ],
+     [
+      1033,
+      7802
+     ],
+     [
+      1038,
+      15928.29
+     ],
+     [
+      1039,
+      5291.47
+     ],
+     [
+      1053,
+      6793.8
+     ],
+     [
+      1054,
+      16385.68
+     ],
+     [
+      1061,
+      2506.8
+     ],
+     [
+      1062,
+      1163
+     ],
+     [
+      1064,
+      7040.62
+     ],
+     [
+      1065,
+      12040.67
+     ],
+     [
+      1086,
+      4732.42
+     ],
+     [
+      1095,
+      10955.08
+     ],
+     [
+      1098,
+      16305.27
+     ],
+     [
+      1106,
+      16485.14
+     ],
+     [
+      1109,
+      17222.12
+     ],
+     [
+      1120,
+      16450.77
+     ],
+     [
+      1133,
+      8611.28
+     ],
+     [
+      1151,
+      18760.61
+     ],
+     [
+      1156,
+      18883.05
+     ],
+     [
+      1158,
+      20398.32
+     ],
+     [
+      1159,
+      6786.36
+     ],
+     [
+      1165,
+      22901.69
+     ],
+     [
+      1168,
+      7939.22
+     ],
+     [
+      1171,
+      9569.25
+     ],
+     [
+      1177,
+      11866.55
+     ],
+     [
+      1181,
+      9000.67
+     ],
+     [
+      1186,
+      2900.61
+     ],
+     [
+      1189,
+      8574.93
+     ],
+     [
+      1207,
+      10776.56
+     ],
+     [
+      1212,
+      18137.22
+     ],
+     [
+      1219,
+      7278.68
+     ],
+     [
+      1233,
+      8112.58
+     ],
+     [
+      1242,
+      20098.39
+     ],
+     [
+      1258,
+      17213.68
+     ],
+     [
+      1259,
+      9327.07
+     ],
+     [
+      1263,
+      10510.31
+     ],
+     [
+      1267,
+      15277.32
+     ],
+     [
+      1278,
+      13267.49
+     ],
+     [
+      1285,
+      10388.39
+     ],
+     [
+      1294,
+      20090.89
+     ],
+     [
+      1296,
+      20315.34
+     ]
+    ],
+    "dataset_checksum": "f14b67e47f3d56d1f571092213e2417715447c52ff33aed08969543fdd46b719",
+    "order_matters": false,
+    "column_match": "names",
+    "allow_extra_columns": false,
+    "numeric_tolerance": 0.005,
+    "case_sensitive": true,
+    "ignore_duplicates": false
+   }
+  },
+  {
+   "lesson": "filtering-data-with-where",
+   "slug": "western-cape-customers",
+   "title": "Customers in the Western Cape",
+   "instructions": [
+    {
+     "type": "paragraph",
+     "text": "Return the `customer_name` of every customer based in the **Western Cape** province."
+    }
+   ],
+   "starter_code": "SELECT customer_name\nFROM customers\nWHERE ",
+   "dataset": {
+    "slug": "ubuntu-logistics",
+    "version": 1
+   },
+   "category": "filter_rows",
+   "level": "beginner",
+   "required_for_completion": true,
+   "max_attempts": null,
+   "solution_reveal": "after_pass",
+   "sort_order": 2,
+   "hints": [
+    "The province is stored in the `province` column.",
+    "Compare it with the text `'Western Cape'`."
+   ],
+   "key": {
+    "solution": "SELECT customer_name FROM customers WHERE province = 'Western Cape';",
+    "expected_columns": [
+     "customer_name"
+    ],
+    "expected_rows": [
+     [
+      "Jabula Foods"
+     ],
+     [
+      "Jabula Minerals"
+     ],
+     [
+      "Thaba Packaging"
+     ],
+     [
+      "Zenzele Packaging"
+     ]
+    ],
+    "dataset_checksum": "f14b67e47f3d56d1f571092213e2417715447c52ff33aed08969543fdd46b719",
+    "order_matters": false,
+    "column_match": "names",
+    "allow_extra_columns": false,
+    "numeric_tolerance": 0.005,
+    "case_sensitive": true,
+    "ignore_duplicates": false
+   }
+  },
+  {
+   "lesson": "filtering-data-with-where",
+   "slug": "large-delivered-shipments",
+   "title": "Large delivered shipments",
+   "instructions": [
+    {
+     "type": "paragraph",
+     "text": "Return the `shipment_id` and `revenue` of shipments that were **Delivered** _and_ earned **more than R 20 000** in revenue."
+    }
+   ],
+   "starter_code": "SELECT shipment_id, revenue\nFROM shipments\nWHERE ",
+   "dataset": {
+    "slug": "ubuntu-logistics",
+    "version": 1
+   },
+   "category": "filter_rows",
+   "level": "beginner",
+   "required_for_completion": true,
+   "max_attempts": null,
+   "solution_reveal": "after_pass",
+   "sort_order": 3,
+   "hints": [
+    "Both conditions must be true, so combine them with AND.",
+    "Numbers aren't quoted: `revenue > 20000`."
+   ],
+   "key": {
+    "solution": "SELECT shipment_id, revenue FROM shipments WHERE status = 'Delivered' AND revenue > 20000;",
+    "expected_columns": [
+     "shipment_id",
+     "revenue"
+    ],
+    "expected_rows": [
+     [
+      1028,
+      21104.42
+     ],
+     [
+      1040,
+      23953.66
+     ],
+     [
+      1044,
+      24114.33
+     ],
+     [
+      1046,
+      22887.68
+     ],
+     [
+      1051,
+      20522.18
+     ],
+     [
+      1071,
+      22792.87
+     ],
+     [
+      1087,
+      21324.97
+     ],
+     [
+      1103,
+      22350.07
+     ],
+     [
+      1121,
+      24511.68
+     ],
+     [
+      1122,
+      23193.82
+     ],
+     [
+      1127,
+      24398
+     ],
+     [
+      1137,
+      23011.57
+     ],
+     [
+      1140,
+      22306.86
+     ],
+     [
+      1148,
+      24554.6
+     ],
+     [
+      1149,
+      21631.1
+     ],
+     [
+      1183,
+      20282.73
+     ],
+     [
+      1184,
+      20566.45
+     ],
+     [
+      1185,
+      20045.46
+     ],
+     [
+      1197,
+      22944.36
+     ],
+     [
+      1209,
+      21530.64
+     ],
+     [
+      1236,
+      22955.99
+     ],
+     [
+      1256,
+      23691.74
+     ],
+     [
+      1262,
+      23926.32
+     ],
+     [
+      1265,
+      20010.66
+     ],
+     [
+      1269,
+      22843.86
+     ],
+     [
+      1275,
+      23633.09
+     ],
+     [
+      1276,
+      21176.55
+     ],
+     [
+      1279,
+      20127.4
+     ],
+     [
+      1280,
+      20706.59
+     ],
+     [
+      1282,
+      22398.77
+     ],
+     [
+      1292,
+      22190.11
+     ]
+    ],
+    "dataset_checksum": "f14b67e47f3d56d1f571092213e2417715447c52ff33aed08969543fdd46b719",
+    "order_matters": false,
+    "column_match": "names",
+    "allow_extra_columns": false,
+    "numeric_tolerance": 0.005,
+    "case_sensitive": true,
+    "ignore_duplicates": false
+   }
+  },
+  {
+   "lesson": "filtering-data-with-where",
+   "slug": "explore-heavy-durban-shipments",
+   "title": "Explore: heavy shipments to Durban",
+   "instructions": [
+    {
+     "type": "paragraph",
+     "text": "Optional practice. Return the `shipment_id` and `weight_kg` of shipments going **to Durban** that weigh **more than 3 000 kg**."
+    }
+   ],
+   "starter_code": "SELECT shipment_id, weight_kg\nFROM shipments\nWHERE ",
+   "dataset": {
+    "slug": "ubuntu-logistics",
+    "version": 1
+   },
+   "category": "filter_rows",
+   "level": "beginner",
+   "required_for_completion": false,
+   "max_attempts": null,
+   "solution_reveal": "after_pass",
+   "sort_order": 4,
+   "hints": [
+    "The destination city is in the `destination` column."
+   ],
+   "key": {
+    "solution": "SELECT shipment_id, weight_kg FROM shipments WHERE destination = 'Durban' AND weight_kg > 3000;",
+    "expected_columns": [
+     "shipment_id",
+     "weight_kg"
+    ],
+    "expected_rows": [
+     [
+      1015,
+      4506
+     ],
+     [
+      1019,
+      3574
+     ],
+     [
+      1035,
+      3889.4
+     ],
+     [
+      1037,
+      3319.9
+     ],
+     [
+      1041,
+      3610.5
+     ],
+     [
+      1049,
+      4515
+     ],
+     [
+      1068,
+      4689.7
+     ],
+     [
+      1109,
+      3113.1
+     ],
+     [
+      1110,
+      4917.7
+     ],
+     [
+      1156,
+      3656.2
+     ],
+     [
+      1220,
+      3077
+     ],
+     [
+      1227,
+      4944
+     ],
+     [
+      1256,
+      4631.4
+     ]
+    ],
+    "dataset_checksum": "f14b67e47f3d56d1f571092213e2417715447c52ff33aed08969543fdd46b719",
+    "order_matters": false,
+    "column_match": "names",
+    "allow_extra_columns": false,
+    "numeric_tolerance": 0.005,
+    "case_sensitive": true,
+    "ignore_duplicates": false
+   }
+  },
+  {
+   "lesson": "sorting-results",
+   "slug": "shipments-by-revenue",
+   "title": "Sort shipments by revenue",
+   "instructions": [
+    {
+     "type": "paragraph",
+     "text": "Return the `shipment_id` and `revenue` of **every** shipment, sorted from the **highest** revenue to the **lowest**."
+    }
+   ],
+   "starter_code": "SELECT shipment_id, revenue\nFROM shipments\n",
+   "dataset": {
+    "slug": "ubuntu-logistics",
+    "version": 1
+   },
+   "category": "sort_results",
+   "level": "beginner",
+   "required_for_completion": true,
+   "max_attempts": null,
+   "solution_reveal": "after_pass",
+   "sort_order": 1,
+   "hints": [
+    "ORDER BY sorts the result.",
+    "Add DESC for highest first."
+   ],
+   "key": {
+    "solution": "SELECT shipment_id, revenue FROM shipments ORDER BY revenue DESC;",
+    "expected_columns": [
+     "shipment_id",
+     "revenue"
+    ],
+    "expected_rows": [
+     [
+      1011,
+      24915.99
+     ],
+     [
+      1001,
+      24590.42
+     ],
+     [
+      1148,
+      24554.6
+     ],
+     [
+      1121,
+      24511.68
+     ],
+     [
+      1127,
+      24398
+     ],
+     [
+      1018,
+      24286.42
+     ],
+     [
+      1044,
+      24114.33
+     ],
+     [
+      1134,
+      24104.55
+     ],
+     [
+      1040,
+      23953.66
+     ],
+     [
+      1262,
+      23926.32
+     ],
+     [
+      1131,
+      23752.52
+     ],
+     [
+      1256,
+      23691.74
+     ],
+     [
+      1275,
+      23633.09
+     ],
+     [
+      1085,
+      23466.41
+     ],
+     [
+      1122,
+      23193.82
+     ],
+     [
+      1057,
+      23173.14
+     ],
+     [
+      1031,
+      23147.27
+     ],
+     [
+      1137,
+      23011.57
+     ],
+     [
+      1236,
+      22955.99
+     ],
+     [
+      1197,
+      22944.36
+     ],
+     [
+      1165,
+      22901.69
+     ],
+     [
+      1046,
+      22887.68
+     ],
+     [
+      1269,
+      22843.86
+     ],
+     [
+      1071,
+      22792.87
+     ],
+     [
+      1055,
+      22780.8
+     ],
+     [
+      1282,
+      22398.77
+     ],
+     [
+      1103,
+      22350.07
+     ],
+     [
+      1140,
+      22306.86
+     ],
+     [
+      1220,
+      22209.58
+     ],
+     [
+      1292,
+      22190.11
+     ],
+     [
+      1149,
+      21631.1
+     ],
+     [
+      1209,
+      21530.64
+     ],
+     [
+      1087,
+      21324.97
+     ],
+     [
+      1276,
+      21176.55
+     ],
+     [
+      1028,
+      21104.42
+     ],
+     [
+      1287,
+      21088.19
+     ],
+     [
+      1152,
+      20804.65
+     ],
+     [
+      1280,
+      20706.59
+     ],
+     [
+      1210,
+      20635.94
+     ],
+     [
+      1184,
+      20566.45
+     ],
+     [
+      1051,
+      20522.18
+     ],
+     [
+      1158,
+      20398.32
+     ],
+     [
+      1296,
+      20315.34
+     ],
+     [
+      1183,
+      20282.73
+     ],
+     [
+      1279,
+      20127.4
+     ],
+     [
+      1242,
+      20098.39
+     ],
+     [
+      1294,
+      20090.89
+     ],
+     [
+      1004,
+      20065.51
+     ],
+     [
+      1185,
+      20045.46
+     ],
+     [
+      1035,
+      20022.48
+     ],
+     [
+      1265,
+      20010.66
+     ],
+     [
+      1206,
+      19695.12
+     ],
+     [
+      1083,
+      19575.76
+     ],
+     [
+      1111,
+      19491.01
+     ],
+     [
+      1237,
+      19453.71
+     ],
+     [
+      1247,
+      19429.26
+     ],
+     [
+      1101,
+      19406.2
+     ],
+     [
+      1052,
+      19372.67
+     ],
+     [
+      1082,
+      19128.4
+     ],
+     [
+      1216,
+      18966.3
+     ],
+     [
+      1124,
+      18923.99
+     ],
+     [
+      1203,
+      18917.67
+     ],
+     [
+      1125,
+      18907.22
+     ],
+     [
+      1156,
+      18883.05
+     ],
+     [
+      1080,
+      18880.25
+     ],
+     [
+      1078,
+      18838.83
+     ],
+     [
+      1151,
+      18760.61
+     ],
+     [
+      1291,
+      18713.39
+     ],
+     [
+      1201,
+      18646.85
+     ],
+     [
+      1234,
+      18283.77
+     ],
+     [
+      1212,
+      18137.22
+     ],
+     [
+      1006,
+      18112.72
+     ],
+     [
+      1022,
+      18044.13
+     ],
+     [
+      1136,
+      18028.54
+     ],
+     [
+      1116,
+      18010.9
+     ],
+     [
+      1261,
+      17915.5
+     ],
+     [
+      1290,
+      17684.79
+     ],
+     [
+      1208,
+      17664.27
+     ],
+     [
+      1008,
+      17562.61
+     ],
+     [
+      1047,
+      17545.56
+     ],
+     [
+      1129,
+      17406.12
+     ],
+     [
+      1117,
+      17270.27
+     ],
+     [
+      1109,
+      17222.12
+     ],
+     [
+      1258,
+      17213.68
+     ],
+     [
+      1025,
+      17210.95
+     ],
+     [
+      1147,
+      17076.13
+     ],
+     [
+      1032,
+      16991.51
+     ],
+     [
+      1036,
+      16968.88
+     ],
+     [
+      1215,
+      16966.36
+     ],
+     [
+      1146,
+      16941.47
+     ],
+     [
+      1113,
+      16914.83
+     ],
+     [
+      1231,
+      16885.53
+     ],
+     [
+      1176,
+      16758.56
+     ],
+     [
+      1143,
+      16706.38
+     ],
+     [
+      1277,
+      16632.53
+     ],
+     [
+      1020,
+      16625.19
+     ],
+     [
+      1106,
+      16485.14
+     ],
+     [
+      1120,
+      16450.77
+     ],
+     [
+      1138,
+      16416.9
+     ],
+     [
+      1054,
+      16385.68
+     ],
+     [
+      1079,
+      16361.86
+     ],
+     [
+      1293,
+      16319.48
+     ],
+     [
+      1252,
+      16306.14
+     ],
+     [
+      1098,
+      16305.27
+     ],
+     [
+      1042,
+      16279.31
+     ],
+     [
+      1227,
+      16167.21
+     ],
+     [
+      1132,
+      16158.55
+     ],
+     [
+      1198,
+      16098.35
+     ],
+     [
+      1144,
+      15951.1
+     ],
+     [
+      1038,
+      15928.29
+     ],
+     [
+      1164,
+      15908.15
+     ],
+     [
+      1074,
+      15708.58
+     ],
+     [
+      1297,
+      15659.79
+     ],
+     [
+      1145,
+      15535.6
+     ],
+     [
+      1298,
+      15527.07
+     ],
+     [
+      1267,
+      15277.32
+     ],
+     [
+      1289,
+      15235.52
+     ],
+     [
+      1166,
+      15218.73
+     ],
+     [
+      1112,
+      15129.14
+     ],
+     [
+      1300,
+      15004.75
+     ],
+     [
+      1126,
+      14984.61
+     ],
+     [
+      1102,
+      14928.47
+     ],
+     [
+      1107,
+      14909.11
+     ],
+     [
+      1155,
+      14750.85
+     ],
+     [
+      1075,
+      14712.86
+     ],
+     [
+      1230,
+      14672.51
+     ],
+     [
+      1068,
+      14630.92
+     ],
+     [
+      1199,
+      14534.83
+     ],
+     [
+      1119,
+      14439.87
+     ],
+     [
+      1299,
+      14120.6
+     ],
+     [
+      1015,
+      14082.96
+     ],
+     [
+      1195,
+      14044.59
+     ],
+     [
+      1104,
+      13888.07
+     ],
+     [
+      1288,
+      13752.05
+     ],
+     [
+      1154,
+      13720.05
+     ],
+     [
+      1274,
+      13719.04
+     ],
+     [
+      1173,
+      13592.02
+     ],
+     [
+      1100,
+      13561.19
+     ],
+     [
+      1204,
+      13448.31
+     ],
+     [
+      1160,
+      13437.12
+     ],
+     [
+      1167,
+      13377.33
+     ],
+     [
+      1286,
+      13299.42
+     ],
+     [
+      1278,
+      13267.49
+     ],
+     [
+      1108,
+      13086.64
+     ],
+     [
+      1037,
+      13080.48
+     ],
+     [
+      1010,
+      12959.04
+     ],
+     [
+      1218,
+      12947.79
+     ],
+     [
+      1222,
+      12827.31
+     ],
+     [
+      1174,
+      12818.16
+     ],
+     [
+      1090,
+      12700.03
+     ],
+     [
+      1002,
+      12562.66
+     ],
+     [
+      1115,
+      12419.5
+     ],
+     [
+      1110,
+      12401.92
+     ],
+     [
+      1139,
+      12260.21
+     ],
+     [
+      1239,
+      12078.92
+     ],
+     [
+      1065,
+      12040.67
+     ],
+     [
+      1268,
+      11934.39
+     ],
+     [
+      1009,
+      11916.41
+     ],
+     [
+      1177,
+      11866.55
+     ],
+     [
+      1200,
+      11728.36
+     ],
+     [
+      1024,
+      11586.05
+     ],
+     [
+      1180,
+      11525.6
+     ],
+     [
+      1081,
+      11446.07
+     ],
+     [
+      1243,
+      11285.02
+     ],
+     [
+      1270,
+      11204.81
+     ],
+     [
+      1161,
+      11092.41
+     ],
+     [
+      1095,
+      10955.08
+     ],
+     [
+      1196,
+      10954.32
+     ],
+     [
+      1178,
+      10909.84
+     ],
+     [
+      1207,
+      10776.56
+     ],
+     [
+      1045,
+      10734.48
+     ],
+     [
+      1066,
+      10661.38
+     ],
+     [
+      1096,
+      10514.56
+     ],
+     [
+      1263,
+      10510.31
+     ],
+     [
+      1249,
+      10472.35
+     ],
+     [
+      1285,
+      10388.39
+     ],
+     [
+      1272,
+      10347.35
+     ],
+     [
+      1130,
+      10206.42
+     ],
+     [
+      1211,
+      10040.58
+     ],
+     [
+      1226,
+      9961.46
+     ],
+     [
+      1202,
+      9924.74
+     ],
+     [
+      1003,
+      9916.39
+     ],
+     [
+      1194,
+      9717.22
+     ],
+     [
+      1030,
+      9702.91
+     ],
+     [
+      1169,
+      9688.28
+     ],
+     [
+      1284,
+      9667.03
+     ],
+     [
+      1093,
+      9644.63
+     ],
+     [
+      1244,
+      9573.15
+     ],
+     [
+      1171,
+      9569.25
+     ],
+     [
+      1063,
+      9489.49
+     ],
+     [
+      1259,
+      9327.07
+     ],
+     [
+      1254,
+      9065.65
+     ],
+     [
+      1069,
+      9064.94
+     ],
+     [
+      1181,
+      9000.67
+     ],
+     [
+      1076,
+      8914.93
+     ],
+     [
+      1257,
+      8897.86
+     ],
+     [
+      1255,
+      8849.7
+     ],
+     [
+      1133,
+      8611.28
+     ],
+     [
+      1189,
+      8574.93
+     ],
+     [
+      1041,
+      8546.46
+     ],
+     [
+      1190,
+      8527.36
+     ],
+     [
+      1094,
+      8474.01
+     ],
+     [
+      1019,
+      8348.12
+     ],
+     [
+      1266,
+      8193.89
+     ],
+     [
+      1029,
+      8180.18
+     ],
+     [
+      1233,
+      8112.58
+     ],
+     [
+      1043,
+      8024.35
+     ],
+     [
+      1135,
+      8019.79
+     ],
+     [
+      1168,
+      7939.22
+     ],
+     [
+      1058,
+      7935.7
+     ],
+     [
+      1033,
+      7802
+     ],
+     [
+      1089,
+      7798.56
+     ],
+     [
+      1241,
+      7785.53
+     ],
+     [
+      1141,
+      7667.76
+     ],
+     [
+      1295,
+      7641.12
+     ],
+     [
+      1056,
+      7581.72
+     ],
+     [
+      1271,
+      7501.37
+     ],
+     [
+      1084,
+      7488.34
+     ],
+     [
+      1219,
+      7278.68
+     ],
+     [
+      1157,
+      7256.9
+     ],
+     [
+      1248,
+      7248.4
+     ],
+     [
+      1049,
+      7209.89
+     ],
+     [
+      1214,
+      7092.15
+     ],
+     [
+      1064,
+      7040.62
+     ],
+     [
+      1240,
+      6983.59
+     ],
+     [
+      1105,
+      6980.67
+     ],
+     [
+      1250,
+      6923.15
+     ],
+     [
+      1283,
+      6886.06
+     ],
+     [
+      1053,
+      6793.8
+     ],
+     [
+      1159,
+      6786.36
+     ],
+     [
+      1153,
+      6769.45
+     ],
+     [
+      1273,
+      6633.09
+     ],
+     [
+      1005,
+      6445.27
+     ],
+     [
+      1027,
+      6433.59
+     ],
+     [
+      1034,
+      6391.01
+     ],
+     [
+      1235,
+      6348.51
+     ],
+     [
+      1253,
+      6133.04
+     ],
+     [
+      1142,
+      6124.15
+     ],
+     [
+      1163,
+      5989.16
+     ],
+     [
+      1232,
+      5944.13
+     ],
+     [
+      1023,
+      5857.95
+     ],
+     [
+      1013,
+      5853.94
+     ],
+     [
+      1073,
+      5827.83
+     ],
+     [
+      1264,
+      5505.73
+     ],
+     [
+      1150,
+      5453.48
+     ],
+     [
+      1251,
+      5448.47
+     ],
+     [
+      1260,
+      5360.12
+     ],
+     [
+      1170,
+      5322.05
+     ],
+     [
+      1039,
+      5291.47
+     ],
+     [
+      1060,
+      5262.74
+     ],
+     [
+      1050,
+      5248.56
+     ],
+     [
+      1014,
+      5245.34
+     ],
+     [
+      1225,
+      5203.27
+     ],
+     [
+      1229,
+      5170.18
+     ],
+     [
+      1097,
+      5111.29
+     ],
+     [
+      1281,
+      4863.82
+     ],
+     [
+      1224,
+      4809.7
+     ],
+     [
+      1246,
+      4785.54
+     ],
+     [
+      1123,
+      4749.78
+     ],
+     [
+      1086,
+      4732.42
+     ],
+     [
+      1048,
+      4689.91
+     ],
+     [
+      1021,
+      4572.95
+     ],
+     [
+      1223,
+      4543.54
+     ],
+     [
+      1182,
+      4498.94
+     ],
+     [
+      1162,
+      4474.01
+     ],
+     [
+      1188,
+      4273.15
+     ],
+     [
+      1172,
+      3960.1
+     ],
+     [
+      1016,
+      3667.65
+     ],
+     [
+      1228,
+      3442.19
+     ],
+     [
+      1238,
+      3423.47
+     ],
+     [
+      1059,
+      3266.61
+     ],
+     [
+      1192,
+      2987.36
+     ],
+     [
+      1186,
+      2900.61
+     ],
+     [
+      1088,
+      2736.95
+     ],
+     [
+      1072,
+      2594.49
+     ],
+     [
+      1213,
+      2587.75
+     ],
+     [
+      1128,
+      2561.43
+     ],
+     [
+      1061,
+      2506.8
+     ],
+     [
+      1217,
+      2401.91
+     ],
+     [
+      1007,
+      2250.88
+     ],
+     [
+      1179,
+      2120.7
+     ],
+     [
+      1092,
+      2039.98
+     ],
+     [
+      1221,
+      1947.62
+     ],
+     [
+      1070,
+      1909.49
+     ],
+     [
+      1245,
+      1745.54
+     ],
+     [
+      1067,
+      1642.78
+     ],
+     [
+      1187,
+      1422.33
+     ],
+     [
+      1205,
+      1416.4
+     ],
+     [
+      1099,
+      1416.05
+     ],
+     [
+      1191,
+      1311.73
+     ],
+     [
+      1114,
+      1296.25
+     ],
+     [
+      1091,
+      1254.7
+     ],
+     [
+      1175,
+      1240.09
+     ],
+     [
+      1118,
+      1225.42
+     ],
+     [
+      1062,
+      1163
+     ],
+     [
+      1193,
+      1030.18
+     ],
+     [
+      1077,
+      1003.45
+     ],
+     [
+      1012,
+      998.82
+     ],
+     [
+      1026,
+      592.91
+     ],
+     [
+      1017,
+      560.52
+     ]
+    ],
+    "dataset_checksum": "f14b67e47f3d56d1f571092213e2417715447c52ff33aed08969543fdd46b719",
+    "order_matters": true,
+    "column_match": "names",
+    "allow_extra_columns": false,
+    "numeric_tolerance": 0.005,
+    "case_sensitive": true,
+    "ignore_duplicates": false
+   }
+  },
+  {
+   "lesson": "sorting-results",
+   "slug": "top-five-shipments",
+   "title": "Top five shipments",
+   "instructions": [
+    {
+     "type": "paragraph",
+     "text": "Return the `shipment_id` and `revenue` of the **five** highest-revenue shipments, highest first."
+    }
+   ],
+   "starter_code": "SELECT shipment_id, revenue\nFROM shipments\n",
+   "dataset": {
+    "slug": "ubuntu-logistics",
+    "version": 1
+   },
+   "category": "sort_results",
+   "level": "beginner",
+   "required_for_completion": true,
+   "max_attempts": null,
+   "solution_reveal": "after_pass",
+   "sort_order": 2,
+   "hints": [
+    "Sort by revenue from highest to lowest first.",
+    "LIMIT 5 keeps only the first five rows."
+   ],
+   "key": {
+    "solution": "SELECT shipment_id, revenue FROM shipments ORDER BY revenue DESC LIMIT 5;",
+    "expected_columns": [
+     "shipment_id",
+     "revenue"
+    ],
+    "expected_rows": [
+     [
+      1011,
+      24915.99
+     ],
+     [
+      1001,
+      24590.42
+     ],
+     [
+      1148,
+      24554.6
+     ],
+     [
+      1121,
+      24511.68
+     ],
+     [
+      1127,
+      24398
+     ]
+    ],
+    "dataset_checksum": "f14b67e47f3d56d1f571092213e2417715447c52ff33aed08969543fdd46b719",
+    "order_matters": true,
+    "column_match": "names",
+    "allow_extra_columns": false,
+    "numeric_tolerance": 0.005,
+    "case_sensitive": true,
+    "ignore_duplicates": false
+   }
+  },
+  {
+   "lesson": "removing-duplicates",
+   "slug": "unique-destinations",
+   "title": "Unique destinations",
+   "instructions": [
+    {
+     "type": "paragraph",
+     "text": "Return each `destination` city that appears in the `shipments` table, **once each**."
+    }
+   ],
+   "starter_code": "SELECT destination\nFROM shipments;",
+   "dataset": {
+    "slug": "ubuntu-logistics",
+    "version": 1
+   },
+   "category": "remove_duplicates",
+   "level": "beginner",
+   "required_for_completion": true,
+   "max_attempts": null,
+   "solution_reveal": "after_pass",
+   "sort_order": 1,
+   "hints": [
+    "Without help, each shipment's destination appears once per shipment.",
+    "SELECT DISTINCT removes duplicate rows."
+   ],
+   "key": {
+    "solution": "SELECT DISTINCT destination FROM shipments;",
+    "expected_columns": [
+     "destination"
+    ],
+    "expected_rows": [
+     [
+      "Rustenburg"
+     ],
+     [
+      "Durban"
+     ],
+     [
+      "Cape Town"
+     ],
+     [
+      "Polokwane"
+     ],
+     [
+      "Mbombela"
+     ],
+     [
+      "Kimberley"
+     ],
+     [
+      "Bloemfontein"
+     ],
+     [
+      "East London"
+     ],
+     [
+      "George"
+     ],
+     [
+      "Gqeberha"
+     ],
+     [
+      "Pretoria"
+     ],
+     [
+      "Johannesburg"
+     ]
+    ],
+    "dataset_checksum": "f14b67e47f3d56d1f571092213e2417715447c52ff33aed08969543fdd46b719",
+    "order_matters": false,
+    "column_match": "names",
+    "allow_extra_columns": false,
+    "numeric_tolerance": 0.005,
+    "case_sensitive": true,
+    "ignore_duplicates": false
+   }
+  },
+  {
+   "lesson": "aggregate-functions",
+   "slug": "count-shipments",
+   "title": "Count the shipments",
+   "instructions": [
+    {
+     "type": "paragraph",
+     "text": "Return the total number of shipments in a single column named `shipment_count`."
+    }
+   ],
+   "starter_code": "SELECT  AS shipment_count\nFROM shipments;",
+   "dataset": {
+    "slug": "ubuntu-logistics",
+    "version": 1
+   },
+   "category": "aggregate",
+   "level": "beginner",
+   "required_for_completion": true,
+   "max_attempts": null,
+   "solution_reveal": "after_pass",
+   "sort_order": 1,
+   "hints": [
+    "COUNT(*) counts rows.",
+    "Name the result with AS shipment_count."
+   ],
+   "key": {
+    "solution": "SELECT COUNT(*) AS shipment_count FROM shipments;",
+    "expected_columns": [
+     "shipment_count"
+    ],
+    "expected_rows": [
+     [
+      300
+     ]
+    ],
+    "dataset_checksum": "f14b67e47f3d56d1f571092213e2417715447c52ff33aed08969543fdd46b719",
+    "order_matters": false,
+    "column_match": "names",
+    "allow_extra_columns": false,
+    "numeric_tolerance": 0.005,
+    "case_sensitive": true,
+    "ignore_duplicates": false
+   }
+  },
+  {
+   "lesson": "aggregate-functions",
+   "slug": "total-revenue",
+   "title": "Total revenue",
+   "instructions": [
+    {
+     "type": "paragraph",
+     "text": "Return the total revenue of **all** shipments in a column named `total_revenue`."
+    }
+   ],
+   "starter_code": "SELECT\nFROM shipments;",
+   "dataset": {
+    "slug": "ubuntu-logistics",
+    "version": 1
+   },
+   "category": "aggregate",
+   "level": "beginner",
+   "required_for_completion": true,
+   "max_attempts": null,
+   "solution_reveal": "after_pass",
+   "sort_order": 2,
+   "hints": [
+    "SUM adds up a numeric column.",
+    "Name the result with AS total_revenue."
+   ],
+   "key": {
+    "solution": "SELECT SUM(revenue) AS total_revenue FROM shipments;",
+    "expected_columns": [
+     "total_revenue"
+    ],
+    "expected_rows": [
+     [
+      3757445.08
+     ]
+    ],
+    "dataset_checksum": "f14b67e47f3d56d1f571092213e2417715447c52ff33aed08969543fdd46b719",
+    "order_matters": false,
+    "column_match": "names",
+    "allow_extra_columns": false,
+    "numeric_tolerance": 0.01,
+    "case_sensitive": true,
+    "ignore_duplicates": false
+   }
+  },
+  {
+   "lesson": "aggregate-functions",
+   "slug": "average-delivered-revenue",
+   "title": "Average delivered revenue",
+   "instructions": [
+    {
+     "type": "paragraph",
+     "text": "Return the **average** revenue of **Delivered** shipments in a column named `avg_revenue`. Rounding to two decimals is optional."
+    }
+   ],
+   "starter_code": "SELECT\nFROM shipments\nWHERE ",
+   "dataset": {
+    "slug": "ubuntu-logistics",
+    "version": 1
+   },
+   "category": "aggregate",
+   "level": "beginner",
+   "required_for_completion": true,
+   "max_attempts": null,
+   "solution_reveal": "after_pass",
+   "sort_order": 3,
+   "hints": [
+    "AVG calculates the mean of a column.",
+    "Filter with WHERE before averaging."
+   ],
+   "key": {
+    "solution": "SELECT AVG(revenue) AS avg_revenue FROM shipments WHERE status = 'Delivered';",
+    "expected_columns": [
+     "avg_revenue"
+    ],
+    "expected_rows": [
+     [
+      12046.900279329608
+     ]
+    ],
+    "dataset_checksum": "f14b67e47f3d56d1f571092213e2417715447c52ff33aed08969543fdd46b719",
+    "order_matters": false,
+    "column_match": "names",
+    "allow_extra_columns": false,
+    "numeric_tolerance": 0.01,
+    "case_sensitive": true,
+    "ignore_duplicates": false
+   }
+  },
+  {
+   "lesson": "group-by",
+   "slug": "shipments-by-status",
+   "title": "Shipments by status",
+   "instructions": [
+    {
+     "type": "paragraph",
+     "text": "Return one row per `status` with the number of shipments in that status, in a column named `shipment_count`."
+    }
+   ],
+   "starter_code": "SELECT status,\nFROM shipments\n",
+   "dataset": {
+    "slug": "ubuntu-logistics",
+    "version": 1
+   },
+   "category": "group_results",
+   "level": "beginner",
+   "required_for_completion": true,
+   "max_attempts": null,
+   "solution_reveal": "after_pass",
+   "sort_order": 1,
+   "hints": [
+    "GROUP BY status makes one row per status.",
+    "Use COUNT(*) for the number of shipments in each group."
+   ],
+   "key": {
+    "solution": "SELECT status, COUNT(*) AS shipment_count FROM shipments GROUP BY status;",
+    "expected_columns": [
+     "status",
+     "shipment_count"
+    ],
+    "expected_rows": [
+     [
+      "Cancelled",
+      30
+     ],
+     [
+      "Delayed",
+      46
+     ],
+     [
+      "Delivered",
+      179
+     ],
+     [
+      "In transit",
+      45
+     ]
+    ],
+    "dataset_checksum": "f14b67e47f3d56d1f571092213e2417715447c52ff33aed08969543fdd46b719",
+    "order_matters": false,
+    "column_match": "names",
+    "allow_extra_columns": false,
+    "numeric_tolerance": 0.005,
+    "case_sensitive": true,
+    "ignore_duplicates": false
+   }
+  },
+  {
+   "lesson": "group-by",
+   "slug": "revenue-by-branch-id",
+   "title": "Revenue by branch ID",
+   "instructions": [
+    {
+     "type": "paragraph",
+     "text": "Return each `branch_id` with its total shipment revenue as `total_revenue`, sorted from highest to lowest `total_revenue`."
+    }
+   ],
+   "starter_code": "SELECT branch_id,\nFROM shipments\n",
+   "dataset": {
+    "slug": "ubuntu-logistics",
+    "version": 1
+   },
+   "category": "group_results",
+   "level": "intermediate",
+   "required_for_completion": true,
+   "max_attempts": null,
+   "solution_reveal": "after_pass",
+   "sort_order": 2,
+   "hints": [
+    "Group by branch_id.",
+    "SUM(revenue) gives each branch's total.",
+    "Sort by the total, highest first."
+   ],
+   "key": {
+    "solution": "SELECT branch_id, SUM(revenue) AS total_revenue FROM shipments GROUP BY branch_id ORDER BY total_revenue DESC;",
+    "expected_columns": [
+     "branch_id",
+     "total_revenue"
+    ],
+    "expected_rows": [
+     [
+      6,
+      570813.36
+     ],
+     [
+      1,
+      537434.43
+     ],
+     [
+      7,
+      510348.41
+     ],
+     [
+      2,
+      503223.81
+     ],
+     [
+      5,
+      444092.64
+     ],
+     [
+      8,
+      408403.95
+     ],
+     [
+      4,
+      397822.09
+     ],
+     [
+      3,
+      385306.39
+     ]
+    ],
+    "dataset_checksum": "f14b67e47f3d56d1f571092213e2417715447c52ff33aed08969543fdd46b719",
+    "order_matters": true,
+    "column_match": "names",
+    "allow_extra_columns": false,
+    "numeric_tolerance": 0.01,
+    "case_sensitive": true,
+    "ignore_duplicates": false
+   }
+  },
+  {
+   "lesson": "joining-tables",
+   "slug": "shipments-with-customers",
+   "title": "Shipments with customer names",
+   "instructions": [
+    {
+     "type": "paragraph",
+     "text": "Return every shipment's `shipment_id` together with the `customer_name` of the customer who sent it."
+    }
+   ],
+   "starter_code": "SELECT s.shipment_id, c.customer_name\nFROM shipments AS s\n",
+   "dataset": {
+    "slug": "ubuntu-logistics",
+    "version": 1
+   },
+   "category": "join_tables",
+   "level": "intermediate",
+   "required_for_completion": true,
+   "max_attempts": null,
+   "solution_reveal": "after_pass",
+   "sort_order": 1,
+   "hints": [
+    "shipments.customer_id points to customers.customer_id.",
+    "JOIN customers ON the matching customer_id."
+   ],
+   "key": {
+    "solution": "SELECT s.shipment_id, c.customer_name FROM shipments s JOIN customers c ON c.customer_id = s.customer_id;",
+    "expected_columns": [
+     "shipment_id",
+     "customer_name"
+    ],
+    "expected_rows": [
+     [
+      1001,
+      "Thaba Packaging"
+     ],
+     [
+      1002,
+      "Fynbos Engineering"
+     ],
+     [
+      1003,
+      "Indlovu Traders"
+     ],
+     [
+      1004,
+      "Zenzele Agri"
+     ],
+     [
+      1005,
+      "Tswelopele Packaging"
+     ],
+     [
+      1006,
+      "Baobab Pharmacy"
+     ],
+     [
+      1007,
+      "Protea Minerals"
+     ],
+     [
+      1008,
+      "Tswelopele Packaging"
+     ],
+     [
+      1009,
+      "Tswelopele Packaging"
+     ],
+     [
+      1010,
+      "Tswelopele Packaging"
+     ],
+     [
+      1011,
+      "Kopano Pharmacy"
+     ],
+     [
+      1012,
+      "Lethabo Agri"
+     ],
+     [
+      1013,
+      "Sebenza Agri"
+     ],
+     [
+      1014,
+      "Fynbos Engineering"
+     ],
+     [
+      1015,
+      "Sizwe Builders"
+     ],
+     [
+      1016,
+      "Lethabo Packaging"
+     ],
+     [
+      1017,
+      "Marula Engineering"
+     ],
+     [
+      1018,
+      "Zenzele Packaging"
+     ],
+     [
+      1019,
+      "Thaba Engineering"
+     ],
+     [
+      1020,
+      "Thaba Engineering"
+     ],
+     [
+      1021,
+      "Zenzele Packaging"
+     ],
+     [
+      1022,
+      "Baobab Pharmacy"
+     ],
+     [
+      1023,
+      "Indlovu Traders"
+     ],
+     [
+      1024,
+      "Karoo Motors"
+     ],
+     [
+      1025,
+      "Marula Packaging"
+     ],
+     [
+      1026,
+      "Indlovu Traders"
+     ],
+     [
+      1027,
+      "Jabula Packaging"
+     ],
+     [
+      1028,
+      "Karoo Foods"
+     ],
+     [
+      1029,
+      "Indlovu Motors"
+     ],
+     [
+      1030,
+      "Lethabo Packaging"
+     ],
+     [
+      1031,
+      "Indlovu Motors"
+     ],
+     [
+      1032,
+      "Tswelopele Pharmacy"
+     ],
+     [
+      1033,
+      "Tswelopele Packaging"
+     ],
+     [
+      1034,
+      "Thaba Engineering"
+     ],
+     [
+      1035,
+      "Tswelopele Packaging"
+     ],
+     [
+      1036,
+      "Sebenza Foods"
+     ],
+     [
+      1037,
+      "Lethabo Agri"
+     ],
+     [
+      1038,
+      "Ilanga Agri"
+     ],
+     [
+      1039,
+      "Jabula Foods"
+     ],
+     [
+      1040,
+      "Sizwe Motors"
+     ],
+     [
+      1041,
+      "Ilanga Agri"
+     ],
+     [
+      1042,
+      "Jabula Minerals"
+     ],
+     [
+      1043,
+      "Jabula Minerals"
+     ],
+     [
+      1044,
+      "Thaba Engineering"
+     ],
+     [
+      1045,
+      "Ilanga Agri"
+     ],
+     [
+      1046,
+      "Zenzele Agri"
+     ],
+     [
+      1047,
+      "Marula Engineering"
+     ],
+     [
+      1048,
+      "Sizwe Builders"
+     ],
+     [
+      1049,
+      "Jabula Minerals"
+     ],
+     [
+      1050,
+      "Lethabo Packaging"
+     ],
+     [
+      1051,
+      "Karoo Foods"
+     ],
+     [
+      1052,
+      "Ilanga Agri"
+     ],
+     [
+      1053,
+      "Jabula Minerals"
+     ],
+     [
+      1054,
+      "Mvelo Motors"
+     ],
+     [
+      1055,
+      "Khaya Foods"
+     ],
+     [
+      1056,
+      "Jabula Packaging"
+     ],
+     [
+      1057,
+      "Jabula Minerals"
+     ],
+     [
+      1058,
+      "Mvelo Textiles"
+     ],
+     [
+      1059,
+      "Sebenza Agri"
+     ],
+     [
+      1060,
+      "Zenzele Agri"
+     ],
+     [
+      1061,
+      "Lethabo Packaging"
+     ],
+     [
+      1062,
+      "Sebenza Agri"
+     ],
+     [
+      1063,
+      "Lethabo Packaging"
+     ],
+     [
+      1064,
+      "Karoo Foods"
+     ],
+     [
+      1065,
+      "Mvelo Textiles"
+     ],
+     [
+      1066,
+      "Sebenza Agri"
+     ],
+     [
+      1067,
+      "Karoo Foods"
+     ],
+     [
+      1068,
+      "Khaya Foods"
+     ],
+     [
+      1069,
+      "Jabula Packaging"
+     ],
+     [
+      1070,
+      "Mvelo Textiles"
+     ],
+     [
+      1071,
+      "Lethabo Packaging"
+     ],
+     [
+      1072,
+      "Fynbos Motors"
+     ],
+     [
+      1073,
+      "Jabula Foods"
+     ],
+     [
+      1074,
+      "Fynbos Engineering"
+     ],
+     [
+      1075,
+      "Fynbos Engineering"
+     ],
+     [
+      1076,
+      "Indlovu Motors"
+     ],
+     [
+      1077,
+      "Thaba Engineering"
+     ],
+     [
+      1078,
+      "Ilanga Minerals"
+     ],
+     [
+      1079,
+      "Karoo Motors"
+     ],
+     [
+      1080,
+      "Tswelopele Packaging"
+     ],
+     [
+      1081,
+      "Thaba Traders"
+     ],
+     [
+      1082,
+      "Sebenza Foods"
+     ],
+     [
+      1083,
+      "Sizwe Motors"
+     ],
+     [
+      1084,
+      "Ilanga Agri"
+     ],
+     [
+      1085,
+      "Thaba Packaging"
+     ],
+     [
+      1086,
+      "Indlovu Motors"
+     ],
+     [
+      1087,
+      "Zenzele Packaging"
+     ],
+     [
+      1088,
+      "Sebenza Foods"
+     ],
+     [
+      1089,
+      "Tswelopele Pharmacy"
+     ],
+     [
+      1090,
+      "Ilanga Agri"
+     ],
+     [
+      1091,
+      "Sizwe Builders"
+     ],
+     [
+      1092,
+      "Indlovu Motors"
+     ],
+     [
+      1093,
+      "Khaya Foods"
+     ],
+     [
+      1094,
+      "Marula Packaging"
+     ],
+     [
+      1095,
+      "Lethabo Packaging"
+     ],
+     [
+      1096,
+      "Lethabo Agri"
+     ],
+     [
+      1097,
+      "Khaya Foods"
+     ],
+     [
+      1098,
+      "Lethabo Packaging"
+     ],
+     [
+      1099,
+      "Kopano Motors"
+     ],
+     [
+      1100,
+      "Sizwe Motors"
+     ],
+     [
+      1101,
+      "Kopano Pharmacy"
+     ],
+     [
+      1102,
+      "Sebenza Foods"
+     ],
+     [
+      1103,
+      "Tswelopele Packaging"
+     ],
+     [
+      1104,
+      "Sebenza Agri"
+     ],
+     [
+      1105,
+      "Ilanga Minerals"
+     ],
+     [
+      1106,
+      "Sizwe Builders"
+     ],
+     [
+      1107,
+      "Indlovu Traders"
+     ],
+     [
+      1108,
+      "Khaya Foods"
+     ],
+     [
+      1109,
+      "Marula Packaging"
+     ],
+     [
+      1110,
+      "Ilanga Agri"
+     ],
+     [
+      1111,
+      "Sebenza Foods"
+     ],
+     [
+      1112,
+      "Lethabo Agri"
+     ],
+     [
+      1113,
+      "Mvelo Textiles"
+     ],
+     [
+      1114,
+      "Jabula Minerals"
+     ],
+     [
+      1115,
+      "Sebenza Agri"
+     ],
+     [
+      1116,
+      "Jabula Minerals"
+     ],
+     [
+      1117,
+      "Fynbos Motors"
+     ],
+     [
+      1118,
+      "Karoo Motors"
+     ],
+     [
+      1119,
+      "Tswelopele Packaging"
+     ],
+     [
+      1120,
+      "Lethabo Agri"
+     ],
+     [
+      1121,
+      "Thaba Engineering"
+     ],
+     [
+      1122,
+      "Jabula Foods"
+     ],
+     [
+      1123,
+      "Sebenza Agri"
+     ],
+     [
+      1124,
+      "Fynbos Motors"
+     ],
+     [
+      1125,
+      "Sebenza Agri"
+     ],
+     [
+      1126,
+      "Lethabo Packaging"
+     ],
+     [
+      1127,
+      "Lethabo Agri"
+     ],
+     [
+      1128,
+      "Indlovu Traders"
+     ],
+     [
+      1129,
+      "Khaya Foods"
+     ],
+     [
+      1130,
+      "Kopano Pharmacy"
+     ],
+     [
+      1131,
+      "Sizwe Builders"
+     ],
+     [
+      1132,
+      "Lethabo Packaging"
+     ],
+     [
+      1133,
+      "Jabula Minerals"
+     ],
+     [
+      1134,
+      "Kopano Motors"
+     ],
+     [
+      1135,
+      "Baobab Pharmacy"
+     ],
+     [
+      1136,
+      "Jabula Packaging"
+     ],
+     [
+      1137,
+      "Kopano Pharmacy"
+     ],
+     [
+      1138,
+      "Mvelo Textiles"
+     ],
+     [
+      1139,
+      "Umoya Traders"
+     ],
+     [
+      1140,
+      "Sizwe Builders"
+     ],
+     [
+      1141,
+      "Ilanga Agri"
+     ],
+     [
+      1142,
+      "Protea Minerals"
+     ],
+     [
+      1143,
+      "Sebenza Foods"
+     ],
+     [
+      1144,
+      "Jabula Foods"
+     ],
+     [
+      1145,
+      "Mvelo Motors"
+     ],
+     [
+      1146,
+      "Sebenza Agri"
+     ],
+     [
+      1147,
+      "Zenzele Agri"
+     ],
+     [
+      1148,
+      "Indlovu Traders"
+     ],
+     [
+      1149,
+      "Ilanga Minerals"
+     ],
+     [
+      1150,
+      "Thaba Packaging"
+     ],
+     [
+      1151,
+      "Thaba Traders"
+     ],
+     [
+      1152,
+      "Protea Minerals"
+     ],
+     [
+      1153,
+      "Thaba Traders"
+     ],
+     [
+      1154,
+      "Lethabo Packaging"
+     ],
+     [
+      1155,
+      "Jabula Foods"
+     ],
+     [
+      1156,
+      "Tswelopele Pharmacy"
+     ],
+     [
+      1157,
+      "Ilanga Pharmacy"
+     ],
+     [
+      1158,
+      "Ilanga Pharmacy"
+     ],
+     [
+      1159,
+      "Karoo Foods"
+     ],
+     [
+      1160,
+      "Thaba Traders"
+     ],
+     [
+      1161,
+      "Indlovu Traders"
+     ],
+     [
+      1162,
+      "Tswelopele Pharmacy"
+     ],
+     [
+      1163,
+      "Jabula Minerals"
+     ],
+     [
+      1164,
+      "Indlovu Traders"
+     ],
+     [
+      1165,
+      "Baobab Pharmacy"
+     ],
+     [
+      1166,
+      "Mvelo Textiles"
+     ],
+     [
+      1167,
+      "Ilanga Pharmacy"
+     ],
+     [
+      1168,
+      "Marula Packaging"
+     ],
+     [
+      1169,
+      "Sizwe Motors"
+     ],
+     [
+      1170,
+      "Indlovu Traders"
+     ],
+     [
+      1171,
+      "Zenzele Packaging"
+     ],
+     [
+      1172,
+      "Umoya Traders"
+     ],
+     [
+      1173,
+      "Khaya Foods"
+     ],
+     [
+      1174,
+      "Indlovu Traders"
+     ],
+     [
+      1175,
+      "Ilanga Minerals"
+     ],
+     [
+      1176,
+      "Thaba Traders"
+     ],
+     [
+      1177,
+      "Fynbos Motors"
+     ],
+     [
+      1178,
+      "Baobab Pharmacy"
+     ],
+     [
+      1179,
+      "Mvelo Motors"
+     ],
+     [
+      1180,
+      "Sebenza Agri"
+     ],
+     [
+      1181,
+      "Baobab Pharmacy"
+     ],
+     [
+      1182,
+      "Fynbos Engineering"
+     ],
+     [
+      1183,
+      "Khaya Foods"
+     ],
+     [
+      1184,
+      "Tswelopele Packaging"
+     ],
+     [
+      1185,
+      "Indlovu Motors"
+     ],
+     [
+      1186,
+      "Zenzele Agri"
+     ],
+     [
+      1187,
+      "Indlovu Traders"
+     ],
+     [
+      1188,
+      "Fynbos Engineering"
+     ],
+     [
+      1189,
+      "Ilanga Minerals"
+     ],
+     [
+      1190,
+      "Sebenza Pharmacy"
+     ],
+     [
+      1191,
+      "Sebenza Pharmacy"
+     ],
+     [
+      1192,
+      "Lethabo Packaging"
+     ],
+     [
+      1193,
+      "Sizwe Builders"
+     ],
+     [
+      1194,
+      "Fynbos Motors"
+     ],
+     [
+      1195,
+      "Karoo Foods"
+     ],
+     [
+      1196,
+      "Sebenza Pharmacy"
+     ],
+     [
+      1197,
+      "Lethabo Packaging"
+     ],
+     [
+      1198,
+      "Khaya Foods"
+     ],
+     [
+      1199,
+      "Thaba Engineering"
+     ],
+     [
+      1200,
+      "Umoya Traders"
+     ],
+     [
+      1201,
+      "Kopano Motors"
+     ],
+     [
+      1202,
+      "Ilanga Agri"
+     ],
+     [
+      1203,
+      "Jabula Minerals"
+     ],
+     [
+      1204,
+      "Lethabo Agri"
+     ],
+     [
+      1205,
+      "Jabula Minerals"
+     ],
+     [
+      1206,
+      "Sebenza Foods"
+     ],
+     [
+      1207,
+      "Thaba Traders"
+     ],
+     [
+      1208,
+      "Jabula Foods"
+     ],
+     [
+      1209,
+      "Marula Engineering"
+     ],
+     [
+      1210,
+      "Jabula Minerals"
+     ],
+     [
+      1211,
+      "Indlovu Traders"
+     ],
+     [
+      1212,
+      "Thaba Engineering"
+     ],
+     [
+      1213,
+      "Thaba Packaging"
+     ],
+     [
+      1214,
+      "Khaya Foods"
+     ],
+     [
+      1215,
+      "Umoya Traders"
+     ],
+     [
+      1216,
+      "Khaya Foods"
+     ],
+     [
+      1217,
+      "Tswelopele Pharmacy"
+     ],
+     [
+      1218,
+      "Baobab Pharmacy"
+     ],
+     [
+      1219,
+      "Sebenza Agri"
+     ],
+     [
+      1220,
+      "Zenzele Agri"
+     ],
+     [
+      1221,
+      "Protea Minerals"
+     ],
+     [
+      1222,
+      "Kopano Motors"
+     ],
+     [
+      1223,
+      "Protea Minerals"
+     ],
+     [
+      1224,
+      "Jabula Minerals"
+     ],
+     [
+      1225,
+      "Jabula Packaging"
+     ],
+     [
+      1226,
+      "Karoo Foods"
+     ],
+     [
+      1227,
+      "Ilanga Agri"
+     ],
+     [
+      1228,
+      "Kopano Motors"
+     ],
+     [
+      1229,
+      "Mvelo Motors"
+     ],
+     [
+      1230,
+      "Ilanga Pharmacy"
+     ],
+     [
+      1231,
+      "Thaba Packaging"
+     ],
+     [
+      1232,
+      "Jabula Minerals"
+     ],
+     [
+      1233,
+      "Baobab Pharmacy"
+     ],
+     [
+      1234,
+      "Fynbos Engineering"
+     ],
+     [
+      1235,
+      "Jabula Packaging"
+     ],
+     [
+      1236,
+      "Ilanga Minerals"
+     ],
+     [
+      1237,
+      "Fynbos Motors"
+     ],
+     [
+      1238,
+      "Sizwe Builders"
+     ],
+     [
+      1239,
+      "Jabula Minerals"
+     ],
+     [
+      1240,
+      "Sizwe Motors"
+     ],
+     [
+      1241,
+      "Ilanga Agri"
+     ],
+     [
+      1242,
+      "Kopano Pharmacy"
+     ],
+     [
+      1243,
+      "Ilanga Minerals"
+     ],
+     [
+      1244,
+      "Sebenza Pharmacy"
+     ],
+     [
+      1245,
+      "Mvelo Motors"
+     ],
+     [
+      1246,
+      "Ilanga Minerals"
+     ],
+     [
+      1247,
+      "Indlovu Motors"
+     ],
+     [
+      1248,
+      "Khaya Foods"
+     ],
+     [
+      1249,
+      "Sizwe Builders"
+     ],
+     [
+      1250,
+      "Baobab Pharmacy"
+     ],
+     [
+      1251,
+      "Indlovu Motors"
+     ],
+     [
+      1252,
+      "Karoo Foods"
+     ],
+     [
+      1253,
+      "Zenzele Agri"
+     ],
+     [
+      1254,
+      "Umoya Traders"
+     ],
+     [
+      1255,
+      "Jabula Foods"
+     ],
+     [
+      1256,
+      "Lethabo Agri"
+     ],
+     [
+      1257,
+      "Fynbos Engineering"
+     ],
+     [
+      1258,
+      "Indlovu Motors"
+     ],
+     [
+      1259,
+      "Kopano Motors"
+     ],
+     [
+      1260,
+      "Indlovu Motors"
+     ],
+     [
+      1261,
+      "Thaba Engineering"
+     ],
+     [
+      1262,
+      "Fynbos Engineering"
+     ],
+     [
+      1263,
+      "Ilanga Pharmacy"
+     ],
+     [
+      1264,
+      "Ilanga Minerals"
+     ],
+     [
+      1265,
+      "Fynbos Engineering"
+     ],
+     [
+      1266,
+      "Fynbos Motors"
+     ],
+     [
+      1267,
+      "Jabula Foods"
+     ],
+     [
+      1268,
+      "Jabula Minerals"
+     ],
+     [
+      1269,
+      "Sebenza Pharmacy"
+     ],
+     [
+      1270,
+      "Mvelo Motors"
+     ],
+     [
+      1271,
+      "Zenzele Packaging"
+     ],
+     [
+      1272,
+      "Ilanga Minerals"
+     ],
+     [
+      1273,
+      "Baobab Pharmacy"
+     ],
+     [
+      1274,
+      "Lethabo Packaging"
+     ],
+     [
+      1275,
+      "Fynbos Motors"
+     ],
+     [
+      1276,
+      "Kopano Pharmacy"
+     ],
+     [
+      1277,
+      "Fynbos Engineering"
+     ],
+     [
+      1278,
+      "Sebenza Foods"
+     ],
+     [
+      1279,
+      "Indlovu Traders"
+     ],
+     [
+      1280,
+      "Sebenza Pharmacy"
+     ],
+     [
+      1281,
+      "Sebenza Agri"
+     ],
+     [
+      1282,
+      "Tswelopele Packaging"
+     ],
+     [
+      1283,
+      "Ilanga Pharmacy"
+     ],
+     [
+      1284,
+      "Karoo Foods"
+     ],
+     [
+      1285,
+      "Lethabo Agri"
+     ],
+     [
+      1286,
+      "Sebenza Foods"
+     ],
+     [
+      1287,
+      "Ilanga Agri"
+     ],
+     [
+      1288,
+      "Sebenza Agri"
+     ],
+     [
+      1289,
+      "Marula Packaging"
+     ],
+     [
+      1290,
+      "Fynbos Motors"
+     ],
+     [
+      1291,
+      "Thaba Engineering"
+     ],
+     [
+      1292,
+      "Karoo Foods"
+     ],
+     [
+      1293,
+      "Baobab Pharmacy"
+     ],
+     [
+      1294,
+      "Sizwe Motors"
+     ],
+     [
+      1295,
+      "Kopano Pharmacy"
+     ],
+     [
+      1296,
+      "Thaba Packaging"
+     ],
+     [
+      1297,
+      "Ilanga Pharmacy"
+     ],
+     [
+      1298,
+      "Ilanga Agri"
+     ],
+     [
+      1299,
+      "Ilanga Agri"
+     ],
+     [
+      1300,
+      "Mvelo Motors"
+     ]
+    ],
+    "dataset_checksum": "f14b67e47f3d56d1f571092213e2417715447c52ff33aed08969543fdd46b719",
+    "order_matters": false,
+    "column_match": "names",
+    "allow_extra_columns": false,
+    "numeric_tolerance": 0.005,
+    "case_sensitive": true,
+    "ignore_duplicates": false
+   }
+  },
+  {
+   "lesson": "joining-tables",
+   "slug": "revenue-by-branch",
+   "title": "Revenue by Branch",
+   "instructions": [
+    {
+     "type": "paragraph",
+     "text": "Return each branch name and its total shipment revenue. Name the calculated column `total_revenue`. Sort the result from highest to lowest total revenue."
+    }
+   ],
+   "starter_code": "SELECT b.branch_name,\nFROM branches AS b\n",
+   "dataset": {
+    "slug": "ubuntu-logistics",
+    "version": 1
+   },
+   "category": "join_tables",
+   "level": "intermediate",
+   "required_for_completion": true,
+   "max_attempts": null,
+   "solution_reveal": "after_pass",
+   "sort_order": 2,
+   "hints": [
+    "Identify the relationship between branches and shipments.",
+    "Join the tables using the branch identifier (branch_id).",
+    "Group the result by branch name.",
+    "Use an aggregate function for revenue.",
+    "Sort the calculated total in descending order."
+   ],
+   "key": {
+    "solution": "SELECT b.branch_name, SUM(s.revenue) AS total_revenue FROM branches b JOIN shipments s ON s.branch_id = b.branch_id GROUP BY b.branch_name ORDER BY total_revenue DESC;",
+    "expected_columns": [
+     "branch_name",
+     "total_revenue"
+    ],
+    "expected_rows": [
+     [
+      "Gqeberha Depot",
+      570813.36
+     ],
+     [
+      "Johannesburg Hub",
+      537434.43
+     ],
+     [
+      "Bloemfontein Depot",
+      510348.41
+     ],
+     [
+      "Pretoria Depot",
+      503223.81
+     ],
+     [
+      "Cape Town Harbour",
+      444092.64
+     ],
+     [
+      "Polokwane Depot",
+      408403.95
+     ],
+     [
+      "Pietermaritzburg Depot",
+      397822.09
+     ],
+     [
+      "Durban Port",
+      385306.39
+     ]
+    ],
+    "dataset_checksum": "f14b67e47f3d56d1f571092213e2417715447c52ff33aed08969543fdd46b719",
+    "order_matters": true,
+    "column_match": "names",
+    "allow_extra_columns": false,
+    "numeric_tolerance": 0.01,
+    "case_sensitive": true,
+    "ignore_duplicates": false
+   }
+  },
+  {
+   "lesson": "joining-tables",
+   "slug": "customers-without-shipments",
+   "title": "Customers who never shipped",
+   "instructions": [
+    {
+     "type": "paragraph",
+     "text": "Return the `customer_name` of every customer who has **never** sent a shipment."
+    }
+   ],
+   "starter_code": "SELECT c.customer_name\nFROM customers AS c\n",
+   "dataset": {
+    "slug": "ubuntu-logistics",
+    "version": 1
+   },
+   "category": "null_handling",
+   "level": "intermediate",
+   "required_for_completion": true,
+   "max_attempts": null,
+   "solution_reveal": "after_pass",
+   "sort_order": 3,
+   "hints": [
+    "An inner JOIN drops customers without shipments, so you need a LEFT JOIN.",
+    "After a LEFT JOIN, unmatched shipment columns are NULL.",
+    "Keep rows WHERE s.shipment_id IS NULL."
+   ],
+   "key": {
+    "solution": "SELECT c.customer_name FROM customers c LEFT JOIN shipments s ON s.customer_id = c.customer_id WHERE s.shipment_id IS NULL;",
+    "expected_columns": [
+     "customer_name"
+    ],
+    "expected_rows": [
+     [
+      "Marula Motors"
+     ],
+     [
+      "Umoya Engineering"
+     ],
+     [
+      "Sebenza Traders"
+     ],
+     [
+      "Fynbos Foods"
+     ]
+    ],
+    "dataset_checksum": "f14b67e47f3d56d1f571092213e2417715447c52ff33aed08969543fdd46b719",
+    "order_matters": false,
+    "column_match": "names",
+    "allow_extra_columns": false,
+    "numeric_tolerance": 0.005,
+    "case_sensitive": true,
+    "ignore_duplicates": false
+   }
+  }
+ ]
+}

@@ -14,4 +14,5 @@ PSQL=(psql -v ON_ERROR_STOP=1 -q)
 "${PSQL[@]}" -d "$DB" -f supabase/tests/supabase_stubs.sql
 for f in supabase/migrations/*.sql; do "${PSQL[@]}" -d "$DB" -f "$f"; done
 "${PSQL[@]}" -d "$DB" -f supabase/seed.sql
+"${PSQL[@]}" -d "$DB" -f supabase/seed_sql.sql
 "${PSQL[@]}" -d "$DB" -o /dev/null -f supabase/tests/rls_and_progress_test.sql 2>&1 | sed 's/^psql:[^ ]* //; s/^NOTICE:  //'

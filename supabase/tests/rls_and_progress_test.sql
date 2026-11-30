@@ -68,7 +68,7 @@ begin;
 set local role anon;
 select tests.ok((select count(*) = 1 from public.learning_paths), 'anon sees the published path');
 select tests.ok((select count(*) = 5 from public.courses), 'anon sees published courses');
-select tests.ok((select count(*) = 20 from public.lessons), 'anon sees the 20 published lessons');
+select tests.ok((select count(*) = 24 from public.lessons), 'anon sees the 24 published lessons');
 select tests.ok((select count(*) = 0 from public.lessons where status = 'draft'), 'anon cannot see draft lessons');
 select tests.ok((select count(*) = 0 from public.profiles), 'anon cannot read profiles');
 select tests.ok((select count(*) = 0 from public.assessment_question_keys), 'anon cannot read assessment answer keys');
@@ -171,13 +171,13 @@ begin;
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000ad","role":"authenticated"}';
 select tests.ok(public.is_admin(), 'admin is recognised');
-select tests.ok((select count(*) = 21 from public.lessons), 'admin sees draft lessons too');
+select tests.ok((select count(*) = 25 from public.lessons), 'admin sees draft lessons too');
 select tests.ok((select count(*) = 20 from public.assessment_question_keys), 'admin can read answer keys');
 select tests.ok((select count(*) = 3 from public.profiles), 'admin can list all profiles');
 update public.lessons set status = 'published' where slug = 'grouping-and-aggregation';
 select tests.ok((select published_at is not null from public.lessons where slug = 'grouping-and-aggregation'), 'publishing stamps published_at');
 update public.lessons set status = 'draft' where slug = 'grouping-and-aggregation';
-select tests.ok((select not (public.complete_lesson(id) ->> 'already_completed')::boolean from public.lessons where slug = 'filtering-data-with-where'), 'admins bypass locks and enrolment for testing');
+select tests.ok((select not (public.complete_lesson(id) ->> 'already_completed')::boolean from public.lessons where slug = 'what-is-sql'), 'admins bypass locks and enrolment for testing');
 commit;
 
 
@@ -474,6 +474,138 @@ select tests.denied($$select public.get_assessment_attempt((select id from t_a1)
 select tests.denied($$select public.submit_assessment_attempt((select id from t_a3))$$, 'Bob cannot submit Frank''s attempt');
 select tests.denied($$select public.save_assessment_answer((select id from t_q limit 1), null, 'x')$$, 'Bob cannot answer Frank''s attempt');
 select tests.denied($$select public.start_assessment_attempt((select id from public.assessments where title = 'Data Fundamentals Knowledge Check'))$$, 'an unenrolled learner cannot start an assessment');
+commit;
+
+
+-- =====================================================================================
+-- Phase 6: SQL challenges
+-- =====================================================================================
+insert into private.server_secrets (name, value) values ('sql_grader', 'test-secret-0123456789abcdef0123456789abcdef');
+-- Test helpers that sign requests exactly like the app server does.
+create or replace function tests.now_s() returns bigint language sql as $$ select extract(epoch from now())::bigint $$;
+create or replace function tests.sign(p_payload text) returns text language sql security definer set search_path = '' as $$
+  select encode(extensions.hmac(p_payload, (select value from private.server_secrets where name = 'sql_grader'), 'sha256'), 'hex') $$;
+create or replace function tests.ex(p_slug text) returns uuid language sql as $$ select id from public.exercises where slug = p_slug $$;
+create or replace function tests.key(p_slug text) returns jsonb language sql as $$
+  select public.get_sql_challenge_key(tests.ex(p_slug), tests.now_s(), tests.sign(format('key|%s|%s|%s', tests.ex(p_slug), auth.uid(), tests.now_s()))) $$;
+create or replace function tests.record(p_slug text, p_passed boolean, p_req uuid default gen_random_uuid(), p_sql text default 'SELECT 1', p_status text default 'success', p_code text default null) returns jsonb language sql as $$
+  select public.record_sql_attempt(tests.ex(p_slug), p_req, p_sql, p_status, p_passed, coalesce(p_code, case when p_passed then 'correct' else 'values_mismatch' end), '{"row_count":1}', 12, tests.now_s(),
+    tests.sign(format('attempt|%s|%s|%s|%s|%s|%s|%s|%s|%s|%s', tests.ex(p_slug), auth.uid(), p_req, tests.now_s(), case when p_passed then 1 else 0 end, p_status,
+      coalesce(p_code, case when p_passed then 'correct' else 'values_mismatch' end), 12, encode(extensions.digest(p_sql, 'sha256'), 'hex'), encode(extensions.digest('{"row_count":1}', 'sha256'), 'hex')))) $$;
+grant execute on all functions in schema tests to authenticated;
+
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-0000000000a1', 'grace@example.test', '{"first_name":"Grace","last_name":"Query"}');
+update public.profiles set onboarding_completed = true, onboarding_completed_at = now() where id = '00000000-0000-0000-0000-0000000000a1';
+insert into public.enrolments (user_id, path_id) select '00000000-0000-0000-0000-0000000000a1', id from public.learning_paths where slug = 'data-analyst';
+
+select tests.ok((select count(*) = 18 from public.exercises where exercise_type = 'sql' and status = 'published'), '18 SQL challenges are published');
+select tests.ok((select bool_and(cardinality(public.exercise_problems(id)) = 0) from public.exercises where exercise_type = 'sql' and status = 'published'), 'every published challenge passes validation');
+select tests.ok(not exists (select 1 from public.exercises where title = 'Customers in Amsterdam' and status = 'published'), 'the Phase 1 placeholder exercise is not published');
+
+begin;
+set local role anon;
+select tests.ok((select count(*) = 0 from public.sql_datasets), 'anon cannot read datasets');
+select tests.ok((select count(*) = 0 from public.exercise_attempts), 'anon cannot read attempts');
+commit;
+
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}';
+select tests.ok((select count(*) = 2 from public.sql_datasets), 'learners read published dataset metadata');
+select tests.ok((select count(*) = 18 from public.exercises where exercise_type = 'sql'), 'learners read published challenge instructions');
+select tests.ok((select count(*) > 0 from public.exercise_hints), 'learners read hints');
+select tests.ok((select count(*) = 0 from public.exercise_solutions), 'learners cannot read expected results or model solutions');
+select tests.denied($$select * from private.server_secrets$$, 'learners cannot read the grading secret');
+select tests.denied($$select private.verify_server_signature('x', 'y', 1)$$, 'learners cannot call private functions');
+select tests.denied($$select public.set_sql_grader_secret(repeat('x', 40))$$, 'learners cannot set the grading secret');
+select tests.denied($$select public.get_sql_challenge_key(tests.ex('revenue-by-branch'), tests.now_s(), 'deadbeef')$$, 'a forged signature is refused');
+select tests.denied($$select public.get_sql_challenge_key(tests.ex('revenue-by-branch'), tests.now_s() - 600, tests.sign(format('key|%s|%s|%s', tests.ex('revenue-by-branch'), auth.uid(), tests.now_s() - 600)))$$, 'an expired signed request is refused');
+select tests.denied($$select tests.key('all-customers')$$, 'challenges in a locked course cannot be attempted');
+select tests.denied($$select public.get_sql_challenge_solution(tests.ex('all-customers'))$$, 'model solutions are unavailable before passing');
+commit;
+
+-- Unlock the SQL course for Grace (complete Data Fundamentals and Excel).
+insert into public.lesson_progress (user_id, lesson_id, status, completed_at)
+select '00000000-0000-0000-0000-0000000000a1', l.id, 'completed', now()
+from public.lessons l join public.modules m on m.id = l.module_id join public.courses c on c.id = m.course_id
+where c.slug in ('data-fundamentals', 'excel-for-data-analysis') and l.status = 'published';
+select public.recalculate_course_progress('00000000-0000-0000-0000-0000000000a1', c.id) from public.courses c where c.slug in ('data-fundamentals', 'excel-for-data-analysis');
+
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}';
+select tests.ok((select tests.key('revenue-by-branch') -> 'expected_columns' = '["branch_name","total_revenue"]'::jsonb), 'the signed server request receives the protected definition');
+create temp table t_req as select gen_random_uuid() as id;
+select tests.ok((select (r ->> 'attempt_number')::int = 1 and not (r ->> 'passed')::boolean from (select tests.record('all-customers', false, (select id from t_req)) r) x), 'a failed attempt is stored as attempt 1');
+select tests.ok((select (r ->> 'already_recorded')::boolean from (select tests.record('all-customers', false, (select id from t_req)) r) x), 'replaying the same request is idempotent');
+select tests.ok((select count(*) = 1 from public.exercise_attempts where user_id = auth.uid()), 'replays create no duplicate attempts');
+select tests.denied($$select public.record_sql_attempt(tests.ex('all-customers'), gen_random_uuid(), 'SELECT 1', 'success', true, 'correct', '{}', 1, tests.now_s(), tests.sign(format('attempt|%s|%s|x', tests.ex('all-customers'), auth.uid())))$$, 'a pass with a non-matching signature is refused');
+select tests.denied($$insert into public.exercise_attempts (user_id, exercise_id, attempt_number, request_id, submitted_sql, execution_status, passed, feedback_code) values (auth.uid(), tests.ex('all-customers'), 9, gen_random_uuid(), 'x', 'success', true, 'correct')$$, 'learners cannot insert attempts directly');
+select tests.denied($$update public.exercise_attempts set passed = true$$, 'learners cannot change attempt results', true);
+select tests.ok((select not passed from public.exercise_attempts where user_id = auth.uid()), 'the stored result is unchanged');
+select tests.ok((select tests.record('all-customers', true) ->> 'attempt_number' = '2'), 'attempt numbers increase per learner and challenge');
+select tests.ok(not exists (select 1 from public.lesson_progress lp join public.lessons l on l.id = lp.lesson_id where lp.user_id = auth.uid() and l.slug = 'selecting-columns' and lp.status = 'completed'), 'one of three required challenges doesn''t complete the lesson');
+select tests.record('customer-names-and-provinces', true);
+select tests.ok((select (tests.record('rename-with-alias', true) ->> 'lesson_completed')::boolean), 'passing every required challenge completes the lesson');
+select tests.ok((select completed_lessons >= 1 from public.course_progress cp join public.courses c on c.id = cp.course_id where cp.user_id = auth.uid() and c.slug = 'sql-for-data-analysis'), 'SQL course progress counts the challenge lesson');
+select tests.record('all-customers', false);
+select tests.ok(exists (select 1 from public.lesson_progress lp join public.lessons l on l.id = lp.lesson_id where lp.user_id = auth.uid() and l.slug = 'selecting-columns' and lp.status = 'completed'), 'a later failed attempt doesn''t undo completion');
+commit;
+update public.exercise_attempts set created_at = created_at - interval '5 minutes' where user_id = '00000000-0000-0000-0000-0000000000a1';
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}';
+select tests.ok((select public.get_sql_challenge_solution(tests.ex('all-customers')) = 'SELECT * FROM customers;'), 'the model solution is available after passing (configured after_pass)');
+-- optional challenge doesn't block; required ones do
+select tests.record('delayed-shipments', true);
+select tests.record('western-cape-customers', true);
+select tests.ok((select (tests.record('large-delivered-shipments', true) ->> 'lesson_completed')::boolean), 'an unattempted optional challenge doesn''t block lesson completion');
+select tests.ok((select (tests.record('explore-heavy-durban-shipments', false) ->> 'lesson_completed')::boolean), 'failing an optional challenge keeps the lesson complete');
+insert into public.exercise_hint_reveals (user_id, hint_id) select auth.uid(), id from public.exercise_hints where exercise_id = tests.ex('revenue-by-branch') and sort_order = 1;
+select tests.ok((select count(*) = 1 from public.exercise_hint_reveals), 'learners can record their own hint use');
+select tests.denied($$insert into public.exercise_hint_reveals (user_id, hint_id) select '00000000-0000-0000-0000-00000000000b', id from public.exercise_hints limit 1$$, 'learners cannot record hint use for someone else');
+commit;
+
+-- Rate limit and attempt limit
+update public.exercise_attempts set created_at = created_at - interval '5 minutes' where user_id = '00000000-0000-0000-0000-0000000000a1';
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}';
+select tests.record('top-five-shipments', false) from generate_series(1, 10);
+select tests.denied($$select tests.key('top-five-shipments')$$, 'more than 10 graded submissions a minute are refused (before grading)');
+select tests.denied($$select tests.record('top-five-shipments', false)$$, 'more than 10 graded submissions a minute are refused (when recording)');
+commit;
+update public.exercise_attempts set created_at = created_at - interval '5 minutes' where user_id = '00000000-0000-0000-0000-0000000000a1';
+update public.exercises set max_attempts = 10 where slug = 'top-five-shipments';
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}';
+select tests.denied($$select tests.key('top-five-shipments')$$, 'the attempt limit is enforced before grading');
+select tests.denied($$select tests.record('top-five-shipments', true)$$, 'the attempt limit is enforced when recording');
+commit;
+update public.exercises set max_attempts = null where slug = 'top-five-shipments';
+
+-- Another learner
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated"}';
+select tests.ok((select count(*) = 0 from public.exercise_attempts), 'learners cannot read other learners'' SQL or results');
+select tests.ok((select count(*) = 0 from public.exercise_hint_reveals), 'learners cannot see other learners'' hint use');
+select tests.denied($$select public.record_sql_attempt(tests.ex('all-customers'), gen_random_uuid(), 'SELECT 1', 'success', true, 'correct', '{}', 1, tests.now_s(),
+  tests.sign(format('attempt|%s|%s|%s|%s|1|success|correct|1|%s|%s', tests.ex('all-customers'), '00000000-0000-0000-0000-0000000000a1', gen_random_uuid(), tests.now_s(), encode(extensions.digest('SELECT 1', 'sha256'), 'hex'), encode(extensions.digest('{}', 'sha256'), 'hex'))))$$,
+  'a signature for another learner can''t be used to record attempts');
+select tests.denied($$select tests.key('all-customers')$$, 'unenrolled learners cannot attempt challenges');
+commit;
+
+-- Content integrity
+update public.exercises set status = 'draft' where slug = 'unique-destinations';
+update public.exercise_solutions set dataset_checksum = repeat('0', 64) where exercise_id = (select id from public.exercises where slug = 'unique-destinations');
+select tests.denied($$update public.exercises set status = 'published' where slug = 'unique-destinations'$$, 'a challenge whose expected result came from another dataset version cannot be published');
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}';
+select tests.denied($$select tests.key('unique-destinations')$$, 'unpublished challenges cannot be attempted');
 commit;
 
 \echo 'ALL RLS & PROGRESS TESTS PASSED'

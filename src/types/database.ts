@@ -217,11 +217,53 @@ export type ExerciseRow = Timestamps &
     exercise_type: ExerciseType;
     instructions: Json;
     starter_code: string | null;
+    /** @deprecated Phase 1 placeholder; SQL challenges use dataset_id. */
     dataset: string | null;
     level: DifficultyLevel | null;
     xp_reward: number;
     created_by: string | null;
+    slug: string | null;
+    dataset_id: string | null;
+    category: string | null;
+    required_for_completion: boolean;
+    max_attempts: number | null;
+    solution_reveal: "never" | "after_pass";
   };
+
+/** A synthetic SQL training dataset (metadata; the data ships with the app). */
+export type SqlDatasetRow = Timestamps &
+  Publishable & {
+    id: string;
+    slug: string;
+    version: number;
+    name: string;
+    description: string | null;
+    dialect: "sqlite";
+    source_type: "bundled";
+    asset_path: string;
+    checksum: string;
+    schema: Json;
+    is_synthetic: boolean;
+  };
+
+export type ExerciseHintRow = Timestamps & { id: string; exercise_id: string; hint_text: string; sort_order: number };
+export type ExerciseHintRevealRow = { user_id: string; hint_id: string; revealed_at: string };
+
+export type ExerciseAttemptRow = {
+  id: string;
+  user_id: string;
+  exercise_id: string;
+  attempt_number: number;
+  request_id: string;
+  submitted_sql: string;
+  execution_status: "success" | "error" | "rejected";
+  passed: boolean;
+  feedback_code: string;
+  result_meta: Json;
+  duration_ms: number | null;
+  dataset_version: number | null;
+  created_at: string;
+};
 
 export type ProjectRow = Timestamps &
   Publishable & {
@@ -382,6 +424,10 @@ export type Database = {
       assessment_question_keys: TableDef<AssessmentQuestionKeyRow, "question_id">;
       assessment_attempts: TableDef<AssessmentAttemptRow, "user_id" | "assessment_id" | "attempt_number">;
       exercises: TableDef<ExerciseRow, "title">;
+      sql_datasets: TableDef<SqlDatasetRow, "slug" | "version" | "name" | "asset_path" | "checksum">;
+      exercise_hints: TableDef<ExerciseHintRow, "exercise_id" | "hint_text">;
+      exercise_hint_reveals: TableDef<ExerciseHintRevealRow, "user_id" | "hint_id">;
+      exercise_attempts: TableDef<ExerciseAttemptRow, "user_id" | "exercise_id">;
       projects: TableDef<ProjectRow, "path_id" | "slug" | "title">;
       project_submissions: TableDef<ProjectSubmissionRow, "project_id">;
       enrolments: TableDef<EnrolmentRow, "path_id">;
@@ -408,6 +454,15 @@ export type Database = {
       start_assessment_attempt: { Args: { p_assessment_id: string }; Returns: string };
       save_assessment_answer: { Args: { p_attempt_question_id: string; p_option_ids: string[] | null; p_text: string | null }; Returns: Json };
       submit_assessment_attempt: { Args: { p_attempt_id: string }; Returns: Json };
+      get_sql_challenge_key: { Args: { p_exercise_id: string; p_issued_at: number; p_signature: string }; Returns: Json };
+      record_sql_attempt: {
+        Args: {
+          p_exercise_id: string; p_request_id: string; p_sql: string; p_status: string; p_passed: boolean;
+          p_feedback_code: string; p_meta: string; p_duration_ms: number | null; p_issued_at: number; p_signature: string;
+        };
+        Returns: Json;
+      };
+      get_sql_challenge_solution: { Args: { p_exercise_id: string }; Returns: string };
       get_assessment_attempt: { Args: { p_attempt_id: string }; Returns: Json };
       get_learning_summary: { Args: Record<PropertyKey, never>; Returns: LearningSummaryRow[] };
       ensure_profile: { Args: Record<PropertyKey, never>; Returns: undefined };
