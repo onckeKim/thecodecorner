@@ -355,13 +355,39 @@ and **Ubuntu Logistics Operations Dashboard** (Power BI, `.pbix` + optional PDF/
   Uploaded files are **not malware-scanned** (`scan_status = 'not_scanned'`) and are always served as
   downloads.
 
+## Data Analyst capstone (Phase 8)
+
+**Mzansi Commerce Performance Analysis** is the final requirement of the Data Analyst path. It is an
+ordinary project on the Phase 7 engine (no separate capstone platform), attached to the required
+project lesson of the Capstone course. The course requires all four earlier courses, which include
+both practical projects, so the capstone stays locked (server-side) until they are complete.
+
+- **Generic additions** (any project can use them): an estimated-hours range, a dataset version
+  (copied onto each draft), a declaration learners must accept (stored with the submission),
+  a recommendations field, a `.sql` plain-text file type (checked as UTF-8 text, never executed;
+  reviewers see an escaped preview), and **critical requirements**: conditions the reviewer must
+  confirm or a pass is refused, whatever the score. A learner can hold at most one passed
+  submission per project.
+- **Data** (`npm run content:projects`, deterministic, synthetic, version
+  `mzansi-commerce-capstone-v1`): `sales.csv` (15 036 rows), `customers.csv` (3 200), `products.csv`
+  (40), `branches.csv` (14), `returns.csv` (1 015) and the same raw data as `mzansi-commerce-v1.sqlite`
+  for SQL work. Designed patterns and the intentional data-quality issues are documented only in the
+  admin reviewer guide. Downloads use the existing access-checked `/downloads/:id` route.
+- **Deliverables**: `.xlsx` preparation workbook (20 MB), `.sql` analysis (1 MB), `.pbix` report (50 MB),
+  optional PDF/screenshots; 5–8 findings (400+ characters) and 3–5 recommendations (150+) in the platform.
+- **Rubric** (100 points, pass 70%): Data preparation 15, SQL analysis 20, Data model & DAX 20,
+  Data visualisation 15, Business analysis 20, Overall quality 10, plus five critical requirements.
+- **Completion**: passing completes the lesson and the Capstone course in the review transaction;
+  the existing `recalculate_course_progress` then marks the enrolment `completed` (once, with a
+  timestamp) when every published course is complete. The dashboard shows a completed-path state.
+
 ## What exists today
 
 **Built:** full auth lifecycle (register, email confirmation, sign in/out, forgotten/reset password,
 expired-session handling); five-step resumable onboarding with Data Analyst enrolment; public
 catalogue and path pages; enrolment; path/course/module/lesson pages with progress, locks,
 prev/next navigation and "mark as complete" (XP, streaks, achievements); dashboard; profile
-editing; achievements and certificates pages; practical projects with uploads, submissions and manual review (Phase 7); admin overview,
+editing; achievements and certificates pages; practical projects with uploads, submissions and manual review (Phase 7); the Data Analyst capstone and path completion (Phase 8); admin overview,
 prerequisite switch, publish/unpublish for paths/courses/modules/lessons/quizzes/projects,
 and a users list; light/dark theme.
 
