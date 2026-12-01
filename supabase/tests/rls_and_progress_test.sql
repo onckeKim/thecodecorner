@@ -113,7 +113,7 @@ select tests.ok((select not (public.complete_lesson(id) ->> 'already_completed')
 select tests.ok((select (public.complete_lesson(id) ->> 'already_completed')::boolean from public.lessons where slug = 'what-is-data-analysis'), 'completing it again is reported as already completed (idempotent)');
 select tests.ok((select count(*) = 1 from public.lesson_progress where lesson_id = (select id from public.lessons where slug = 'what-is-data-analysis')), 'repeat completion keeps a single progress row');
 select tests.ok(public.start_lesson((select id from public.lessons where slug = 'what-is-data-analysis')) = 'completed', 'revisiting never downgrades a completed lesson');
-select tests.ok((select total_xp = 0 and lessons_completed = 1 and achievements_earned = 0 from public.get_learning_summary()), 'Phase 4: completion awards no XP or achievements (later phase)');
+select tests.ok((select total_xp = 20 and lessons_completed = 1 and achievements_earned = 1 from public.get_learning_summary()), 'Phase 9: completing a reading lesson awards 20 XP once and First Steps (repeat completion adds nothing)');
 select tests.ok((select completed_lessons = 1 and total_lessons = 8 and status = 'in_progress' from public.course_progress), 'course progress counts published required lessons only');
 select tests.denied($$select public.complete_lesson((select id from public.lessons where slug = 'grouping-and-aggregation'))$$, 'cannot complete a draft lesson');
 commit;
@@ -134,7 +134,7 @@ select tests.answer((select id from t_alice_attempt), 'correct');
 select public.submit_assessment_attempt((select id from t_alice_attempt));
 select tests.ok((select cp.status = 'completed' and cp.percent_complete = 100 from public.course_progress cp join public.courses c on c.id = cp.course_id where c.slug = 'data-fundamentals'), 'Data Fundamentals is complete');
 select tests.ok((select not (public.complete_lesson(id) ->> 'already_completed')::boolean from public.lessons where slug = 'navigating-workbooks'), 'Excel unlocks once its prerequisite is complete');
-select tests.ok((select count(*) = 0 from public.user_achievements) and (select count(*) = 0 from public.xp_transactions), 'no achievements or XP are awarded in Phase 4');
+select tests.ok((select count(*) = count(distinct reward_event_id) and sum(amount) = (select sum(xp_awarded) from public.reward_events where status = 'processed') from public.xp_transactions), 'Phase 9: the XP ledger has exactly one award per processed event');
 select tests.denied($$select public.complete_lesson((select id from public.lessons where slug = 'what-is-sql'))$$, 'SQL course is still locked');
 commit;
 
@@ -971,5 +971,237 @@ select tests.denied($$select public.start_project_draft(tests.project('mzansi-co
 select public.save_project_reflection(tests.sub(auth.uid(), 'passed'), 'Validating returns taught me the most.');
 select tests.ok((select reflection like 'Validating%' from public.project_submissions where status = 'passed'), 'learners can reflect on the passed capstone');
 commit;
+
+-- =============================================================================================
+-- Phase 9: XP, levels, streaks, achievements, certificates
+-- =============================================================================================
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-0000000000e9', 'ria@example.test', '{"first_name":"Ria","last_name":"Rewards"}'),
+  ('00000000-0000-0000-0000-0000000000ea', 'zed@example.test', '{"first_name":"Zed"}');
+update public.profiles set onboarding_completed = true, onboarding_completed_at = now() where id in ('00000000-0000-0000-0000-0000000000e9', '00000000-0000-0000-0000-0000000000ea');
+insert into public.enrolments (user_id, path_id) select u, p.id from public.learning_paths p, unnest(array['00000000-0000-0000-0000-0000000000e9', '00000000-0000-0000-0000-0000000000ea']::uuid[]) u where p.slug = 'data-analyst';
+create or replace function tests.xp(p_user uuid) returns integer language sql stable security definer set search_path = '' as $$
+  select coalesce(sum(amount), 0)::int from public.xp_transactions where user_id = p_user $$;
+create or replace function tests.xp_for(p_user uuid, p_type text) returns integer language sql stable security definer set search_path = '' as $$
+  select coalesce(sum(amount), 0)::int from public.xp_transactions where user_id = p_user and activity_type = p_type $$;
+create or replace function tests.has_badge(p_user uuid, p_slug text) returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from public.user_achievements ua join public.achievements a on a.id = ua.achievement_id where ua.user_id = p_user and a.slug = p_slug) $$;
+create or replace function tests.complete_at(p_user uuid, p_slug text, p_at timestamptz) returns void language sql security definer set search_path = '' as $$
+  insert into public.lesson_progress (user_id, lesson_id, status, started_at, last_viewed_at, completed_at)
+  select p_user, id, 'completed', p_at, p_at, p_at from public.lessons where slug = p_slug $$;
+grant execute on all functions in schema tests to anon, authenticated;
+
+-- Configuration ------------------------------------------------------------------------------------
+select tests.ok((select count(*) = 8 and sum(xp_amount) = 2070 from public.xp_rules), 'XP rules are stored as configuration (8 activity types)');
+select tests.ok((select count(*) = 10 and min(min_xp) = 0 and max(min_xp) = 7500 from public.xp_levels), '10 configured levels from 0 to 7,500 XP');
+select tests.ok((select count(*) = 11 from public.achievements where status = 'published') and (select count(*) = 0 from public.achievements where status = 'published' and xp_reward <> 0), '11 data-driven achievements; achievements award no XP');
+select tests.ok(public.level_for_xp(0) = 1 and public.level_for_xp(249) = 1 and public.level_for_xp(250) = 2 and public.level_for_xp(999) = 3 and public.level_for_xp(1000) = 4
+  and public.level_for_xp(7500) = 10 and public.level_for_xp(250000) = 10 and public.level_for_xp(-50) = 1, 'levels change at exact thresholds, cap at level 10 and treat negative totals as level 1');
+
+-- Lesson XP, configurable amount, duplicates --------------------------------------------------------------
+update public.xp_rules set xp_amount = 25 where activity_type = 'lesson_completed' and path_id is null and course_id is null;
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000e9","role":"authenticated"}';
+select tests.ok((select total_xp = 0 and current_streak = 0 and achievements_earned = 0 from public.get_learning_summary()), 'a new learner has no XP, streak or achievements');
+select public.complete_lesson(id) from public.lessons where slug = 'what-is-data-analysis';
+select tests.ok(tests.xp(auth.uid()) = 25, 'completing a reading lesson awards the configured XP (rule changed to 25)');
+select public.complete_lesson(id) from public.lessons where slug = 'what-is-data-analysis';
+select public.start_lesson(id) from public.lessons where slug = 'what-is-data-analysis';
+select public.sync_my_rewards();
+select public.sync_my_rewards();
+select tests.ok(tests.xp(auth.uid()) = 25 and (select count(*) = 1 from public.xp_transactions), 'repeat completion, revisits and repeated syncs award nothing more');
+select tests.ok(tests.has_badge(auth.uid(), 'first-lesson'), 'First Steps is awarded from the completion record');
+select tests.ok((select count(*) = 1 from public.reward_notifications where kind = 'xp') and (select count(*) = 1 from public.reward_notifications where kind = 'achievement'), 'one XP and one achievement notification');
+select tests.ok(public.mark_reward_notifications_seen(array(select id from public.reward_notifications)) = 2, 'notifications can be marked seen');
+select tests.ok((select count(*) = 0 from public.reward_notifications where seen_at is null) and public.mark_reward_notifications_seen(array(select id from public.reward_notifications)) = 0, 'seen notifications are not shown or marked again');
+select public.start_lesson(id) from public.lessons where slug = 'what-does-a-data-analyst-do';
+select tests.ok((select count(*) = 1 from public.learning_days), 'viewing a lesson is not qualifying activity');
+-- Learners cannot write rewards
+select tests.denied($$insert into public.xp_transactions (user_id, amount, source_type) values (auth.uid(), 1000, 'admin_adjustment')$$, 'learners cannot insert XP');
+select tests.denied($$update public.xp_transactions set amount = 9999$$, 'learners cannot change XP amounts', true);
+select tests.denied($$delete from public.xp_transactions$$, 'learners cannot delete XP transactions', true);
+select tests.denied($$insert into public.reward_events (user_id, event_type, reference_id, occurred_at) values (auth.uid(), 'capstone_passed', gen_random_uuid(), now())$$, 'learners cannot create completion events');
+select tests.denied($$update public.user_streaks set current_streak = 99, longest_streak = 99$$, 'learners cannot change their streak', true);
+select tests.denied($$insert into public.user_streaks (user_id, current_streak) values (auth.uid(), 50)$$, 'learners cannot create streak records');
+select tests.denied($$insert into public.learning_days (user_id, activity_date, first_at) values (auth.uid(), current_date - 1, now())$$, 'learners cannot add learning days');
+select tests.denied($$insert into public.user_achievements (user_id, achievement_id) select auth.uid(), id from public.achievements where slug = 'data-analyst-graduate'$$, 'learners cannot award themselves a badge');
+select tests.denied($$insert into public.user_achievements (user_id, achievement_id) select '00000000-0000-0000-0000-0000000000ea', id from public.achievements where slug = 'first-lesson'$$, 'learners cannot award another learner a badge');
+select tests.denied($$update public.achievements set criteria = '{"type":"event_count","event":"lesson_completed","threshold":0}' where slug = 'data-analyst-graduate'$$, 'learners cannot change badge criteria', true);
+select tests.denied($$update public.xp_rules set xp_amount = 100000$$, 'learners cannot change XP rules', true);
+select tests.denied($$update public.xp_levels set min_xp = 0$$, 'learners cannot change level thresholds', true);
+select tests.denied($$select public.rewards_sync(auth.uid(), false)$$, 'learners cannot call the internal reward processor');
+select tests.denied($$select public.admin_adjust_xp(auth.uid(), 5000, 'I deserve it')$$, 'learners cannot adjust XP');
+select tests.denied($$insert into public.certificates (user_id, path_id, certificate_number) select auth.uid(), id, 'TCC-DA-2026-FAKE' from public.learning_paths$$, 'learners cannot create certificates');
+select tests.denied($$select public.issue_path_certificate(auth.uid(), (select id from public.learning_paths), null)$$, 'learners cannot issue a certificate before completing the path');
+commit;
+update public.xp_rules set xp_amount = 20 where activity_type = 'lesson_completed' and path_id is null and course_id is null;
+
+-- Quiz XP: failed attempt, first pass, passing retake ----------------------------------------------
+insert into public.lesson_progress (user_id, lesson_id, status, completed_at)
+select '00000000-0000-0000-0000-0000000000e9', l.id, 'completed', now() from public.lessons l join public.modules m on m.id = l.module_id join public.courses c on c.id = m.course_id
+where c.slug = 'data-fundamentals' and l.status = 'published' and l.is_required and l.completion_type = 'manual' and l.slug <> 'what-is-data-analysis'
+on conflict (user_id, lesson_id) do update set status = 'completed', completed_at = excluded.completed_at;
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000e9","role":"authenticated"}';
+create temp table t_p9q1 as select public.start_assessment_attempt(id) as id from public.assessments where title = 'Data Fundamentals Knowledge Check';
+select tests.answer((select id from t_p9q1), 'wrong');
+select public.submit_assessment_attempt((select id from t_p9q1));
+select tests.ok(tests.xp_for(auth.uid(), 'quiz_passed') = 0 and not tests.has_badge(auth.uid(), 'knowledge-seeker'), 'a failed quiz awards no XP or badge');
+create temp table t_p9q2 as select public.start_assessment_attempt(id) as id from public.assessments where title = 'Data Fundamentals Knowledge Check';
+select tests.answer((select id from t_p9q2), 'correct');
+select public.submit_assessment_attempt((select id from t_p9q2));
+select tests.ok(tests.xp_for(auth.uid(), 'quiz_passed') = 50 and tests.has_badge(auth.uid(), 'knowledge-seeker'), 'the first pass awards 50 XP and Knowledge Seeker');
+create temp table t_p9q3 as select public.start_assessment_attempt(id) as id from public.assessments where title = 'Data Fundamentals Knowledge Check';
+select tests.answer((select id from t_p9q3), 'correct');
+select public.submit_assessment_attempt((select id from t_p9q3));
+select tests.ok(tests.xp_for(auth.uid(), 'quiz_passed') = 50, 'a later passing retake awards no more quiz XP');
+select tests.ok(tests.xp_for(auth.uid(), 'module_completed') = 150 and tests.xp_for(auth.uid(), 'course_completed') = 0, 'only the module whose required lessons and quiz are complete awards module XP (150)');
+commit;
+-- kpi-quiz is a test-only assessment lesson with no assessment behind it; complete it as a fixture.
+insert into public.lesson_progress (user_id, lesson_id, status, completed_at)
+select '00000000-0000-0000-0000-0000000000e9', id, 'completed', now() from public.lessons where slug = 'kpi-quiz'
+on conflict (user_id, lesson_id) do update set status = 'completed', completed_at = excluded.completed_at;
+select public.recalculate_course_progress('00000000-0000-0000-0000-0000000000e9', id) from public.courses where slug = 'data-fundamentals';
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000e9","role":"authenticated"}';
+select tests.ok(tests.xp_for(auth.uid(), 'module_completed') = 300 and tests.xp_for(auth.uid(), 'course_completed') = 300,
+  'completing both Data Fundamentals modules and the course awards 2×150 + 300 XP');
+select tests.ok(tests.has_badge(auth.uid(), 'module-finisher') and tests.has_badge(auth.uid(), 'first-course'), 'Module Finisher and Course Finisher are awarded');
+select tests.ok((select total_xp = tests.xp(auth.uid()) from public.get_learning_summary())
+  and ((public.get_reward_summary() ->> 'total_xp')::int = tests.xp(auth.uid())), 'summary totals equal the ledger');
+select tests.ok(not tests.has_badge(auth.uid(), 'excel-analyst') and not tests.has_badge(auth.uid(), 'data-analyst-graduate'), 'unearned achievements stay locked');
+commit;
+
+-- SQL challenges, projects, capstone (learners from earlier phases) ---------------------------------
+select tests.ok((select bool_and(n = 1) from (select count(*) n from public.xp_transactions where activity_type = 'sql_challenge_passed' group by user_id, source_id) x)
+  and (select count(*) > 0 from public.xp_transactions where activity_type = 'sql_challenge_passed'), 'each trusted SQL challenge pass awards XP exactly once per learner');
+select tests.ok(tests.has_badge('00000000-0000-0000-0000-0000000000a1', 'query-explorer'), 'Query Explorer comes from a trusted challenge pass');
+select tests.ok(not exists (select 1 from public.reward_events e join public.exercises x on x.id = e.reference_id
+  where e.event_type = 'sql_challenge_passed' and not exists (select 1 from public.exercise_attempts a where a.user_id = e.user_id and a.exercise_id = x.id and a.passed)),
+  'no challenge XP exists without a recorded trusted pass');
+select tests.ok(tests.xp_for('00000000-0000-0000-0000-0000000000b7', 'project_passed') = 500 and tests.has_badge('00000000-0000-0000-0000-0000000000b7', 'excel-analyst'),
+  'a reviewed pass of the Excel project awards 500 XP once (after an earlier changes-requested review) and Excel Analyst');
+select tests.ok(tests.xp_for('00000000-0000-0000-0000-0000000000b8', 'project_passed') = 0 and not tests.has_badge('00000000-0000-0000-0000-0000000000b8', 'excel-analyst'),
+  'a not-passed project awards no XP or badge');
+select tests.ok(tests.xp_for('00000000-0000-0000-0000-0000000000ca', 'capstone_passed') = 1000 and tests.xp_for('00000000-0000-0000-0000-0000000000ca', 'project_passed') = 0,
+  'the capstone pass awards 1,000 XP once (not project XP; nothing for submitted or changes-requested versions)');
+select tests.ok(tests.has_badge('00000000-0000-0000-0000-0000000000ca', 'data-analyst-graduate'), 'Data Analyst Graduate follows path completion');
+create temp table t_cass_xp as select tests.xp('00000000-0000-0000-0000-0000000000ca') as xp;
+select public.rewards_sync('00000000-0000-0000-0000-0000000000ca', false) from generate_series(1, 3);
+select public.recalculate_course_progress('00000000-0000-0000-0000-0000000000ca', id) from public.courses;
+select tests.ok(tests.xp('00000000-0000-0000-0000-0000000000ca') = (select xp from t_cass_xp), 'repeated processing and progress recalculation never duplicate XP');
+select tests.denied($$insert into public.reward_events (user_id, event_type, reference_id, occurred_at) select user_id, event_type, reference_id, now() from public.reward_events limit 1$$, 'a duplicate completion event is rejected by the database');
+select tests.ok((select count(*) = 0 from public.reward_events where status <> 'processed'), 'every event across the suite was processed (no failures)');
+
+-- Admin adjustment ----------------------------------------------------------------------------------------
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000ad","role":"authenticated"}';
+create temp table t_p9adj as select public.admin_adjust_xp('00000000-0000-0000-0000-0000000000e9', -40, 'Correction: duplicated historical award') as id;
+select tests.ok((select transaction_type = 'adjustment' and amount = -40 and created_by = auth.uid() and reason like 'Correction%' from public.xp_transactions where id = (select id from t_p9adj)), 'an admin adjustment is a new audited transaction');
+select tests.denied($$select public.admin_adjust_xp('00000000-0000-0000-0000-0000000000e9', 10, '')$$, 'adjustments need a reason');
+select public.admin_adjust_xp('00000000-0000-0000-0000-0000000000e9', 40, 'Reverse the correction', (select id from t_p9adj));
+select tests.denied($$select public.admin_adjust_xp('00000000-0000-0000-0000-0000000000e9', 40, 'Reverse again', (select id from t_p9adj))$$, 'a transaction can only be reversed once');
+commit;
+select tests.ok(public.level_for_xp(tests.xp('00000000-0000-0000-0000-0000000000e9') - 10000) = 1, 'a large negative adjustment keeps the learner at level 1');
+
+-- Streaks: controlled timestamps in Africa/Johannesburg (UTC+2) --------------------------------------
+select tests.complete_at('00000000-0000-0000-0000-0000000000ea', 'what-is-data-analysis', '2026-03-02 08:00+00');      -- Mon
+select tests.complete_at('00000000-0000-0000-0000-0000000000ea', 'what-does-a-data-analyst-do', '2026-03-03 07:00+00'); -- Tue
+select tests.complete_at('00000000-0000-0000-0000-0000000000ea', 'understanding-datasets', '2026-03-03 15:00+00');      -- Tue again
+select tests.complete_at('00000000-0000-0000-0000-0000000000ea', 'understanding-kpis', '2026-03-04 21:59+00');          -- Wed 23:59 SAST
+select tests.complete_at('00000000-0000-0000-0000-0000000000ea', 'data-types', '2026-03-05 22:30+00');                  -- Fri 00:30 SAST (Thursday missed)
+select tests.ok((select array_agg(activity_date order by activity_date) = array['2026-03-02', '2026-03-03', '2026-03-04', '2026-03-06']::date[] from public.learning_days where user_id = '00000000-0000-0000-0000-0000000000ea'),
+  'activity days use SAST (21:59 UTC Wed is Wednesday; 22:30 UTC Thu is Friday) and two activities on Tuesday count once');
+select tests.ok((select current_streak = 1 and longest_streak = 1 from public.streak_state('00000000-0000-0000-0000-0000000000ea', '2026-03-02 12:00+00')), 'first qualifying day: streak 1');
+select tests.ok((select current_streak = 3 from public.streak_state('00000000-0000-0000-0000-0000000000ea', '2026-03-05 10:00+00')), 'three consecutive days: streak 3 (still alive the next day)');
+select tests.ok((select current_streak = 1 and longest_streak = 3 from public.streak_state('00000000-0000-0000-0000-0000000000ea', '2026-03-06 10:00+00')), 'after a missed day the streak restarts at 1; the longest is kept');
+select tests.ok((select current_streak = 0 and longest_streak = 3 from public.streak_state('00000000-0000-0000-0000-0000000000ea', '2026-03-08 10:00+00')), 'a full missed day resets the current streak to 0');
+select tests.ok((select current_streak = 1 from public.streak_state('00000000-0000-0000-0000-0000000000ea', '2026-03-05 22:10+00')), 'just after midnight SAST the new day is Friday');
+select tests.ok(not tests.has_badge('00000000-0000-0000-0000-0000000000ea', 'streak-7'), 'a 3-day streak doesn''t earn Consistency Builder');
+select tests.ok(tests.has_badge('00000000-0000-0000-0000-0000000000ea', 'consistent-learner'), 'three active days in one week earns Consistent Learner');
+select tests.complete_at('00000000-0000-0000-0000-0000000000ea', s, '2026-04-01 08:00+00'::timestamptz + (n || ' days')::interval)
+from unnest(array['structured-vs-unstructured-data', 'data-quality-basics', 'navigating-workbooks', 'formulas-and-references', 'lookups-with-xlookup', 'what-is-sql', 'the-power-bi-workflow']) with ordinality as x(s, n);
+select tests.ok(tests.has_badge('00000000-0000-0000-0000-0000000000ea', 'streak-7') and (select longest_streak = 7 from public.streak_state('00000000-0000-0000-0000-0000000000ea', '2026-04-08 12:00+00')),
+  'a seven-day streak earns Consistency Builder');
+select tests.ok((select (ua.awarded_at at time zone 'Africa/Johannesburg')::date = '2026-04-08' from public.user_achievements ua join public.achievements a on a.id = ua.achievement_id
+  where ua.user_id = '00000000-0000-0000-0000-0000000000ea' and a.slug = 'streak-7'), 'the badge is dated on the day the streak reached seven');
+select public.rewards_sync('00000000-0000-0000-0000-0000000000ea', false);
+select tests.ok((select count(*) = 1 from public.user_achievements ua join public.achievements a on a.id = ua.achievement_id where ua.user_id = '00000000-0000-0000-0000-0000000000ea' and a.slug = 'streak-7'), 'badges are never awarded twice');
+
+-- Certificates -------------------------------------------------------------------------------------------
+select tests.ok(not exists (select 1 from public.certificates where user_id = '00000000-0000-0000-0000-0000000000b7'), 'an incomplete path has no certificate');
+update public.enrolments set status = 'completed', completed_at = now() where user_id = '00000000-0000-0000-0000-0000000000b8';
+select tests.ok(not exists (select 1 from public.certificates where user_id = '00000000-0000-0000-0000-0000000000b8'),
+  'a path flagged complete without the required courses, projects and capstone gets no certificate (eligibility is re-checked)');
+select tests.ok(public.issue_path_certificate('00000000-0000-0000-0000-0000000000b8', (select id from public.learning_paths where slug = 'data-analyst'), null) is null, 'direct issuance for an ineligible learner returns nothing');
+select tests.ok((select count(*) = 1 and bool_and(status = 'active' and holder_name = 'Cass' and path_title = 'Data Analyst'
+                 and certificate_number ~ '^TCC-DA-[0-9]{4}-[0-9A-F]{10}$' and verification_code ~ '^[0-9a-f]{32}$'
+                 and completed_at = (select completed_at from public.enrolments where user_id = '00000000-0000-0000-0000-0000000000ca'))
+                 from public.certificates where user_id = '00000000-0000-0000-0000-0000000000ca'),
+  'the capstone graduate has one active certificate with the name, path, completion date and a unique number');
+select tests.ok(public.issue_path_certificate('00000000-0000-0000-0000-0000000000ca', (select id from public.learning_paths where slug = 'data-analyst'), null)
+  = (select id from public.certificates where user_id = '00000000-0000-0000-0000-0000000000ca') and (select count(*) = 1 from public.certificates where user_id = '00000000-0000-0000-0000-0000000000ca'),
+  'repeated issuance returns the same certificate');
+update public.profiles set first_name = 'Cassandra' where id = '00000000-0000-0000-0000-0000000000ca';
+select tests.ok((select holder_name = 'Cass' from public.certificates where user_id = '00000000-0000-0000-0000-0000000000ca'), 'the issued name is a snapshot (later profile changes don''t alter it)');
+create temp table t_p9cert as select verification_code as code, id from public.certificates where user_id = '00000000-0000-0000-0000-0000000000ca';
+grant select on t_p9cert to anon, authenticated;
+begin;
+set local role anon;
+select tests.ok((select (public.verify_certificate(code) ->> 'status') = 'active' and (public.verify_certificate(code) ->> 'holder_name') = 'Cass' from t_p9cert), 'a valid certificate verifies publicly');
+select tests.ok((select (select array_agg(k order by k) from jsonb_object_keys(public.verify_certificate(code)) k)
+  = array['certificate_number', 'completed_at', 'holder_name', 'issued_at', 'issuer', 'path_title', 'revoked_at', 'status'] from t_p9cert), 'verification exposes only the approved fields (no email or profile data)');
+select tests.ok(public.verify_certificate('00000000000000000000000000000000') is null and public.verify_certificate('not-a-code') is null and public.verify_certificate('') is null, 'unknown or malformed identifiers fail safely');
+select tests.ok((select count(*) = 0 from public.certificates), 'anonymous visitors cannot list certificates');
+commit;
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated"}';
+select tests.ok((select count(*) = 0 from public.certificates), 'learners cannot read other learners'' certificates');
+commit;
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000ca","role":"authenticated"}';
+select tests.ok((select count(*) = 1 from public.certificates), 'learners can read their own certificate');
+select tests.denied($$update public.certificates set holder_name = 'Someone Else'$$, 'learners cannot change the certificate name', true);
+select tests.denied($$update public.certificates set status = 'revoked'$$, 'learners cannot change certificate status', true);
+select tests.denied($$select public.revoke_certificate((select id from t_p9cert), 'testing')$$, 'learners cannot revoke certificates');
+select tests.denied($$select public.reissue_certificate((select id from t_p9cert), 'Someone Else', 'testing')$$, 'learners cannot reissue certificates');
+commit;
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000ad","role":"authenticated"}';
+create temp table t_p9new as select public.reissue_certificate((select id from t_p9cert), 'Cassandra Tester', 'Legal name corrected at the learner''s request') as id;
+select tests.ok((select status = 'superseded' and correction_reason like 'Legal name%' from public.certificates where id = (select id from t_p9cert))
+  and (select status = 'active' and holder_name = 'Cassandra Tester' and replaces_certificate_id = (select id from t_p9cert) from public.certificates where id = (select id from t_p9new)),
+  'a correction keeps the original (superseded, with reason) and issues a replacement');
+select tests.denied($$select public.revoke_certificate((select id from t_p9new), '')$$, 'revocation needs a reason');
+select public.revoke_certificate((select id from t_p9new), 'Issued in error during testing');
+commit;
+begin;
+set local role anon;
+select tests.ok((select public.verify_certificate(code) ->> 'status' = 'superseded' from t_p9cert), 'a superseded certificate no longer verifies as active');
+commit;
+select tests.ok((select public.verify_certificate(verification_code) ->> 'status' = 'revoked' and public.verify_certificate(verification_code) ->> 'revoked_at' is not null from public.certificates where id = (select id from t_p9new)), 'a revoked certificate verifies as revoked, not valid');
+select tests.ok((select not (public.verify_certificate(verification_code) ? 'revocation_reason') from public.certificates where id = (select id from t_p9new)), 'the revocation reason is never public');
+
+-- Backfill ---------------------------------------------------------------------------------------------------
+create temp table t_p9before as select count(*) as n, coalesce(sum(amount), 0) as xp from public.xp_transactions;
+select public.rewards_sync(id, true) from auth.users;
+select tests.ok((select n = (select count(*) from public.xp_transactions) and xp = (select coalesce(sum(amount), 0) from public.xp_transactions) from t_p9before), 'running the backfill again creates no duplicate rewards');
+delete from public.reward_events where user_id = '00000000-0000-0000-0000-0000000000a1';
+delete from public.xp_transactions where user_id = '00000000-0000-0000-0000-0000000000a1';
+delete from public.user_achievements where user_id = '00000000-0000-0000-0000-0000000000a1';
+delete from public.reward_notifications where user_id = '00000000-0000-0000-0000-0000000000a1';
+select public.rewards_sync('00000000-0000-0000-0000-0000000000a1', true);
+select tests.ok((select count(*) > 0 and bool_and(is_backfill) from public.reward_events where user_id = '00000000-0000-0000-0000-0000000000a1')
+  and (select count(*) = 0 from public.reward_notifications where user_id = '00000000-0000-0000-0000-0000000000a1'),
+  'backfill rebuilds rewards from completion records, marked as backfill and without notifications');
+select tests.ok((select bool_and(x.awarded_at = e.occurred_at) from public.xp_transactions x join public.reward_events e on e.id = x.reward_event_id where x.user_id = '00000000-0000-0000-0000-0000000000a1'),
+  'backfilled XP keeps the historical completion time');
 
 \echo 'ALL RLS & PROGRESS TESTS PASSED'

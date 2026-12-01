@@ -8,7 +8,8 @@
 --   demo-new@thecodecorner.test          onboarded, enrolled, no progress
 --   demo-returning@thecodecorner.test    part-way through Data Fundamentals
 --   demo-course-done@thecodecorner.test  Data Fundamentals complete incl. its knowledge check (Excel unlocked)
---   demo-path-done@thecodecorner.test    every required lesson complete (both practical projects and the capstone passed)
+--   demo-path-done@thecodecorner.test    every required lesson complete (both practical projects and the capstone passed);
+--                                        rewards are awarded by the Phase 9 triggers, including the Data Analyst certificate
 --   demo-no-enrolment@thecodecorner.test onboarded but enrolment missing (tests recovery)
 --   demo-onboarding@thecodecorner.test   registered, onboarding not finished
 --

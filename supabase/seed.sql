@@ -44,6 +44,8 @@ where p.slug = 'data-analyst'
 on conflict (path_id, slug) do nothing;
 -- Phase 8: the capstone is an entry-level (intermediate) capstone.
 update public.courses set level = 'intermediate' where slug = 'data-analyst-capstone';
+-- Phase 9: completing the Data Analyst path issues a certificate numbered TCC-DA-<year>-<random>.
+update public.learning_paths set certificate_code = 'DA' where slug = 'data-analyst';
 
 insert into public.course_prerequisites (course_id, required_course_id)
 select c.id, prev.id
@@ -589,11 +591,4 @@ update public.projects set status = 'archived' where slug = 'retail-sales-analys
 -- -----------------------------------------------------------------------------
 -- Achievements
 -- -----------------------------------------------------------------------------
-insert into public.achievements (slug, title, description, icon, xp_reward, criteria, sort_order, status) values
-  ('first-lesson',   'First Steps',        'Complete your first lesson.',            '🚀', 10,  '{"type":"lessons_completed","threshold":1}',  1, 'published'),
-  ('five-lessons',   'Getting Into It',    'Complete five lessons.',                 '📘', 25,  '{"type":"lessons_completed","threshold":5}',  2, 'published'),
-  ('first-course',   'Course Complete',    'Finish every lesson in a course.',       '🏁', 50,  '{"type":"courses_completed","threshold":1}',  3, 'published'),
-  ('streak-3',       'On a Roll',          'Learn three days in a row.',             '🔥', 15,  '{"type":"streak_days","threshold":3}',        4, 'published'),
-  ('streak-7',       'Week Warrior',       'Learn seven days in a row.',             '⚡', 50,  '{"type":"streak_days","threshold":7}',        5, 'published'),
-  ('xp-250',         'Quarter Thousand',   'Earn 250 XP.',                           '⭐', 0,   '{"type":"xp_total","threshold":250}',         6, 'published')
-on conflict (slug) do nothing;
+-- Achievements are configuration records defined by the Phase 9 migration (20261201130118_rewards_certificates.sql).

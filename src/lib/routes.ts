@@ -30,6 +30,10 @@ export const routes = {
   profile: "/profile",
   achievements: "/achievements",
   certificates: "/certificates",
+  /** Owner-only PDF download of an issued certificate. */
+  certificateDownload: (id: string) => `/certificates/${id}/download`,
+  /** Public verification page (by the certificate's unguessable verification code). */
+  verifyCertificate: (code: string) => `/verify/${code}`,
   admin: "/admin",
   /** Access-checked download of a lesson resource file. */
   download: (resourceId: string) => `/downloads/${resourceId}`,

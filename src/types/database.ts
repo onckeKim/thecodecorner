@@ -22,7 +22,11 @@ export type QuestionType = "single_choice" | "multiple_choice" | "true_false" | 
 export type ExerciseType = "sql" | "excel" | "dax" | "power_bi" | "python" | "general";
 export type SubmissionStatus = "draft" | "submitted" | "under_review" | "changes_requested" | "passed" | "not_passed" | "withdrawn";
 export type ProjectType = "excel" | "power_bi" | "sql" | "python" | "data_engineering" | "web_development" | "cybersecurity" | "cloud" | "ai";
-export type XpSource = "lesson" | "quiz" | "exercise" | "project" | "achievement" | "streak" | "admin_adjustment";
+export type XpSource = "lesson" | "quiz" | "exercise" | "project" | "achievement" | "streak" | "admin_adjustment" | "module" | "course" | "path";
+export type RewardEventType = "lesson_completed" | "quiz_passed" | "sql_challenge_passed" | "module_completed" | "course_completed" | "project_passed" | "capstone_passed" | "path_completed";
+export type AchievementCategory = "Learning" | "Assessments" | "SQL" | "Projects" | "Consistency" | "Milestones";
+export type CertificateStatus = "active" | "revoked" | "superseded";
+export type RewardNotificationKind = "xp" | "achievement" | "level_up" | "certificate" | "course_completed" | "path_completed";
 export type TopicTheme = "sql" | "powerbi" | "excel" | "dax" | "model";
 
 type Timestamps = { created_at: string; updated_at: string };
@@ -73,6 +77,7 @@ export type LearningPathRow = Timestamps &
     estimated_hours: number | null;
     icon: string | null;
     created_by: string | null;
+    certificate_code: string | null;
   };
 
 export type CourseRow = Timestamps &
@@ -282,6 +287,7 @@ export type ProjectRow = Timestamps &
     level: DifficultyLevel | null;
     estimated_hours: number | null;
     xp_reward: number;
+    kind: "practical" | "capstone";
     insight_prompt: string | null;
     insight_required: boolean;
     insight_min_chars: number;
@@ -461,9 +467,11 @@ export type AchievementRow = Timestamps & {
   sort_order: number;
   status: ContentStatus;
   published_at: string | null;
+  category: AchievementCategory;
+  badge_reference: string | null;
 };
 
-export type UserAchievementRow = { user_id: string; achievement_id: string; awarded_at: string };
+export type UserAchievementRow = { user_id: string; achievement_id: string; awarded_at: string; qualifying_event_id: string | null };
 
 export type XpTransactionRow = {
   id: string;
@@ -474,6 +482,54 @@ export type XpTransactionRow = {
   description: string | null;
   created_by: string | null;
   created_at: string;
+  reward_event_id: string | null;
+  rule_id: string | null;
+  activity_type: string | null;
+  transaction_type: "award" | "adjustment";
+  reason: string | null;
+  reverses_transaction_id: string | null;
+  awarded_at: string;
+};
+
+export type XpRuleRow = Timestamps & {
+  id: string;
+  activity_type: RewardEventType;
+  xp_amount: number;
+  enabled: boolean;
+  description: string;
+  path_id: string | null;
+  course_id: string | null;
+  version: number;
+};
+
+export type XpLevelRow = { level: number; title: string; min_xp: number; created_at: string };
+
+export type RewardEventRow = {
+  id: string;
+  user_id: string;
+  event_type: RewardEventType;
+  reference_id: string;
+  occurred_at: string;
+  is_backfill: boolean;
+  status: "pending" | "processed" | "failed";
+  attempts: number;
+  last_error: string | null;
+  xp_awarded: number;
+  processed_at: string | null;
+  created_at: string;
+};
+
+export type LearningDayRow = { user_id: string; activity_date: string; first_event_id: string | null; first_at: string };
+
+export type RewardNotificationRow = {
+  id: string;
+  user_id: string;
+  kind: RewardNotificationKind;
+  title: string;
+  body: string | null;
+  event_id: string | null;
+  created_at: string;
+  seen_at: string | null;
 };
 
 export type UserStreakRow = {
@@ -494,6 +550,19 @@ export type CertificateRow = {
   storage_path: string | null;
   issued_at: string;
   created_at: string;
+  status: CertificateStatus;
+  completed_at: string | null;
+  holder_name: string | null;
+  path_title: string | null;
+  template_version: number;
+  issue_event_id: string | null;
+  revoked_at: string | null;
+  revoked_by: string | null;
+  revocation_reason: string | null;
+  replaces_certificate_id: string | null;
+  correction_reason: string | null;
+  corrected_by: string | null;
+  updated_at: string;
 };
 
 /** Shared shape of the onboarding option tables (learning_goals, experience_levels, tools). */
@@ -569,6 +638,11 @@ export type Database = {
       xp_transactions: TableDef<XpTransactionRow, "user_id" | "amount" | "source_type">;
       user_streaks: TableDef<UserStreakRow, "user_id">;
       certificates: TableDef<CertificateRow, "user_id" | "certificate_number">;
+      xp_rules: TableDef<XpRuleRow, "activity_type" | "xp_amount" | "description">;
+      xp_levels: TableDef<XpLevelRow, "level" | "title" | "min_xp">;
+      reward_events: TableDef<RewardEventRow, "user_id" | "event_type" | "reference_id" | "occurred_at">;
+      learning_days: TableDef<LearningDayRow, "user_id" | "activity_date" | "first_at">;
+      reward_notifications: TableDef<RewardNotificationRow, "user_id" | "kind" | "title">;
       learning_goals: TableDef<OptionRow, "id" | "label">;
       experience_levels: TableDef<OptionRow, "id" | "label">;
       weekly_learning_targets: TableDef<WeeklyTargetRow, "id" | "label" | "min_hours">;
@@ -615,6 +689,14 @@ export type Database = {
       ensure_profile: { Args: Record<PropertyKey, never>; Returns: undefined };
       complete_onboarding: { Args: Record<PropertyKey, never>; Returns: Json };
       ensure_default_enrolment: { Args: Record<PropertyKey, never>; Returns: Json };
+      sync_my_rewards: { Args: Record<PropertyKey, never>; Returns: number };
+      get_reward_summary: { Args: Record<PropertyKey, never>; Returns: Json };
+      mark_reward_notifications_seen: { Args: { p_ids: string[] }; Returns: number };
+      level_for_xp: { Args: { p_xp: number }; Returns: number };
+      verify_certificate: { Args: { p_code: string }; Returns: Json };
+      admin_adjust_xp: { Args: { p_user_id: string; p_amount: number; p_reason: string; p_reverses?: string | null }; Returns: string };
+      revoke_certificate: { Args: { p_certificate_id: string; p_reason: string }; Returns: undefined };
+      reissue_certificate: { Args: { p_certificate_id: string; p_holder_name: string; p_reason: string }; Returns: string };
     };
     Enums: {
       content_status: ContentStatus;

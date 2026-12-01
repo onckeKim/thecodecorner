@@ -1,0 +1,11 @@
+-- =============================================================================
+-- Phase 9 backfill: rewards for completions recorded before the reward engine existed.
+--
+-- Runs rewards_sync(user, backfill => true) for every learner. Events are derived only from
+-- authoritative completion records, so nobody gets rewards for work they haven't done; the
+-- unique (user, event type, reference) and one-transaction-per-event constraints make it safe
+-- to run more than once. Backfilled events keep their historical completion times, award XP
+-- dated at those times, and create no notifications. Kept separate from the schema migration
+-- because it uses enum values added there (they can't be used in the same transaction).
+-- =============================================================================
+select public.rewards_sync(u.id, true) from auth.users u;

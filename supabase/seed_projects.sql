@@ -56,7 +56,7 @@ on conflict (path_id, slug) do update set
 -- a dataset version and reviewer-confirmed critical requirements.
 insert into public.projects (path_id, course_id, lesson_id, slug, title, summary, project_type, level, estimated_hours, estimated_hours_max, xp_reward, sort_order,
   brief, learning_objectives, insight_prompt, insight_required, insight_min_chars, recommendations_prompt, recommendations_required, recommendations_min_chars,
-  declaration_text, dataset_version, required_for_completion, pass_mark_percent, max_submissions, portfolio_eligible, status, created_by)
+  declaration_text, dataset_version, required_for_completion, pass_mark_percent, max_submissions, portfolio_eligible, kind, status, created_by)
 select p.id, c.id, l.id, 'mzansi-commerce-capstone', 'Mzansi Commerce Performance Analysis',
   'The Data Analyst capstone: investigate a multi-channel retailer’s performance and give management a reporting solution and evidence-based recommendations.',
   'power_bi', 'intermediate', 12, 20, 0, 3,
@@ -77,7 +77,7 @@ select p.id, c.id, l.id, 'mzansi-commerce-capstone', 'Mzansi Commerce Performanc
   'Give 3–5 recommendations, each linked to one of your findings.',
   true, 150,
   'I confirm that the work submitted is my own and represents my analysis of the supplied capstone dataset.',
-  'mzansi-commerce-capstone-v1', true, 70, null, true, 'published', null
+  'mzansi-commerce-capstone-v1', true, 70, null, true, 'capstone', 'published', null
 from public.learning_paths p
 join public.courses c on c.path_id = p.id and c.slug = 'data-analyst-capstone'
 join public.lessons l on l.slug = 'mzansi-commerce-capstone'
@@ -91,7 +91,7 @@ on conflict (path_id, slug) do update set
   recommendations_min_chars = excluded.recommendations_min_chars, declaration_text = excluded.declaration_text,
   dataset_version = excluded.dataset_version, required_for_completion = excluded.required_for_completion,
   pass_mark_percent = excluded.pass_mark_percent, max_submissions = excluded.max_submissions,
-  portfolio_eligible = excluded.portfolio_eligible, status = excluded.status;
+  portfolio_eligible = excluded.portfolio_eligible, kind = excluded.kind, status = excluded.status;
 
 -- Rubrics (matched on title so existing review scores keep their criterion) ------------------
 drop table if exists pg_temp.tmp_rubric;

@@ -178,15 +178,23 @@ export function weekStart(now: Date, timeZone: string): string {
   return utcMidday.toISOString().slice(0, 10);
 }
 
+export type WeeklyActivityCounts = { lessons: number; quizzes: number; challenges: number; projects: number };
+
 export type WeeklySummary = {
   weekStart: string;
-  /** Distinct days this week with learning activity (started, viewed or completed a lesson). */
+  /**
+   * Distinct days this week with learning activity. With reward data (Phase 9) only qualifying
+   * completions count (a completed lesson, passed quiz, passed SQL challenge or passed project);
+   * without it, any started, viewed or completed lesson counts.
+   */
   activeDays: number;
   lessonsCompleted: number;
   targetDays: number | null;
   met: boolean;
   /** 0–100 progress towards the active-day target. */
   percent: number;
+  /** Recorded qualifying activity this week (present when reward data is available). */
+  activity?: WeeklyActivityCounts;
 };
 
 /**
@@ -197,7 +205,13 @@ export type WeeklySummary = {
  */
 export function weeklySummary(
   records: Iterable<LessonRecord>,
-  options: { now: Date; timeZone: string; targetDays: number | null },
+  options: {
+    now: Date;
+    timeZone: string;
+    targetDays: number | null;
+    /** Qualifying activity days (YYYY-MM-DD, in timeZone) and counts from the reward engine. */
+    qualifying?: { days: string[]; activity: WeeklyActivityCounts };
+  },
 ): WeeklySummary {
   const start = weekStart(options.now, options.timeZone);
   const today = localDate(options.now, options.timeZone);
@@ -215,6 +229,10 @@ export function weeklySummary(
     }
     if (r.status === "completed" && inWeek(r.completedAt)) lessonsCompleted += 1;
   }
+  if (options.qualifying) {
+    days.clear();
+    for (const d of options.qualifying.days) if (d >= start && d <= today) days.add(d);
+  }
   const target = options.targetDays && options.targetDays > 0 ? options.targetDays : null;
   return {
     weekStart: start,
@@ -223,6 +241,7 @@ export function weeklySummary(
     targetDays: target,
     met: target !== null && days.size >= target,
     percent: target ? Math.min(100, Math.round((days.size / target) * 100)) : 0,
+    ...(options.qualifying ? { activity: options.qualifying.activity } : {}),
   };
 }
 

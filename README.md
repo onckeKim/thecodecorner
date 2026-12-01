@@ -35,7 +35,7 @@ Then set up the database ([Supabase setup](#supabase-setup)) and make yourself a
 | --- | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase → Project Settings → API | Required |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | same (anon / publishable key) | Required. Safe in the browser: all data is protected by RLS |
-| `NEXT_PUBLIC_SITE_URL` | your site's base URL | Used in auth email links. `http://localhost:3000` locally |
+| `NEXT_PUBLIC_SITE_URL` | your site's base URL | Used in auth email links and printed in certificate verification links. `http://localhost:3000` locally |
 
 The **service-role key is not used** anywhere in Phase 1. Never prefix it with `NEXT_PUBLIC_`.
 On Vercel, add the three variables under Project → Settings → Environment Variables.
@@ -381,18 +381,70 @@ both practical projects, so the capstone stays locked (server-side) until they a
   the existing `recalculate_course_progress` then marks the enrolment `completed` (once, with a
   timestamp) when every published course is complete. The dashboard shows a completed-path state.
 
+## XP, achievements & certificates (Phase 9)
+
+Rewards **consume** trusted learning results; they never decide them. Everything is awarded in the
+database (`supabase/migrations/20261201130118_rewards_certificates.sql`); learners can only read
+their own records.
+
+- **Events (outbox).** `reward_events` holds one row per learner, event type and reference
+  (`lesson_completed`, `quiz_passed`, `sql_challenge_passed`, `module_completed`, `course_completed`,
+  `project_passed`, `capstone_passed`, `path_completed`), derived only from authoritative records:
+  manually completed lessons, the first passing attempt of a required quiz, the first trusted SQL
+  pass, modules whose required lessons are all complete, `course_progress`, reviewed project passes and
+  completed enrolments. The unique key makes duplicates impossible. Triggers on those tables call
+  `rewards_sync()`; each event is processed in its own subtransaction and a failure marks it `failed`
+  for retry without touching the completion. `sync_my_rewards()` (called by the dashboard when events
+  are pending, and by the achievements and certificates pages) retries a learner's own events.
+- **XP.** Amounts come from `xp_rules` (lesson 20, required quiz 50, SQL challenge 50, module 150,
+  course 300, practical project 500, capstone 1,000; path completion 0), optionally scoped to a path or
+  course. `xp_transactions` is the ledger (one award per event via a unique `reward_event_id`, with rule,
+  activity type and award time); totals are sums. Corrections are new `adjustment` transactions through
+  `admin_adjust_xp(user, amount, reason[, reverses])` (admins only, reason required, each transaction
+  reversible once). Achievements award no XP and levels award nothing, so there are no reward loops.
+- **Levels.** `xp_levels`: 1 Explorer 0, 2 Learner 250, 3 Discoverer 600, 4 Problem Solver 1,000,
+  5 Builder 1,500, 6 Practitioner 2,200, 7 Analyst 3,000, 8 Specialist 4,000, 9 Advanced Practitioner
+  5,500, 10 Master Builder 7,500. `src/lib/rewards/levels.ts` computes progress (never NaN, negative or
+  above 100%). Titles are motivational, not qualifications.
+- **Streaks & weekly activity.** A qualifying completion (lesson, passed quiz, SQL challenge or project)
+  adds its calendar day to `learning_days` in the platform reward time zone (`platform_settings.reward_timezone`,
+  default Africa/Johannesburg; timestamps stay UTC). `streak_state()` derives the current streak (alive
+  until the end of the day after the last active day), the longest streak and the last date. Viewing,
+  signing in or downloading never counts. The dashboard's weekly target shows the learner's preferred
+  hours separately from recorded activity (active days and completed activities); hours are never claimed.
+- **Achievements.** Data-driven criteria (`event_count` with optional project/course/path slug,
+  `streak_days`, `active_days_in_week`), never code: First Steps, Knowledge Seeker, Query Explorer,
+  Module Finisher, Course Finisher, Excel Analyst, SQL Practitioner, Dashboard Builder, Data Analyst
+  Graduate, Consistent Learner (3 active days in a week) and Consistency Builder (7-day streak).
+  `user_achievements` is unique per learner and records the qualifying event.
+- **Notifications.** `reward_notifications` (XP, achievement, level, course/path completion,
+  certificate) are shown once at the top of learner pages and marked seen; backfilled events create none.
+- **Certificates.** When a path with a `certificate_code` (Data Analyst: `DA`) completes,
+  `issue_path_certificate` re-checks eligibility server-side (completed enrolment **and** every
+  published course complete, which includes quizzes, challenges, both projects and the capstone) and
+  issues one active certificate: `TCC-DA-<year>-<10 random hex>`, a 128-bit random verification code,
+  and snapshots of the holder name, path title and completion date. Corrections use
+  `reissue_certificate` (original kept as `superseded` with the reason and actor); `revoke_certificate`
+  needs a reason (kept private). PDFs are generated on request from the stored snapshot by
+  `/certificates/:id/download` (owner only via RLS, active certificates only), byte-identical on every
+  download; nothing is stored in Storage. `/verify/:code` is public, not indexed, rate limited, and
+  shows only status, holder name, path, dates, number and issuer; unknown codes get a neutral answer.
+- **Backfill.** `20261201130128_rewards_backfill.sql` runs `rewards_sync(user, true)` for every learner:
+  historical events keep their completion times, award XP dated then, and create no notifications.
+  It is safe to run again.
+
 ## What exists today
 
 **Built:** full auth lifecycle (register, email confirmation, sign in/out, forgotten/reset password,
 expired-session handling); five-step resumable onboarding with Data Analyst enrolment; public
 catalogue and path pages; enrolment; path/course/module/lesson pages with progress, locks,
 prev/next navigation and "mark as complete" (XP, streaks, achievements); dashboard; profile
-editing; achievements and certificates pages; practical projects with uploads, submissions and manual review (Phase 7); the Data Analyst capstone and path completion (Phase 8); admin overview,
+editing; achievements and certificates pages; practical projects with uploads, submissions and manual review (Phase 7); the Data Analyst capstone and path completion (Phase 8); XP, levels, streaks, badges, Data Analyst certificates with PDF download and public verification (Phase 9); admin overview,
 prerequisite switch, publish/unpublish for paths/courses/modules/lessons/quizzes/projects,
 and a users list; light/dark theme.
 
 **Next phases:** lesson experience (Phase 4), admin CMS editing, quiz engine, graded exercises / SQL environment,
-project submissions & review, certificate generation. Not planned yet: payments,
+admin management of XP rules, achievements and certificates (Phase 10). Not planned yet: payments,
 community features.
 
 The static **prototype** (topic quizzes and an in-browser SQL Lab) is still served at

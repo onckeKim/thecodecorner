@@ -3,6 +3,7 @@ import Link from "next/link";
 
 import { ContinueLearning } from "@/components/dashboard/continue-learning";
 import { PathSummary } from "@/components/dashboard/path-summary";
+import { RewardsCard } from "@/components/dashboard/rewards-card";
 import { RecentActivity } from "@/components/dashboard/recent-activity";
 import { RoadmapSummary } from "@/components/dashboard/roadmap-summary";
 import { UpNext } from "@/components/dashboard/up-next";
@@ -98,6 +99,7 @@ export default async function DashboardPage({ searchParams }: Props) {
         <RoadmapSummary path={path} progress={progress} />
         <div className="grid content-start gap-6">
           <WeeklyTarget weekly={data.weekly} label={data.weeklyLabel} />
+          {data.rewards && <RewardsCard rewards={data.rewards} latest={data.latestAchievement} />}
           <UpNext path={path} progress={progress} />
           <RecentActivity items={data.activity} pathSlug={path.slug} />
           {(data.goal || data.level) && (
