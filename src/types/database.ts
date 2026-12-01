@@ -20,7 +20,8 @@ export type ProgressStatus = "not_started" | "in_progress" | "completed";
 export type EnrolmentStatus = "active" | "completed" | "withdrawn";
 export type QuestionType = "single_choice" | "multiple_choice" | "true_false" | "short_answer";
 export type ExerciseType = "sql" | "excel" | "dax" | "power_bi" | "python" | "general";
-export type SubmissionStatus = "draft" | "submitted" | "under_review" | "changes_requested" | "approved";
+export type SubmissionStatus = "draft" | "submitted" | "under_review" | "changes_requested" | "passed" | "not_passed" | "withdrawn";
+export type ProjectType = "excel" | "power_bi" | "sql" | "python" | "data_engineering" | "web_development" | "cybersecurity" | "cloud" | "ai";
 export type XpSource = "lesson" | "quiz" | "exercise" | "project" | "achievement" | "streak" | "admin_adjustment";
 export type TopicTheme = "sql" | "powerbi" | "excel" | "dax" | "model";
 
@@ -270,29 +271,120 @@ export type ProjectRow = Timestamps &
     id: string;
     path_id: string;
     course_id: string | null;
+    lesson_id: string | null;
     slug: string;
     title: string;
     summary: string | null;
+    project_type: ProjectType;
     brief: Json;
+    learning_objectives: Json;
+    data_dictionary: Json;
     level: DifficultyLevel | null;
     estimated_hours: number | null;
     xp_reward: number;
+    insight_prompt: string | null;
+    insight_required: boolean;
+    insight_min_chars: number;
+    required_for_completion: boolean;
+    pass_mark_percent: number;
+    max_submissions: number | null;
+    portfolio_eligible: boolean;
     created_by: string | null;
   };
+
+export type ProjectRequirementRow = {
+  id: string;
+  project_id: string;
+  section: string;
+  title: string;
+  description: string | null;
+  is_required: boolean;
+  criterion_id: string | null;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ProjectDeliverableRow = {
+  id: string;
+  project_id: string;
+  key: string;
+  title: string;
+  description: string | null;
+  is_required: boolean;
+  allowed_extensions: string[];
+  max_size_bytes: number;
+  max_files: number;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ProjectRubricCriterionRow = {
+  id: string;
+  project_id: string;
+  title: string;
+  description: string | null;
+  max_points: number;
+  min_points: number | null;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ProjectReviewGuideRow = { project_id: string; notes: string; updated_at: string };
+
+export type ProjectFileTypeRow = { extension: string; mime_type: string; magic_hex: string; description: string };
 
 export type ProjectSubmissionRow = Timestamps & {
   id: string;
   project_id: string;
   user_id: string;
   status: SubmissionStatus;
-  submission_url: string | null;
+  submission_number: number | null;
   notes: string | null;
-  storage_path: string | null;
+  insight_summary: string | null;
+  reflection: string | null;
   feedback: string | null;
-  score: number | null;
+  strengths: string | null;
+  improvements: string | null;
+  next_steps: string | null;
+  points_awarded: number | null;
+  points_available: number | null;
+  score_percent: number | null;
+  review_started_at: string | null;
+  review_started_by: string | null;
   reviewed_by: string | null;
   reviewed_at: string | null;
   submitted_at: string | null;
+};
+
+export type ProjectSubmissionFileRow = {
+  id: string;
+  submission_id: string;
+  deliverable_id: string;
+  original_filename: string;
+  extension: string;
+  mime_type: string;
+  declared_size: number;
+  size_bytes: number | null;
+  storage_path: string;
+  upload_status: "pending" | "uploaded";
+  scan_status: "not_scanned" | "clean" | "infected" | "error";
+  created_at: string;
+  uploaded_at: string | null;
+};
+
+export type ProjectReviewScoreRow = {
+  id: string;
+  submission_id: string;
+  criterion_id: string | null;
+  criterion_title: string;
+  max_points: number;
+  points: number;
+  feedback: string | null;
+  sort_order: number;
+  created_at: string;
 };
 
 export type EnrolmentRow = {
@@ -430,6 +522,13 @@ export type Database = {
       exercise_attempts: TableDef<ExerciseAttemptRow, "user_id" | "exercise_id">;
       projects: TableDef<ProjectRow, "path_id" | "slug" | "title">;
       project_submissions: TableDef<ProjectSubmissionRow, "project_id">;
+      project_requirements: TableDef<ProjectRequirementRow, "project_id" | "title">;
+      project_deliverables: TableDef<ProjectDeliverableRow, "project_id" | "key" | "title" | "allowed_extensions" | "max_size_bytes">;
+      project_rubric_criteria: TableDef<ProjectRubricCriterionRow, "project_id" | "title" | "max_points">;
+      project_review_guides: TableDef<ProjectReviewGuideRow, "project_id" | "notes">;
+      project_file_types: TableDef<ProjectFileTypeRow, "extension" | "mime_type" | "magic_hex" | "description">;
+      project_submission_files: TableDef<ProjectSubmissionFileRow, "submission_id" | "deliverable_id" | "original_filename" | "extension" | "mime_type" | "declared_size" | "storage_path">;
+      project_review_scores: TableDef<ProjectReviewScoreRow, "submission_id" | "criterion_title" | "max_points" | "points">;
       enrolments: TableDef<EnrolmentRow, "path_id">;
       lesson_progress: TableDef<LessonProgressRow, "user_id" | "lesson_id">;
       course_progress: TableDef<CourseProgressRow, "user_id" | "course_id">;
@@ -463,6 +562,22 @@ export type Database = {
         Returns: Json;
       };
       get_sql_challenge_solution: { Args: { p_exercise_id: string }; Returns: string };
+      start_project_draft: { Args: { p_project_id: string }; Returns: string };
+      save_project_draft: { Args: { p_submission_id: string; p_notes: string | null; p_insight_summary: string | null }; Returns: undefined };
+      request_project_upload: { Args: { p_submission_id: string; p_deliverable_id: string; p_filename: string; p_size: number }; Returns: Json };
+      confirm_project_upload: { Args: { p_file_id: string; p_issued_at: number; p_signature: string }; Returns: Json };
+      remove_project_file: { Args: { p_file_id: string }; Returns: string };
+      submit_project: { Args: { p_submission_id: string }; Returns: Json };
+      save_project_reflection: { Args: { p_submission_id: string; p_reflection: string | null }; Returns: undefined };
+      can_review_projects: { Args: Record<PropertyKey, never>; Returns: boolean };
+      start_project_review: { Args: { p_submission_id: string }; Returns: Json };
+      submit_project_review: {
+        Args: {
+          p_submission_id: string; p_outcome: string; p_scores: Json; p_feedback: string | null; p_strengths: string | null;
+          p_improvements: string | null; p_next_steps: string | null; p_expected_updated_at: string;
+        };
+        Returns: Json;
+      };
       get_assessment_attempt: { Args: { p_attempt_id: string }; Returns: Json };
       get_learning_summary: { Args: Record<PropertyKey, never>; Returns: LearningSummaryRow[] };
       ensure_profile: { Args: Record<PropertyKey, never>; Returns: undefined };

@@ -1,0 +1,30 @@
+[
+ {
+  "local": "supabase/dev/resources/projects/mzansi-retail-sales-2025.xlsx",
+  "path": "data-analyst/projects/mzansi-retail/mzansi-retail-sales-2025.xlsx",
+  "type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "size": 227414,
+  "sha256": "7e7658917f27b88bd0f928319cd4ed4c19c2d950eff0f55ccc1b65cfa6e2a33b"
+ },
+ {
+  "local": "supabase/dev/resources/projects/ubuntu-logistics/shipments.csv",
+  "path": "data-analyst/projects/ubuntu-logistics/shipments.csv",
+  "type": "text/csv",
+  "size": 537337,
+  "sha256": "bb02a80333bfc9119e2e6f4d7549e03c5dd93a92199591efdde5e4be991f33da"
+ },
+ {
+  "local": "supabase/dev/resources/projects/ubuntu-logistics/customers.csv",
+  "path": "data-analyst/projects/ubuntu-logistics/customers.csv",
+  "type": "text/csv",
+  "size": 7638,
+  "sha256": "bcdfe0487dc12bbc048980da97a554014ce0860d9c4d9ec2d88ad33b1e7329c6"
+ },
+ {
+  "local": "supabase/dev/resources/projects/ubuntu-logistics/branches.csv",
+  "path": "data-analyst/projects/ubuntu-logistics/branches.csv",
+  "type": "text/csv",
+  "size": 446,
+  "sha256": "31191043a2521a2f5a813550b359c47b954fe3bf7fc8fbdec388ebb6fa78911a"
+ }
+]

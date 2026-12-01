@@ -1,0 +1,11 @@
+branch_id,branch_name,province,region
+BR01,Johannesburg Hub,Gauteng,Inland
+BR02,Pretoria Depot,Gauteng,Inland
+BR03,Durban Port Hub,KwaZulu-Natal,Coastal
+BR04,Richards Bay Depot,KwaZulu-Natal,Coastal
+BR05,Cape Town Hub,Western Cape,Coastal
+BR06,George Depot,Western Cape,Coastal
+BR07,Gqeberha Depot,Eastern Cape,Coastal
+BR08,Bloemfontein Depot,Free State,Inland
+BR09,Polokwane Depot,Limpopo,Inland
+BR10,Mbombela Depot,Mpumalanga,Inland

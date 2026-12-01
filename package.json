@@ -19,7 +19,8 @@
     "test": "node --test \"tests/unit/**/*.test.mts\"",
     "test:db": "./scripts/test-db.sh",
     "sync:sql": "node scripts/sync-sql-engine.mjs",
-    "content:sql": "node scripts/build-sql-content.mjs"
+    "content:sql": "node scripts/build-sql-content.mjs",
+    "content:projects": "node scripts/build-project-content.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",

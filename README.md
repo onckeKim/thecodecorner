@@ -321,13 +321,47 @@ everywhere. Components use the design classes directly (`btn`, `card`, `tag`, `l
 - Admin routes check the role on the server (layout + every server action) and RLS
   enforces it again in the database. `?next=` redirects are restricted to same-site paths.
 
+## Practical projects (Phase 7)
+
+Two manually reviewed projects, each the practical requirement of its course and attached to a
+**project lesson** (`completion_type = 'project'`): **Mzansi Retail Sales Analysis** (Excel, `.xlsx`)
+and **Ubuntu Logistics Operations Dashboard** (Power BI, `.pbix` + optional PDF/PNG/JPG).
+
+- **Content is data**: brief (content blocks), objectives, requirements (by section, linked to rubric
+  criteria), deliverables (allowed extensions, size limit, file count), rubric (points, optional
+  minimum), pass mark, submission limit, insight-summary rules, data dictionary and an admin-only
+  reviewer guide all live in the database (`supabase/seed_projects.sql` + generated
+  `seed_project_data.sql`). Project type is configuration; nothing in the app branches on it.
+- **Datasets**: `npm run content:projects` deterministically generates the synthetic `.xlsx`
+  (3 224 rows with documented data-quality issues, written by a dependency-free xlsx writer) and the
+  three CSVs, plus the reviewer guides. They are ordinary lesson resources in the private
+  `learning-resources` bucket, downloaded through the access-checked `/downloads/:id` route.
+  Deploy them with `ADMIN_EMAIL=… ADMIN_PASSWORD=… node --env-file=.env.local scripts/push-project-content.mjs`.
+- **Workflow** (every step a SECURITY DEFINER function; learners have no direct write access):
+  `start_project_draft` → `request_project_upload` (validates type/size/count, registers a
+  server-generated path `{learner}/{project}/{submission}/{uuid}.{ext}`) → browser uploads straight
+  to Storage with a one-time signed upload URL (progress shown) → server checks the file signature
+  (magic bytes) → `confirm_project_upload` (HMAC-signed by the server, checks the stored size) →
+  `save_project_draft` (autosave) → `submit_project` (idempotent, numbered, locks the version).
+  Reviewers (admins, via `can_review_projects()`): `start_project_review` → `submit_project_review`
+  (all criteria scored, score calculated, pass mark enforced, optimistic concurrency, completes the
+  lesson in the same transaction on a pass).
+- **Pages**: `/projects` (grouped by the central state in `src/lib/projects/state.ts`),
+  `/projects/[projectSlug]` (brief, data, rules, rubric, workspace, history, feedback, reflection),
+  project card on the lesson page, `/downloads/submissions/:fileId` (owner or reviewer, forced
+  download), and the minimal review UI at `/admin/reviews`.
+- **Limits**: `.xlsx` 20 MB, `.pbix` 50 MB, PDF 20 MB, images 10 MB (×5). 50 MB is the Supabase Free
+  plan's per-file maximum; larger PBIX files need a paid plan and a raised global + bucket limit.
+  Uploaded files are **not malware-scanned** (`scan_status = 'not_scanned'`) and are always served as
+  downloads.
+
 ## What exists today
 
 **Built:** full auth lifecycle (register, email confirmation, sign in/out, forgotten/reset password,
 expired-session handling); five-step resumable onboarding with Data Analyst enrolment; public
 catalogue and path pages; enrolment; path/course/module/lesson pages with progress, locks,
 prev/next navigation and "mark as complete" (XP, streaks, achievements); dashboard; profile
-editing; achievements and certificates pages; projects (briefs); admin overview,
+editing; achievements and certificates pages; practical projects with uploads, submissions and manual review (Phase 7); admin overview,
 prerequisite switch, publish/unpublish for paths/courses/modules/lessons/quizzes/projects,
 and a users list; light/dark theme.
 

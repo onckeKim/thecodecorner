@@ -1,0 +1,278 @@
+{
+ "resources": [
+  {
+   "local": "supabase/dev/resources/projects/mzansi-retail-sales-2025.xlsx",
+   "path": "data-analyst/projects/mzansi-retail/mzansi-retail-sales-2025.xlsx",
+   "size": 227414,
+   "sha256": "7e7658917f27b88bd0f928319cd4ed4c19c2d950eff0f55ccc1b65cfa6e2a33b",
+   "lesson": "mzansi-retail-sales-analysis",
+   "title": "Mzansi Retail sales dataset (2025)",
+   "description": "Raw transaction extract for the project: 3 224 rows, one sheet. Synthetic data.",
+   "format": "spreadsheet",
+   "mime": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+   "sort": 1
+  },
+  {
+   "local": "supabase/dev/resources/projects/ubuntu-logistics/shipments.csv",
+   "path": "data-analyst/projects/ubuntu-logistics/shipments.csv",
+   "size": 537337,
+   "sha256": "bb02a80333bfc9119e2e6f4d7549e03c5dd93a92199591efdde5e4be991f33da",
+   "lesson": "ubuntu-logistics-operations-dashboard",
+   "title": "Ubuntu Logistics: shipments.csv",
+   "description": "4 800 rows. Synthetic data.",
+   "format": "csv",
+   "mime": "text/csv",
+   "sort": 1
+  },
+  {
+   "local": "supabase/dev/resources/projects/ubuntu-logistics/customers.csv",
+   "path": "data-analyst/projects/ubuntu-logistics/customers.csv",
+   "size": 7638,
+   "sha256": "bcdfe0487dc12bbc048980da97a554014ce0860d9c4d9ec2d88ad33b1e7329c6",
+   "lesson": "ubuntu-logistics-operations-dashboard",
+   "title": "Ubuntu Logistics: customers.csv",
+   "description": "120 rows. Synthetic data.",
+   "format": "csv",
+   "mime": "text/csv",
+   "sort": 2
+  },
+  {
+   "local": "supabase/dev/resources/projects/ubuntu-logistics/branches.csv",
+   "path": "data-analyst/projects/ubuntu-logistics/branches.csv",
+   "size": 446,
+   "sha256": "31191043a2521a2f5a813550b359c47b954fe3bf7fc8fbdec388ebb6fa78911a",
+   "lesson": "ubuntu-logistics-operations-dashboard",
+   "title": "Ubuntu Logistics: branches.csv",
+   "description": "10 rows. Synthetic data.",
+   "format": "csv",
+   "mime": "text/csv",
+   "sort": 3
+  }
+ ],
+ "dictionaries": {
+  "mzansi-retail-sales-analysis": [
+   {
+    "file": "mzansi-retail-sales-2025.xlsx",
+    "column": "transaction_id",
+    "type": "Text",
+    "description": "Unique ID of the sale (one row per transaction line)."
+   },
+   {
+    "file": "mzansi-retail-sales-2025.xlsx",
+    "column": "transaction_date",
+    "type": "Date",
+    "description": "Date of the sale (1 Jan – 31 Dec 2025)."
+   },
+   {
+    "file": "mzansi-retail-sales-2025.xlsx",
+    "column": "branch_id",
+    "type": "Text",
+    "description": "Branch code, e.g. BR01."
+   },
+   {
+    "file": "mzansi-retail-sales-2025.xlsx",
+    "column": "branch_name",
+    "type": "Text",
+    "description": "Branch name as captured at the till."
+   },
+   {
+    "file": "mzansi-retail-sales-2025.xlsx",
+    "column": "province",
+    "type": "Text",
+    "description": "Province the branch is in."
+   },
+   {
+    "file": "mzansi-retail-sales-2025.xlsx",
+    "column": "customer_id",
+    "type": "Text",
+    "description": "Anonymised customer reference (no personal details)."
+   },
+   {
+    "file": "mzansi-retail-sales-2025.xlsx",
+    "column": "customer_segment",
+    "type": "Text",
+    "description": "Walk-in, Loyalty Member or Business."
+   },
+   {
+    "file": "mzansi-retail-sales-2025.xlsx",
+    "column": "product_id",
+    "type": "Text",
+    "description": "Product code."
+   },
+   {
+    "file": "mzansi-retail-sales-2025.xlsx",
+    "column": "product_name",
+    "type": "Text",
+    "description": "Product description."
+   },
+   {
+    "file": "mzansi-retail-sales-2025.xlsx",
+    "column": "category",
+    "type": "Text",
+    "description": "Product category."
+   },
+   {
+    "file": "mzansi-retail-sales-2025.xlsx",
+    "column": "quantity",
+    "type": "Whole number",
+    "description": "Units sold."
+   },
+   {
+    "file": "mzansi-retail-sales-2025.xlsx",
+    "column": "unit_price",
+    "type": "Currency (ZAR)",
+    "description": "List price per unit, VAT inclusive."
+   },
+   {
+    "file": "mzansi-retail-sales-2025.xlsx",
+    "column": "discount",
+    "type": "Percentage (0–1)",
+    "description": "Discount applied to the line, e.g. 0.1 = 10%."
+   },
+   {
+    "file": "mzansi-retail-sales-2025.xlsx",
+    "column": "revenue",
+    "type": "Currency (ZAR)",
+    "description": "quantity × unit_price × (1 − discount), rounded to cents."
+   },
+   {
+    "file": "mzansi-retail-sales-2025.xlsx",
+    "column": "payment_method",
+    "type": "Text",
+    "description": "Card, Cash, EFT or Mobile Wallet."
+   }
+  ],
+  "ubuntu-logistics-operations-dashboard": [
+   {
+    "file": "shipments.csv",
+    "column": "shipment_id",
+    "type": "Text",
+    "description": "Unique shipment reference (fact table key)."
+   },
+   {
+    "file": "shipments.csv",
+    "column": "customer_id",
+    "type": "Text",
+    "description": "Customer who booked the shipment (relates to customers.csv)."
+   },
+   {
+    "file": "shipments.csv",
+    "column": "branch_id",
+    "type": "Text",
+    "description": "Branch that dispatched the shipment (relates to branches.csv)."
+   },
+   {
+    "file": "shipments.csv",
+    "column": "origin_province",
+    "type": "Text",
+    "description": "Province the shipment left from."
+   },
+   {
+    "file": "shipments.csv",
+    "column": "destination_province",
+    "type": "Text",
+    "description": "Province the shipment was delivered to."
+   },
+   {
+    "file": "shipments.csv",
+    "column": "shipment_date",
+    "type": "Date (yyyy-mm-dd)",
+    "description": "Date the shipment was collected."
+   },
+   {
+    "file": "shipments.csv",
+    "column": "expected_delivery_date",
+    "type": "Date (yyyy-mm-dd)",
+    "description": "Delivery date promised for the service type."
+   },
+   {
+    "file": "shipments.csv",
+    "column": "actual_delivery_date",
+    "type": "Date (yyyy-mm-dd)",
+    "description": "Date it was delivered. Blank while in transit or if cancelled."
+   },
+   {
+    "file": "shipments.csv",
+    "column": "status",
+    "type": "Text",
+    "description": "Delivered, In Transit, Cancelled or Returned."
+   },
+   {
+    "file": "shipments.csv",
+    "column": "revenue",
+    "type": "Decimal (ZAR)",
+    "description": "Amount billed for the shipment, excluding VAT."
+   },
+   {
+    "file": "shipments.csv",
+    "column": "weight_kg",
+    "type": "Decimal",
+    "description": "Billable weight in kilograms."
+   },
+   {
+    "file": "shipments.csv",
+    "column": "service_type",
+    "type": "Text",
+    "description": "Express, Standard or Economy."
+   },
+   {
+    "file": "customers.csv",
+    "column": "customer_id",
+    "type": "Text",
+    "description": "Unique customer reference (dimension key)."
+   },
+   {
+    "file": "customers.csv",
+    "column": "customer_name",
+    "type": "Text",
+    "description": "Fictional company name."
+   },
+   {
+    "file": "customers.csv",
+    "column": "industry",
+    "type": "Text",
+    "description": "Customer's industry."
+   },
+   {
+    "file": "customers.csv",
+    "column": "province",
+    "type": "Text",
+    "description": "Province of the customer's head office."
+   },
+   {
+    "file": "customers.csv",
+    "column": "customer_segment",
+    "type": "Text",
+    "description": "SME, Enterprise or Key Account."
+   },
+   {
+    "file": "branches.csv",
+    "column": "branch_id",
+    "type": "Text",
+    "description": "Unique branch reference (dimension key)."
+   },
+   {
+    "file": "branches.csv",
+    "column": "branch_name",
+    "type": "Text",
+    "description": "Branch name."
+   },
+   {
+    "file": "branches.csv",
+    "column": "province",
+    "type": "Text",
+    "description": "Province the branch is in."
+   },
+   {
+    "file": "branches.csv",
+    "column": "region",
+    "type": "Text",
+    "description": "Inland or Coastal operations region."
+   }
+  ]
+ },
+ "guides": {
+  "mzansi-retail-sales-analysis": "REVIEWER GUIDE: Mzansi Retail Sales Analysis (admin only, never shown to learners)\n\nDataset: mzansi-retail-sales-2025.xlsx, sheet \"Transactions\", 3224 rows including 24 exact duplicates.\n\nIntentional data-quality issues (approximate counts):\n- Exact duplicate rows (same transaction_id and values): 24. IDs: MZ-100111, MZ-100152, MZ-100275, MZ-100394, MZ-100396, MZ-100441, MZ-100616, MZ-100806, MZ-101168, MZ-101223, MZ-101680, MZ-101768, MZ-101980, MZ-102026, MZ-102197, MZ-102198, MZ-102252, MZ-102345, MZ-102378, MZ-102476, MZ-102715, MZ-102950, MZ-102970, MZ-103143.\n- Category capitalisation variants (e.g. \"electronics\", \"HEALTH & BEAUTY\"): 197 rows.\n- Leading/trailing spaces in category or product_name: 106 rows (TRIM fixes them).\n- Branch name variants that map to the same branch_id (e.g. \"Sandton\", \"MZANSI SANDTON\", \"Mzansi PMB\"): 178 rows. branch_id is always correct, so it is the reliable key.\n- Dates stored as text instead of real dates (\"dd/mm/yyyy\" or \"yyyy/mm/dd\"): 131 rows.\n- Blank customer_segment: 88 rows; blank payment_method: 46 rows. Non-critical: should be labelled (e.g. \"Unknown\") or excluded from those breakdowns, not deleted, since revenue is valid.\n\nReference results after cleaning (duplicates removed):\n- Total revenue: R 1 930 937; transactions: 3200; average transaction value: R 603.\n- Revenue by branch:\n- Mzansi Sandton: R 378 537\n- Mzansi Cape Town CBD: R 266 823\n- Mzansi Soweto: R 245 229\n- Mzansi Pretoria East: R 234 692\n- Mzansi Durban Central: R 219 577\n- Mzansi Pietermaritzburg: R 157 159\n- Mzansi Gqeberha: R 147 173\n- Mzansi Stellenbosch: R 118 293\n- Mzansi Bloemfontein: R 87 849\n- Mzansi Polokwane: R 75 606\n- Revenue by province:\n- Gauteng: R 858 458\n- Western Cape: R 385 116\n- KwaZulu-Natal: R 376 735\n- Eastern Cape: R 147 173\n- Free State: R 87 849\n- Limpopo: R 75 606\n- Revenue by category:\n- Electronics: R 715 831\n- Home & Kitchen: R 348 628\n- Clothing: R 312 341\n- Groceries: R 271 319\n- Health & Beauty: R 183 485\n- Stationery: R 99 335\n- Monthly revenue:\n- 2025-01: R 137 156\n- 2025-02: R 124 663\n- 2025-03: R 135 733\n- 2025-04: R 139 926\n- 2025-05: R 146 823\n- 2025-06: R 155 367\n- 2025-07: R 146 263\n- 2025-08: R 147 067\n- 2025-09: R 195 638\n- 2025-10: R 165 000\n- 2025-11: R 182 692\n- 2025-12: R 254 607\n- Top 5 products by revenue:\n- Smartphone A12: R 194 894\n- Bluetooth Speaker: R 132 378\n- 32-inch LED TV: R 125 569\n- Power Bank 20000mAh: R 115 918\n- Wireless Earbuds: R 96 520\n\nPatterns a strong submission may surface:\n- Strong December peak (festive season) and a soft January–February.\n- Mzansi Polokwane drops sharply in H2 (R 53 966 in Jan–Jun vs R 21 641 in Jul–Dec).\n- Mzansi Soweto discounts far more heavily than other branches (up to 20%), which lowers revenue per unit.\n- Electronics drives revenue despite fewer units; Groceries drive volume.\n\nSmall differences (a few rand, or a duplicate missed) are fine if the method is sound. Totals that include the duplicates are about 24 transactions too high.",
+  "ubuntu-logistics-operations-dashboard": "REVIEWER GUIDE: Ubuntu Logistics Operations Dashboard (admin only, never shown to learners)\n\nFiles: shipments.csv (4800 rows), customers.csv (120 rows), branches.csv (10 rows). Model: shipments is the fact table; customers and branches are dimensions (one-to-many on customer_id and branch_id). A date table is a plus.\n\nIntentional data-quality points:\n- status capitalisation varies (\"delivered\", \"DELIVERED\"): 172 rows. Should be standardised before counting.\n- origin_province has trailing spaces: 113 rows (Trim in Power Query).\n- weight_kg blank: 53 rows. Revenue is still valid; blanks should not become 0 in weight averages.\n- industry blank for 6 customers (label as \"Unknown\" or similar).\n- actual_delivery_date is blank for In Transit (111) and Cancelled (81) shipments. These must be excluded from delivery-time and late calculations, not treated as late. Returned: 46.\n\nReference values (revenue includes all statuses; delivery metrics use Delivered shipments only):\n- Total shipments: 4800; total revenue: R 31 882 601; revenue per shipment: R 6 642.\n- Delivered: 4562; late deliveries (actual > expected): 546; late %: 12.0%; on-time %: 88.0%.\n- Average delivery time (actual − shipment date, delivered): 4.60 days.\n- Late % by service: Express 6.1%, Standard 12.3%, Economy 16.5%.\n- By branch (shipments / revenue / late %):\n- Johannesburg Hub: 946 / R 5 725 531 / 7.0%\n- Pretoria Depot: 573 / R 4 050 332 / 7.1%\n- Durban Port Hub: 737 / R 4 920 526 / 12.7%\n- Richards Bay Depot: 282 / R 1 913 808 / 12.2%\n- Cape Town Hub: 701 / R 4 662 004 / 10.5%\n- George Depot: 257 / R 1 943 399 / 12.0%\n- Gqeberha Depot: 374 / R 2 573 744 / 25.8%\n- Bloemfontein Depot: 336 / R 2 183 935 / 15.6%\n- Polokwane Depot: 307 / R 2 030 163 / 14.7%\n- Mbombela Depot: 287 / R 1 879 160 / 13.9%\n- Top 5 customers by revenue:\n- Karoo Engineering (Pty) Ltd: R 1 802 328\n- Highveld Electronics (Pty) Ltd: R 1 711 786\n- Impala Hardware (Pty) Ltd: R 1 536 293\n- Zenzele Retailers (Pty) Ltd: R 1 510 531\n- Impala Pharma (Pty) Ltd: R 1 504 059\n\nPatterns a strong submission may surface:\n- Gqeberha Depot has a far higher late-delivery rate than every other branch.\n- Late deliveries rise in November–December as volumes peak.\n- Express is the most reliable service; Economy the least.\n- A small number of Key Account customers generate a large share of revenue.\n\nAccept reasonable alternative definitions if the learner states them (e.g. counting Returned as delivered). Treating blank delivery dates as late, or as 0 days, is an error."
+ }
+}

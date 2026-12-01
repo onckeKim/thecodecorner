@@ -1,0 +1,121 @@
+customer_id,customer_name,industry,province,customer_segment
+CU0001,Kalahari Beverages Holdings,Food & Beverage,Western Cape,Enterprise
+CU0002,Vaal Retailers CC,Retail,Free State,SME
+CU0003,Vaal Foods (Pty) Ltd,Food & Beverage,Mpumalanga,Enterprise
+CU0004,Zenzele Electronics CC,Manufacturing,Gauteng,Key Account
+CU0005,Protea Beverages CC,Food & Beverage,Limpopo,Key Account
+CU0006,Fynbos Furniture CC,,Free State,SME
+CU0007,Impala Pharma (Pty) Ltd,Healthcare,Gauteng,Key Account
+CU0008,Baobab Foods Holdings,Food & Beverage,Free State,SME
+CU0009,Ilanga Retailers (Pty) Ltd,Retail,Eastern Cape,Key Account
+CU0010,Lowveld Engineering (Pty) Ltd,Manufacturing,Gauteng,Enterprise
+CU0011,Sable Electronics Holdings,,Western Cape,Enterprise
+CU0012,Impala Retailers Holdings,Retail,Mpumalanga,Enterprise
+CU0013,Impala Medical (Pty) Ltd,Healthcare,Mpumalanga,SME
+CU0014,Sable Hardware CC,Retail,Western Cape,SME
+CU0015,Impala Beverages (Pty) Ltd,Food & Beverage,Gauteng,SME
+CU0016,Limpopo Valley Electronics CC,Manufacturing,Gauteng,Key Account
+CU0017,Karoo Furniture (Pty) Ltd,Retail,KwaZulu-Natal,Enterprise
+CU0018,Drakensberg Foods (Pty) Ltd,Food & Beverage,Limpopo,Enterprise
+CU0019,Amanzi Electronics CC,Manufacturing,KwaZulu-Natal,SME
+CU0020,Zenzele Agri (Pty) Ltd,Agriculture,Mpumalanga,SME
+CU0021,Drakensberg Engineering Holdings,Manufacturing,Gauteng,Enterprise
+CU0022,Amanzi Pharma Holdings,Healthcare,Western Cape,SME
+CU0023,Umoya Electronics (Pty) Ltd,Manufacturing,KwaZulu-Natal,SME
+CU0024,Impala Mining Supplies CC,Mining,Free State,Enterprise
+CU0025,Highveld Electronics (Pty) Ltd,Manufacturing,Eastern Cape,Key Account
+CU0026,Fynbos Medical (Pty) Ltd,Healthcare,KwaZulu-Natal,Key Account
+CU0027,Coastline Hardware (Pty) Ltd,Retail,Free State,Enterprise
+CU0028,Vaal Beverages CC,Food & Beverage,KwaZulu-Natal,Key Account
+CU0029,Ilanga Beverages Holdings,Food & Beverage,Limpopo,Enterprise
+CU0030,Lowveld Hardware Holdings,Retail,Gauteng,SME
+CU0031,Protea Textiles CC,Manufacturing,Gauteng,Enterprise
+CU0032,Lowveld Furniture (Pty) Ltd,Retail,Eastern Cape,SME
+CU0033,Marula Retailers CC,Retail,Mpumalanga,Enterprise
+CU0034,Amanzi Retailers (Pty) Ltd,Retail,Gauteng,Enterprise
+CU0035,Protea Agri (Pty) Ltd,Agriculture,Eastern Cape,SME
+CU0036,Impala Electronics (Pty) Ltd,Manufacturing,Free State,SME
+CU0037,Zenzele Hardware CC,Retail,Eastern Cape,Enterprise
+CU0038,Kalahari Hardware (Pty) Ltd,Retail,Western Cape,Enterprise
+CU0039,Karoo Pharma (Pty) Ltd,Healthcare,Eastern Cape,SME
+CU0040,Zenzele Foods (Pty) Ltd,Food & Beverage,Mpumalanga,SME
+CU0041,Sable Engineering (Pty) Ltd,Manufacturing,Limpopo,SME
+CU0042,Umoya Pharma CC,Healthcare,Gauteng,Enterprise
+CU0043,Fynbos Retailers (Pty) Ltd,Retail,KwaZulu-Natal,SME
+CU0044,Protea Pharma CC,Healthcare,Western Cape,SME
+CU0045,Marula Foods CC,Food & Beverage,Limpopo,Enterprise
+CU0046,Amanzi Engineering (Pty) Ltd,,Western Cape,Key Account
+CU0047,Impala Furniture Holdings,Retail,Free State,SME
+CU0048,Drakensberg Electronics (Pty) Ltd,Manufacturing,Mpumalanga,SME
+CU0049,Zenzele Retailers (Pty) Ltd,Retail,Gauteng,Key Account
+CU0050,Limpopo Valley Engineering (Pty) Ltd,Manufacturing,Western Cape,SME
+CU0051,Ilanga Electronics (Pty) Ltd,Manufacturing,KwaZulu-Natal,Enterprise
+CU0052,Kalahari Electronics CC,Manufacturing,Free State,SME
+CU0053,Karoo Agri (Pty) Ltd,Agriculture,Free State,SME
+CU0054,Baobab Mining Supplies (Pty) Ltd,Mining,KwaZulu-Natal,Key Account
+CU0055,Limpopo Valley Textiles (Pty) Ltd,Manufacturing,Western Cape,Enterprise
+CU0056,Highveld Furniture (Pty) Ltd,Retail,Western Cape,SME
+CU0057,Drakensberg Retailers (Pty) Ltd,Retail,Limpopo,Enterprise
+CU0058,Sable Beverages Holdings,Food & Beverage,Eastern Cape,Enterprise
+CU0059,Indaba Pharma Holdings,Healthcare,KwaZulu-Natal,Key Account
+CU0060,Protea Furniture CC,Retail,Gauteng,Enterprise
+CU0061,Thembeka Mining Supplies (Pty) Ltd,Mining,Eastern Cape,SME
+CU0062,Sable Agri Holdings,Agriculture,Limpopo,SME
+CU0063,Zenzele Beverages Holdings,Food & Beverage,Free State,SME
+CU0064,Marula Furniture CC,Retail,Gauteng,SME
+CU0065,Baobab Textiles (Pty) Ltd,Manufacturing,Gauteng,SME
+CU0066,Vaal Engineering Holdings,Manufacturing,Free State,SME
+CU0067,Ilanga Agri Holdings,Agriculture,Free State,SME
+CU0068,Karoo Medical CC,Healthcare,Limpopo,Enterprise
+CU0069,Lowveld Mining Supplies (Pty) Ltd,Mining,Free State,SME
+CU0070,Ilanga Pharma (Pty) Ltd,Healthcare,Eastern Cape,SME
+CU0071,Limpopo Valley Furniture Holdings,Retail,Mpumalanga,Enterprise
+CU0072,Sable Foods Holdings,Food & Beverage,Gauteng,SME
+CU0073,Ilanga Hardware (Pty) Ltd,Retail,KwaZulu-Natal,SME
+CU0074,Karoo Electronics CC,Manufacturing,Eastern Cape,Enterprise
+CU0075,Indaba Electronics Holdings,Manufacturing,Mpumalanga,SME
+CU0076,Amanzi Foods CC,Food & Beverage,Free State,Enterprise
+CU0077,Impala Hardware (Pty) Ltd,Retail,Gauteng,Key Account
+CU0078,Lowveld Agri Holdings,Agriculture,Mpumalanga,SME
+CU0079,Impala Foods (Pty) Ltd,,KwaZulu-Natal,SME
+CU0080,Ilanga Foods (Pty) Ltd,Food & Beverage,Gauteng,SME
+CU0081,Zenzele Engineering CC,Manufacturing,Limpopo,Enterprise
+CU0082,Amanzi Textiles Holdings,Manufacturing,Mpumalanga,SME
+CU0083,Marula Hardware Holdings,Retail,Western Cape,Enterprise
+CU0084,Marula Engineering Holdings,Manufacturing,Free State,SME
+CU0085,Amanzi Hardware CC,Retail,Mpumalanga,Enterprise
+CU0086,Coastline Retailers (Pty) Ltd,Retail,KwaZulu-Natal,Enterprise
+CU0087,Lowveld Pharma Holdings,Healthcare,Limpopo,SME
+CU0088,Fynbos Mining Supplies Holdings,Mining,Gauteng,SME
+CU0089,Amanzi Beverages Holdings,Food & Beverage,Limpopo,SME
+CU0090,Kalahari Foods CC,Food & Beverage,Western Cape,SME
+CU0091,Thembeka Medical (Pty) Ltd,Healthcare,KwaZulu-Natal,Key Account
+CU0092,Karoo Foods (Pty) Ltd,Food & Beverage,KwaZulu-Natal,Enterprise
+CU0093,Fynbos Engineering CC,Manufacturing,Gauteng,SME
+CU0094,Highveld Retailers Holdings,Retail,Eastern Cape,Enterprise
+CU0095,Indaba Furniture CC,,Limpopo,Enterprise
+CU0096,Amanzi Medical (Pty) Ltd,Healthcare,Mpumalanga,SME
+CU0097,Kalahari Agri (Pty) Ltd,Agriculture,Gauteng,Enterprise
+CU0098,Amanzi Mining Supplies Holdings,Mining,Eastern Cape,Enterprise
+CU0099,Kalahari Pharma (Pty) Ltd,Healthcare,Western Cape,Enterprise
+CU0100,Thembeka Foods Holdings,Food & Beverage,Western Cape,SME
+CU0101,Drakensberg Hardware (Pty) Ltd,Retail,Western Cape,Key Account
+CU0102,Lowveld Textiles CC,Manufacturing,Limpopo,SME
+CU0103,Highveld Textiles (Pty) Ltd,Manufacturing,Gauteng,Enterprise
+CU0104,Karoo Beverages CC,Food & Beverage,Free State,Key Account
+CU0105,Highveld Foods (Pty) Ltd,Food & Beverage,KwaZulu-Natal,SME
+CU0106,Ilanga Mining Supplies (Pty) Ltd,Mining,Limpopo,Enterprise
+CU0107,Drakensberg Mining Supplies Holdings,Mining,KwaZulu-Natal,SME
+CU0108,Zenzele Medical (Pty) Ltd,Healthcare,Gauteng,Key Account
+CU0109,Baobab Engineering Holdings,Manufacturing,KwaZulu-Natal,Enterprise
+CU0110,Amanzi Furniture CC,Retail,Free State,Enterprise
+CU0111,Baobab Beverages CC,Food & Beverage,KwaZulu-Natal,SME
+CU0112,Fynbos Electronics CC,Manufacturing,KwaZulu-Natal,SME
+CU0113,Umoya Hardware Holdings,,Gauteng,Key Account
+CU0114,Limpopo Valley Foods (Pty) Ltd,Food & Beverage,Limpopo,Key Account
+CU0115,Highveld Medical (Pty) Ltd,Healthcare,Gauteng,SME
+CU0116,Kalahari Medical (Pty) Ltd,Healthcare,Limpopo,Enterprise
+CU0117,Karoo Engineering (Pty) Ltd,Manufacturing,Mpumalanga,Key Account
+CU0118,Baobab Electronics (Pty) Ltd,Manufacturing,Mpumalanga,Enterprise
+CU0119,Limpopo Valley Medical Holdings,Healthcare,Eastern Cape,SME
+CU0120,Indaba Hardware (Pty) Ltd,Retail,Free State,SME

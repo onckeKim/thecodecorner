@@ -68,7 +68,7 @@ begin;
 set local role anon;
 select tests.ok((select count(*) = 1 from public.learning_paths), 'anon sees the published path');
 select tests.ok((select count(*) = 5 from public.courses), 'anon sees published courses');
-select tests.ok((select count(*) = 24 from public.lessons), 'anon sees the 24 published lessons');
+select tests.ok((select count(*) = 26 from public.lessons), 'anon sees the 26 published lessons');
 select tests.ok((select count(*) = 0 from public.lessons where status = 'draft'), 'anon cannot see draft lessons');
 select tests.ok((select count(*) = 0 from public.profiles), 'anon cannot read profiles');
 select tests.ok((select count(*) = 0 from public.assessment_question_keys), 'anon cannot read assessment answer keys');
@@ -149,19 +149,17 @@ select tests.ok((select count(*) = 0 from public.user_achievements), 'Bob cannot
 select tests.ok((select total_xp = 0 from public.get_learning_summary()), 'Bob''s summary only counts his own XP');
 select tests.denied($$delete from public.lesson_progress$$, 'Bob cannot delete anyone''s progress', true);
 
--- Project submissions
-insert into public.project_submissions (project_id, status, submission_url, notes, feedback, score)
-select id, 'submitted', 'https://github.com/bob/retail', 'My project', 'Great job!', 100 from public.projects limit 1;
-select tests.ok((select feedback is null and score is null and submitted_at is not null from public.project_submissions), 'learners cannot set their own feedback or score');
-select tests.denied($$update public.project_submissions set status = 'approved'$$, 'Bob cannot approve his own submission', true);
-select tests.denied($$insert into public.project_submissions (project_id, status) select id, 'approved' from public.projects limit 1$$, 'Bob cannot create an approved submission');
+-- Project submissions: learners have no direct write access (workflow functions only)
+select tests.denied($$insert into public.project_submissions (project_id, status) select id, 'draft' from public.projects limit 1$$, 'learners cannot insert submissions directly');
+select tests.denied($$insert into public.project_submissions (project_id, status) select id, 'passed' from public.projects limit 1$$, 'Bob cannot create a passed submission');
+select tests.denied($$update public.project_submissions set status = 'passed'$$, 'Bob cannot pass a submission', true);
 commit;
 
 -- Storage ---------------------------------------------------------------------------------
 begin;
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated"}';
-insert into storage.objects (bucket_id, name) values ('project-submissions', '00000000-0000-0000-0000-00000000000b/report.pdf');
+select tests.denied($$insert into storage.objects (bucket_id, name) values ('project-submissions', '00000000-0000-0000-0000-00000000000b/report.pdf')$$, 'learners cannot upload to unregistered paths, even in their own folder');
 select tests.denied($$insert into storage.objects (bucket_id, name) values ('project-submissions', '00000000-0000-0000-0000-00000000000a/report.pdf')$$, 'Bob cannot upload into Alice''s folder');
 select tests.denied($$insert into storage.objects (bucket_id, name) values ('learning-resources', 'lesson.pdf')$$, 'learners cannot upload learning resources');
 commit;
@@ -171,7 +169,7 @@ begin;
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000ad","role":"authenticated"}';
 select tests.ok(public.is_admin(), 'admin is recognised');
-select tests.ok((select count(*) = 25 from public.lessons), 'admin sees draft lessons too');
+select tests.ok((select count(*) = 27 from public.lessons), 'admin sees draft lessons too');
 select tests.ok((select count(*) = 20 from public.assessment_question_keys), 'admin can read answer keys');
 select tests.ok((select count(*) = 3 from public.profiles), 'admin can list all profiles');
 update public.lessons set status = 'published' where slug = 'grouping-and-aggregation';
@@ -607,5 +605,223 @@ set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000a1","role":"authenticated"}';
 select tests.denied($$select tests.key('unique-destinations')$$, 'unpublished challenges cannot be attempted');
 commit;
+
+-- =============================================================================================
+-- Phase 7: practical projects (drafts, uploads, submission, review, completion)
+-- =============================================================================================
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-0000000000b7', 'pat@example.test', '{"first_name":"Pat"}'),
+  ('00000000-0000-0000-0000-0000000000b8', 'quinn@example.test', '{"first_name":"Quinn"}'),
+  ('00000000-0000-0000-0000-0000000000b9', 'rae@example.test', '{"first_name":"Rae"}');
+update public.profiles set onboarding_completed = true, onboarding_completed_at = now() where id in ('00000000-0000-0000-0000-0000000000b7', '00000000-0000-0000-0000-0000000000b8', '00000000-0000-0000-0000-0000000000b9');
+insert into public.enrolments (user_id, path_id) select u, p.id from public.learning_paths p, unnest(array['00000000-0000-0000-0000-0000000000b7', '00000000-0000-0000-0000-0000000000b8', '00000000-0000-0000-0000-0000000000b9']::uuid[]) u where p.slug = 'data-analyst';
+-- Pat and Quinn have finished Data Fundamentals and Excel Essentials; Rae hasn't started.
+insert into public.lesson_progress (user_id, lesson_id, status, completed_at)
+select u, l.id, 'completed', now()
+from public.lessons l join public.modules m on m.id = l.module_id join public.courses c on c.id = m.course_id,
+     unnest(array['00000000-0000-0000-0000-0000000000b7', '00000000-0000-0000-0000-0000000000b8']::uuid[]) u
+where (c.slug = 'data-fundamentals' or m.slug = 'excel-essentials') and l.status = 'published';
+select public.recalculate_course_progress(u, c.id) from public.courses c, unnest(array['00000000-0000-0000-0000-0000000000b7', '00000000-0000-0000-0000-0000000000b8']::uuid[]) u where c.slug in ('data-fundamentals', 'excel-for-data-analysis');
+
+create or replace function tests.project(p_slug text) returns uuid language sql stable security definer set search_path = '' as $$
+  select id from public.projects where slug = p_slug $$;
+create or replace function tests.deliverable(p_slug text, p_key text) returns uuid language sql stable security definer set search_path = '' as $$
+  select d.id from public.project_deliverables d join public.projects p on p.id = d.project_id where p.slug = p_slug and d.key = p_key $$;
+create or replace function tests.sub(p_user uuid, p_status text) returns uuid language sql stable security definer set search_path = '' as $$
+  select id from public.project_submissions where user_id = p_user and status::text = p_status order by created_at desc limit 1 $$;
+create or replace function tests.scores(p_slug text, p_percent int) returns jsonb language sql stable security definer set search_path = '' as $$
+  select jsonb_agg(jsonb_build_object('criterion_id', id, 'points', (max_points * p_percent / 100), 'feedback', 'Noted.')) from public.project_rubric_criteria
+  where project_id = (select id from public.projects where slug = p_slug) $$;
+-- Confirms an upload the way the app server does: signed with the server secret.
+create or replace function tests.confirm(p_file uuid) returns jsonb language sql as $$
+  select public.confirm_project_upload(p_file, tests.now_s(), tests.sign(format('project-upload|%s|%s|%s', p_file, auth.uid(), tests.now_s()))) $$;
+create or replace function tests.upload(p_sub uuid, p_deliverable uuid, p_name text, p_size bigint) returns jsonb language plpgsql as $$
+declare v jsonb;
+begin
+  v := public.request_project_upload(p_sub, p_deliverable, p_name, p_size);
+  insert into storage.objects (bucket_id, name, metadata) values ('project-submissions', v ->> 'storage_path', jsonb_build_object('size', p_size));
+  return tests.confirm((v ->> 'file_id')::uuid);
+end $$;
+create or replace function tests.stored(p_path text) returns boolean language sql stable security definer set search_path = '' as $$
+  select exists (select 1 from storage.objects where bucket_id = 'project-submissions' and name = p_path) $$;
+grant execute on all functions in schema tests to anon, authenticated;
+
+-- Content and access -----------------------------------------------------------------------------
+select tests.ok((select count(*) = 2 from public.projects where status = 'published' and lesson_id is not null), 'two published projects, each attached to a lesson');
+select tests.ok(not exists (select 1 from public.projects where slug = 'retail-sales-analysis' and status = 'published'), 'the Phase 1 placeholder project is not published');
+select tests.ok((select sum(max_points) = 100 from public.project_rubric_criteria where project_id = tests.project('mzansi-retail-sales-analysis')), 'Excel rubric totals 100 points');
+select tests.ok((select sum(max_points) = 100 from public.project_rubric_criteria where project_id = tests.project('ubuntu-logistics-operations-dashboard')), 'Power BI rubric totals 100 points');
+select tests.ok((select pass_mark_percent = 70 and completion_type = 'project' from public.projects p join public.lessons l on l.id = p.lesson_id where p.slug = 'mzansi-retail-sales-analysis'), 'pass mark and completion strategy are stored as data');
+
+begin;
+set local role anon;
+select tests.denied($$select public.start_project_draft(tests.project('mzansi-retail-sales-analysis'))$$, 'anonymous visitors cannot start a project');
+select tests.ok((select count(*) = 0 from public.project_review_guides), 'anonymous visitors cannot read reviewer guides');
+commit;
+
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000b9","role":"authenticated"}';
+select tests.denied($$select public.start_project_draft(tests.project('mzansi-retail-sales-analysis'))$$, 'a learner who hasn''t finished the prerequisites cannot start the project');
+commit;
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-00000000000b","role":"authenticated"}';
+select tests.denied($$select public.start_project_draft(tests.project('mzansi-retail-sales-analysis'))$$, 'an unenrolled learner cannot start the project');
+commit;
+
+-- Pat: draft, uploads, submission ---------------------------------------------------------------
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000b7","role":"authenticated"}';
+select tests.ok((select count(*) >= 10 from public.project_requirements where project_id = tests.project('mzansi-retail-sales-analysis')), 'learners can read project requirements');
+select tests.ok((select count(*) = 5 from public.project_rubric_criteria where project_id = tests.project('mzansi-retail-sales-analysis')), 'learners can read the rubric');
+select tests.ok((select count(*) = 0 from public.project_review_guides), 'learners cannot read reviewer guides');
+select public.start_project_draft(tests.project('mzansi-retail-sales-analysis'));
+select tests.ok(public.start_project_draft(tests.project('mzansi-retail-sales-analysis')) = tests.sub(auth.uid(), 'draft'), 'starting again returns the same draft (idempotent)');
+select tests.ok((select count(*) = 1 from public.project_submissions), 'one draft per learner and project');
+select tests.denied($$update public.project_submissions set status = 'submitted'$$, 'learners cannot change submission status directly', true);
+select tests.denied($$update public.project_submissions set score_percent = 100$$, 'learners cannot set a score', true);
+select tests.denied($$select public.request_project_upload(tests.sub(auth.uid(), 'draft'), tests.deliverable('mzansi-retail-sales-analysis', 'workbook'), 'analysis.xlsm', 1000)$$, 'macro-enabled .xlsm workbooks are rejected');
+select tests.denied($$select public.request_project_upload(tests.sub(auth.uid(), 'draft'), tests.deliverable('mzansi-retail-sales-analysis', 'workbook'), 'setup.exe', 1000)$$, 'executables are rejected');
+select tests.denied($$select public.request_project_upload(tests.sub(auth.uid(), 'draft'), tests.deliverable('mzansi-retail-sales-analysis', 'workbook'), 'analysis', 1000)$$, 'files without an extension are rejected');
+select tests.denied($$select public.request_project_upload(tests.sub(auth.uid(), 'draft'), tests.deliverable('mzansi-retail-sales-analysis', 'workbook'), 'big.xlsx', 20971521)$$, 'files over the deliverable size limit are rejected');
+select tests.denied($$select public.request_project_upload(tests.sub(auth.uid(), 'draft'), tests.deliverable('ubuntu-logistics-operations-dashboard', 'report'), 'report.pbix', 1000)$$, 'a deliverable from another project is rejected');
+create temporary table t_up as select public.request_project_upload(tests.sub(auth.uid(), 'draft'), tests.deliverable('mzansi-retail-sales-analysis', 'workbook'), '../../etc/My Analysis.XLSX', 54321) as v;
+select tests.ok((select v ->> 'storage_path' like '00000000-0000-0000-0000-0000000000b7/' || tests.project('mzansi-retail-sales-analysis') || '/' || tests.sub(auth.uid(), 'draft') || '/%.xlsx' from t_up), 'the storage path is generated by the server ({learner}/{project}/{submission}/{id}.ext)');
+select tests.ok((select original_filename = 'My Analysis.XLSX' and upload_status = 'pending' from public.project_submission_files), 'the display filename is sanitised (no path)');
+select tests.denied($$select public.request_project_upload(tests.sub(auth.uid(), 'draft'), tests.deliverable('mzansi-retail-sales-analysis', 'workbook'), 'second.xlsx', 1000)$$, 'a single-file deliverable cannot take a second file');
+select tests.denied($$select public.submit_project(tests.sub(auth.uid(), 'draft'))$$, 'cannot submit while a file is still pending');
+select tests.denied($$select tests.confirm((select (v ->> 'file_id')::uuid from t_up))$$, 'an upload cannot be confirmed before the file exists in storage');
+select tests.denied($$insert into storage.objects (bucket_id, name) values ('project-submissions', '00000000-0000-0000-0000-0000000000b7/other/path.xlsx')$$, 'learners cannot upload to a path the server didn''t register');
+insert into storage.objects (bucket_id, name, metadata) select 'project-submissions', v ->> 'storage_path', '{"size":54321}' from t_up;
+select tests.denied($$select public.confirm_project_upload((select (v ->> 'file_id')::uuid from t_up), tests.now_s(), 'forged')$$, 'learners cannot confirm an upload themselves (skipping the server''s file-signature check)');
+select tests.denied($$select public.confirm_project_upload((select (v ->> 'file_id')::uuid from t_up), tests.now_s() - 600, tests.sign(format('project-upload|%s|%s|%s', (select v ->> 'file_id' from t_up), auth.uid(), tests.now_s() - 600)))$$, 'an expired upload confirmation is rejected');
+select tests.ok((select (tests.confirm((v ->> 'file_id')::uuid) ->> 'size_bytes')::bigint = 54321 from t_up), 'the upload is confirmed from the stored object''s real size');
+select tests.denied($$update public.project_submission_files set upload_status = 'pending'$$, 'learners cannot edit file records directly', true);
+-- Remove and re-upload
+select tests.ok((select public.remove_project_file((v ->> 'file_id')::uuid) = v ->> 'storage_path' from t_up), 'removing a draft file returns its path for deletion');
+delete from storage.objects where name = (select v ->> 'storage_path' from t_up);
+select tests.ok((select not tests.stored(v ->> 'storage_path') from t_up), 'learners can delete their own draft files (after the file record is removed)');
+select tests.denied($$delete from storage.objects where bucket_id = 'project-submissions' and name like '00000000-0000-0000-0000-0000000000b8/%'$$, 'learners cannot delete other learners'' files', true);
+select tests.upload(tests.sub(auth.uid(), 'draft'), tests.deliverable('mzansi-retail-sales-analysis', 'workbook'), 'mzansi.xlsx', 120000);
+select public.save_project_draft(tests.sub(auth.uid(), 'draft'), 'Cleaned in Power Query.', 'Electronics drives 37% of revenue.');
+select tests.ok((select notes = 'Cleaned in Power Query.' and insight_summary like 'Electronics%' from public.project_submissions), 'draft notes and insight summary are saved');
+create temporary table t_s1 as select public.submit_project(tests.sub(auth.uid(), 'draft')) as v;
+select tests.ok((select (v ->> 'submission_number')::int = 1 and v ->> 'status' = 'submitted' from t_s1), 'submitting assigns submission #1');
+select tests.ok((select (public.submit_project((v ->> 'submission_id')::uuid) ->> 'already_submitted')::boolean from t_s1), 'submitting twice is idempotent');
+select tests.ok((select count(*) = 1 and bool_and(submitted_at is not null) from public.project_submissions), 'double submission keeps one submission');
+select tests.denied($$select public.save_project_draft((select (v ->> 'submission_id')::uuid from t_s1), 'changed', 'changed')$$, 'a submitted version cannot be edited');
+select tests.denied($$select public.request_project_upload((select (v ->> 'submission_id')::uuid from t_s1), tests.deliverable('mzansi-retail-sales-analysis', 'workbook'), 'new.xlsx', 1000)$$, 'files cannot be added to a submitted version');
+select tests.denied($$select public.remove_project_file((select id from public.project_submission_files limit 1))$$, 'files cannot be removed from a submitted version');
+delete from storage.objects where bucket_id = 'project-submissions';
+select tests.ok((select tests.stored(storage_path) from public.project_submission_files limit 1), 'submitted files cannot be deleted from storage');
+select tests.ok((select count(*) = 1 from storage.objects where bucket_id = 'project-submissions'), 'learners can read their own submitted file');
+select tests.denied($$select public.start_project_draft(tests.project('mzansi-retail-sales-analysis'))$$, 'a new draft cannot start while a submission waits for review');
+select tests.denied($$select public.start_project_review((select (v ->> 'submission_id')::uuid from t_s1))$$, 'learners cannot start a review');
+select tests.denied($$select public.submit_project_review((select (v ->> 'submission_id')::uuid from t_s1), 'passed', tests.scores('mzansi-retail-sales-analysis', 100), 'x', null, null, null, now())$$, 'learners cannot review (or pass) their own work');
+select tests.denied($$select public.save_project_reflection((select (v ->> 'submission_id')::uuid from t_s1), 'Learned a lot')$$, 'reflection is only available after passing');
+commit;
+
+-- Other learners can't see Pat's work
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000b8","role":"authenticated"}';
+select tests.ok((select count(*) = 0 from public.project_submissions), 'learners cannot see other learners'' submissions');
+select tests.ok((select count(*) = 0 from public.project_submission_files), 'learners cannot see other learners'' files');
+select tests.ok((select count(*) = 0 from storage.objects where bucket_id = 'project-submissions'), 'learners cannot download other learners'' files');
+select tests.denied($$select public.submit_project(tests.sub('00000000-0000-0000-0000-0000000000b7', 'submitted'))$$, 'learners cannot submit someone else''s draft');
+commit;
+
+-- Review: changes requested ------------------------------------------------------------------------
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000ad","role":"authenticated"}';
+select tests.ok((select count(*) = 2 from public.project_review_guides), 'admins can read reviewer guides');
+select tests.ok((select count(*) = 1 from storage.objects where bucket_id = 'project-submissions'), 'admins can read submitted files');
+select tests.denied($$select public.submit_project_review(tests.sub('00000000-0000-0000-0000-0000000000b7', 'submitted'), 'passed', tests.scores('mzansi-retail-sales-analysis', 80), 'x', null, null, null, now())$$, 'a review must be started before it is recorded');
+select tests.ok((select public.start_project_review(tests.sub('00000000-0000-0000-0000-0000000000b7', 'submitted')) ->> 'status' = 'under_review'), 'starting a review moves the submission to under review');
+create temporary table t_rev as select id, updated_at from public.project_submissions where status = 'under_review';
+select tests.denied($$select public.submit_project_review((select id from t_rev), 'changes_requested', tests.scores('mzansi-retail-sales-analysis', 50), 'Fix duplicates', null, null, null, now() - interval '1 day')$$, 'a stale review is rejected (optimistic concurrency)');
+select tests.denied($$select public.submit_project_review((select id from t_rev), 'changes_requested', (select tests.scores('mzansi-retail-sales-analysis', 50) - 0), 'Fix duplicates', null, null, null, (select updated_at from t_rev))$$, 'every criterion must be scored');
+select tests.denied($$select public.submit_project_review((select id from t_rev), 'changes_requested', (select jsonb_agg(x || '{"points": 99}') from jsonb_array_elements(tests.scores('mzansi-retail-sales-analysis', 50)) x), 'x', null, null, null, (select updated_at from t_rev))$$, 'scores above a criterion''s maximum are rejected');
+select tests.denied($$select public.submit_project_review((select id from t_rev), 'changes_requested', (select jsonb_agg(x || '{"points": 2.5}') from jsonb_array_elements(tests.scores('mzansi-retail-sales-analysis', 50)) x), 'x', null, null, null, (select updated_at from t_rev))$$, 'fractional scores are rejected');
+select tests.denied($$select public.submit_project_review((select id from t_rev), 'passed', tests.scores('mzansi-retail-sales-analysis', 60), 'x', null, null, null, (select updated_at from t_rev))$$, 'a pass below the stored pass mark is rejected');
+select tests.denied($$select public.submit_project_review((select id from t_rev), 'changes_requested', tests.scores('mzansi-retail-sales-analysis', 60), '', null, null, null, (select updated_at from t_rev))$$, 'changes requested needs feedback');
+select tests.ok((select (public.submit_project_review((select id from t_rev), 'changes_requested', tests.scores('mzansi-retail-sales-analysis', 60), 'Good start. Remove the duplicate rows.', 'Clear charts', 'Duplicates', 'Remove duplicates and resubmit', (select updated_at from t_rev)) ->> 'score_percent')::numeric = 60), 'the score is calculated from criterion points');
+select tests.denied($$select public.submit_project_review((select id from t_rev), 'passed', tests.scores('mzansi-retail-sales-analysis', 90), 'x', null, null, null, (select updated_at from t_rev))$$, 'a second, conflicting review is rejected');
+commit;
+
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000b7","role":"authenticated"}';
+select tests.ok((select status = 'changes_requested' and points_awarded = 60 and points_available = 100 and feedback like 'Good start%' from public.project_submissions), 'the learner sees the outcome, score and feedback');
+select tests.ok((select count(*) = 5 from public.project_review_scores), 'the learner sees per-criterion scores');
+select tests.ok((select coalesce((select status::text from public.lesson_progress where lesson_id = (select lesson_id from public.projects where slug = 'mzansi-retail-sales-analysis')), 'none') <> 'completed'), 'changes requested leaves the project lesson incomplete');
+select public.start_project_draft(tests.project('mzansi-retail-sales-analysis'));
+select tests.ok((select insight_summary like 'Electronics%' and submission_number is null from public.project_submissions where status = 'draft'), 'a resubmission draft starts from the previous written answers');
+select tests.ok((select count(*) = 0 from public.project_submission_files where submission_id = tests.sub(auth.uid(), 'draft')), 'submitted files stay with their version (the new draft starts empty)');
+select tests.denied($$select public.submit_project(tests.sub(auth.uid(), 'draft'))$$, 'a required deliverable must be uploaded before submitting');
+select tests.upload(tests.sub(auth.uid(), 'draft'), tests.deliverable('mzansi-retail-sales-analysis', 'workbook'), 'mzansi-v2.xlsx', 130000);
+select tests.ok((select (public.submit_project(tests.sub(auth.uid(), 'draft')) ->> 'submission_number')::int = 2), 'the resubmission is submission #2');
+select tests.ok((select count(*) = 2 and count(*) filter (where status = 'changes_requested') = 1 from public.project_submissions), 'submission history keeps the earlier version');
+commit;
+
+-- Review: pass completes the lesson ---------------------------------------------------------------
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000ad","role":"authenticated"}';
+select public.start_project_review(tests.sub('00000000-0000-0000-0000-0000000000b7', 'submitted'));
+select tests.ok((select (public.submit_project_review(id, 'passed', tests.scores('mzansi-retail-sales-analysis', 85), 'Well done.', 'Clean data', null, 'Try Power BI next', updated_at) ->> 'status') = 'passed' from public.project_submissions where status = 'under_review'), 'a reviewer can pass a submission at or above the pass mark');
+commit;
+select tests.ok((select status = 'completed' from public.lesson_progress where user_id = '00000000-0000-0000-0000-0000000000b7' and lesson_id = (select lesson_id from public.projects where slug = 'mzansi-retail-sales-analysis')), 'passing a required project completes its lesson');
+select tests.ok((select cp.completed_lessons = cp.total_lessons and cp.status = 'completed' from public.course_progress cp join public.courses c on c.id = cp.course_id where cp.user_id = '00000000-0000-0000-0000-0000000000b7' and c.slug = 'excel-for-data-analysis'), 'passing the project completes the Excel course');
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000b7","role":"authenticated"}';
+select tests.denied($$select public.start_project_draft(tests.project('mzansi-retail-sales-analysis'))$$, 'a passed project cannot be submitted again');
+select public.save_project_reflection(tests.sub(auth.uid(), 'passed'), 'Cleaning took longer than the analysis.');
+select tests.ok((select reflection like 'Cleaning%' from public.project_submissions where status = 'passed'), 'learners can add a reflection after passing');
+commit;
+
+-- Quinn: insight required, submission limit, not passed --------------------------------------------
+update public.projects set insight_required = true, insight_min_chars = 40, max_submissions = 1 where slug = 'mzansi-retail-sales-analysis';
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000b8","role":"authenticated"}';
+select tests.denied($$select public.complete_lesson((select lesson_id from public.projects where slug = 'mzansi-retail-sales-analysis'))$$, 'project lessons cannot be completed manually');
+select public.start_project_draft(tests.project('mzansi-retail-sales-analysis'));
+select tests.upload(tests.sub(auth.uid(), 'draft'), tests.deliverable('mzansi-retail-sales-analysis', 'workbook'), 'quinn.xlsx', 9000);
+select public.save_project_draft(tests.sub(auth.uid(), 'draft'), null, 'Too short');
+select tests.denied($$select public.submit_project(tests.sub(auth.uid(), 'draft'))$$, 'a required insight summary must meet its minimum length');
+select public.save_project_draft(tests.sub(auth.uid(), 'draft'), null, 'Sandton leads revenue; Polokwane falls sharply in the second half.');
+select public.submit_project(tests.sub(auth.uid(), 'draft'));
+commit;
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000ad","role":"authenticated"}';
+select public.start_project_review(tests.sub('00000000-0000-0000-0000-0000000000b8', 'submitted'));
+select public.submit_project_review(id, 'not_passed', tests.scores('mzansi-retail-sales-analysis', 30), 'The analysis uses the uncleaned data.', null, null, 'Revisit cleaning', updated_at) from public.project_submissions where status = 'under_review';
+commit;
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000b8","role":"authenticated"}';
+select tests.ok((select status = 'not_passed' and score_percent = 30 from public.project_submissions), 'a not-passed outcome is recorded');
+select tests.denied($$select public.start_project_draft(tests.project('mzansi-retail-sales-analysis'))$$, 'the submission limit is enforced (drafts don''t count, submissions do)');
+commit;
+update public.projects set insight_required = false, insight_min_chars = 0, max_submissions = null where slug = 'mzansi-retail-sales-analysis';
+
+-- Reviewers can't review their own work; optional projects don't block -----------------------------
+insert into public.project_submissions (project_id, user_id, status, submission_number, submitted_at)
+values (tests.project('mzansi-retail-sales-analysis'), '00000000-0000-0000-0000-0000000000ad', 'submitted', 1, now());
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000ad","role":"authenticated"}';
+select tests.denied($$select public.start_project_review(tests.sub(auth.uid(), 'submitted'))$$, 'reviewers cannot review their own submission');
+commit;
+update public.projects set required_for_completion = false where slug = 'ubuntu-logistics-operations-dashboard';
+select tests.ok(not public.lesson_projects_satisfied('00000000-0000-0000-0000-0000000000b7', (select lesson_id from public.projects where slug = 'ubuntu-logistics-operations-dashboard')), 'an optional project lesson still needs a pass to complete');
+update public.projects set required_for_completion = true where slug = 'ubuntu-logistics-operations-dashboard';
+select tests.ok(public.lesson_projects_satisfied('00000000-0000-0000-0000-0000000000b7', (select lesson_id from public.projects where slug = 'mzansi-retail-sales-analysis')), 'a passed required project satisfies its lesson');
 
 \echo 'ALL RLS & PROGRESS TESTS PASSED'

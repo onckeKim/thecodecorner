@@ -17,7 +17,12 @@ export type ActivityKind =
   | "course_completed"
   | "assessment_passed"
   | "assessment_attempted"
-  | "challenge_passed";
+  | "challenge_passed"
+  | "project_started"
+  | "project_submitted"
+  | "project_changes_requested"
+  | "project_passed"
+  | "project_not_passed";
 
 export type ActivityItem = {
   id: string;
@@ -38,6 +43,20 @@ export const ACTIVITY_LABELS: Record<ActivityKind, string> = {
   assessment_passed: "Passed",
   assessment_attempted: "Attempted",
   challenge_passed: "Solved SQL challenge",
+  project_started: "Started project",
+  project_submitted: "Submitted project",
+  project_changes_requested: "Changes requested on",
+  project_passed: "Passed project",
+  project_not_passed: "Project not passed:",
+};
+
+/** A project submission event: submitted, or its review outcome (one item per submission). */
+export type ProjectEvent = {
+  submissionId: string;
+  title: string;
+  lessonId: string | null;
+  status: "started" | "submitted" | "under_review" | "changes_requested" | "passed" | "not_passed";
+  at: string;
 };
 
 /** First passing attempt of a SQL challenge. */
@@ -58,11 +77,13 @@ export function recentActivity(
     courseCompletedAt?: ReadonlyMap<string, string | null>;
     assessments?: readonly AssessmentEvent[];
     challenges?: readonly ChallengeEvent[];
+    projects?: readonly ProjectEvent[];
     limit?: number;
   },
 ): ActivityItem[] {
   const items: ActivityItem[] = [];
   const assessmentLessons = new Set((options.assessments ?? []).map((a) => a.lessonId).filter(Boolean));
+  const passedProjectLessons = new Set((options.projects ?? []).filter((p) => p.status === "passed").map((p) => p.lessonId).filter(Boolean));
   if (options.enrolledAt) items.push({ id: `enrolled:${path.id}`, kind: "enrolled", title: path.title, at: options.enrolledAt });
 
   for (const course of path.courses) {
@@ -86,6 +107,8 @@ export function recentActivity(
         // Lessons completed by an assessment are reported by the assessment event instead.
         if (r.status === "completed" && r.completedAt && lesson.completionType === "assessment" && assessmentLessons.has(lesson.id)) {
           continue;
+        } else if (r.status === "completed" && lesson.completionType === "project" && passedProjectLessons.has(lesson.id)) {
+          continue; // reported by the project_passed event
         } else if (r.status === "completed" && r.completedAt) {
           items.push({ id: `lesson-done:${lesson.id}`, kind: "lesson_completed", title: lesson.title, at: r.completedAt, target });
         } else if (r.startedAt) {
@@ -112,8 +135,16 @@ export function recentActivity(
     items.push({ id: `challenge:${c.exerciseId}`, kind: "challenge_passed", title: c.title, at: c.passedAt, target });
   }
 
+  const PROJECT_KIND = { started: "project_started", submitted: "project_submitted", under_review: "project_submitted", changes_requested: "project_changes_requested", passed: "project_passed", not_passed: "project_not_passed" } as const;
+  for (const p of options.projects ?? []) {
+    const target = p.lessonId ? lessonTargets.get(p.lessonId) : undefined;
+    if (!target) continue;
+    items.push({ id: `project:${p.submissionId}`, kind: PROJECT_KIND[p.status], title: p.title, at: p.at, target });
+  }
+
   const order: Record<ActivityKind, number> = {
-    course_completed: 0, module_completed: 1, assessment_passed: 2, lesson_completed: 3, challenge_passed: 4, assessment_attempted: 5, lesson_started: 6, enrolled: 7,
+    course_completed: 0, module_completed: 1, project_passed: 2, assessment_passed: 3, lesson_completed: 4, challenge_passed: 5, project_changes_requested: 6,
+    project_not_passed: 7, project_submitted: 8, assessment_attempted: 9, project_started: 10, lesson_started: 11, enrolled: 12,
   };
   return items
     .sort((a, b) => b.at.localeCompare(a.at) || order[a.kind] - order[b.kind])

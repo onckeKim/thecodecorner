@@ -65,6 +65,8 @@ join (values
   ('sql-for-data-analysis',   'sql-fundamentals',              'SQL Fundamentals',              'Your first queries: selecting, filtering, sorting and removing duplicates.', 90, 1, 'published'),
   ('sql-for-data-analysis',   'summarising-and-combining-data', 'Summarising and Combining Data', 'Aggregate functions, GROUP BY and JOINs.',                       90, 2, 'published'),
   ('power-bi',                'getting-started-with-power-bi', 'Getting Started with Power BI', 'The Power BI workflow from loading data to publishing a report.',    60, 1, 'published'),
+  ('excel-for-data-analysis', 'excel-practical-project',       'Excel Practical Project',       'Clean, analyse and summarise a retail sales dataset in Excel.',      360, 2, 'published'),
+  ('power-bi',                'power-bi-practical-project',    'Power BI Practical Project',    'Model logistics data and build an interactive operations report.',   600, 2, 'published'),
   ('data-analyst-capstone',   'capstone-project',              'Capstone Project',              'The brief, the dataset and how your project will be assessed.',      30, 1, 'published')
 ) as m(course_slug, slug, title, summary, minutes, sort_order, status) on m.course_slug = c.slug
 on conflict (course_id, slug) do update set title = excluded.title, summary = excluded.summary, sort_order = excluded.sort_order;
@@ -533,17 +535,40 @@ select pg_temp.seed_assessment('sql-basics-knowledge-check', 'SQL Basics Knowled
 update public.exercises set status = 'archived' where title = 'Customers in Amsterdam' and slug is null;
 
 -- -----------------------------------------------------------------------------
--- Projects
+-- Practical project lessons (Phase 7). completion_type = 'project': the lesson completes when
+-- its required project passes manual review. Project content lives in seed_projects.sql.
 -- -----------------------------------------------------------------------------
-insert into public.projects (path_id, course_id, slug, title, summary, brief, level, estimated_hours, xp_reward, sort_order, status, created_by)
-select p.id, c.id, 'retail-sales-analysis', 'Retail Sales Analysis',
-       'Analyse a year of retail sales and recommend where the business should focus next.',
-       '[{"type":"paragraph","text":"You have been given twelve months of transaction data from a growing online retailer."},{"type":"list","style":"bullet","items":["Clean and document the dataset","Answer the business questions with SQL","Build a one-page Power BI dashboard","Write three evidence-based recommendations"]}]'::jsonb,
-       'advanced', 12, 250, 1, 'published', null
-from public.learning_paths p
-join public.courses c on c.path_id = p.id and c.slug = 'data-analyst-capstone'
-where p.slug = 'data-analyst'
-on conflict (path_id, slug) do nothing;
+insert into public.lessons (module_id, slug, title, summary, lesson_type, completion_type, estimated_minutes, xp_reward, sort_order, is_required, status, created_by, content)
+select m.id, v.slug, v.title, v.summary, 'project', 'project', v.minutes, 0, 1, true, 'published', null, v.content::jsonb
+from public.modules m
+join (values
+  ('excel-practical-project', 'mzansi-retail-sales-analysis', 'Project: Mzansi Retail Sales Analysis',
+   'Clean a raw sales extract, analyse performance and build a management summary in Excel.', 360, $json$[
+    {"type":"paragraph","text":"This practical project brings together everything from Excel Essentials. You'll work with a realistic (synthetic) sales extract, clean it, analyse it and present what you find."},
+    {"type":"callout","variant":"hint","title":"How it works","text":"Read the brief, download the dataset, build your workbook and submit it here. A reviewer scores it against the published rubric. Passing completes this lesson."}
+  ]$json$),
+  ('power-bi-practical-project', 'ubuntu-logistics-operations-dashboard', 'Project: Ubuntu Logistics Operations Dashboard',
+   'Prepare and model shipment data, write DAX measures and build an operations report in Power BI.', 600, $json$[
+    {"type":"paragraph","text":"This practical project brings together the Power BI workflow: loading and cleaning data, modelling it, writing measures and designing a report people can use."},
+    {"type":"callout","variant":"hint","title":"How it works","text":"Read the brief, download the data files, build your report in Power BI Desktop and submit the .pbix file here. A reviewer scores it against the published rubric. Passing completes this lesson."}
+  ]$json$)
+) as v(module_slug, slug, title, summary, minutes, content) on v.module_slug = m.slug
+on conflict (module_id, slug) do update set
+  title = excluded.title, summary = excluded.summary, lesson_type = excluded.lesson_type,
+  completion_type = excluded.completion_type, estimated_minutes = excluded.estimated_minutes,
+  sort_order = excluded.sort_order, is_required = excluded.is_required, content = excluded.content;
+
+-- Each project module opens once the course's teaching module is complete.
+insert into public.module_prerequisites (module_id, required_module_id)
+select m.id, r.id
+from (values ('excel-practical-project', 'excel-essentials'), ('power-bi-practical-project', 'getting-started-with-power-bi')) as v(module_slug, required_slug)
+join public.modules m on m.slug = v.module_slug
+join public.modules r on r.slug = v.required_slug
+on conflict do nothing;
+
+-- The Phase 1 placeholder project (no lesson, no rubric) is superseded by the Phase 7 projects
+-- and archived rather than deleted. The capstone itself is a later phase.
+update public.projects set status = 'archived' where slug = 'retail-sales-analysis';
 
 -- -----------------------------------------------------------------------------
 -- Achievements

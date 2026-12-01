@@ -268,39 +268,3 @@ export const getEnforcePrerequisites = cache(async (): Promise<boolean> => {
   return data?.value !== false;
 });
 
-export type ProjectSummary = {
-  id: string;
-  slug: string;
-  title: string;
-  summary: string | null;
-  level: string | null;
-  estimatedHours: number | null;
-  xpReward: number;
-  brief: unknown;
-  pathTitle: string;
-};
-
-export const listProjects = cache(async (): Promise<ProjectSummary[]> => {
-  if (!isSupabaseConfigured()) return [];
-  const supabase = await createClient();
-  const [projects, paths] = await Promise.all([
-    supabase
-      .from("projects")
-      .select("id, path_id, slug, title, summary, level, estimated_hours, xp_reward, brief")
-      .eq("status", "published")
-      .order("sort_order"),
-    supabase.from("learning_paths").select("id, title"),
-  ]);
-  const pathRows = unwrap(paths, "learning paths");
-  return unwrap(projects, "projects").map((p) => ({
-    id: p.id,
-    slug: p.slug,
-    title: p.title,
-    summary: p.summary,
-    level: p.level,
-    estimatedHours: p.estimated_hours,
-    xpReward: p.xp_reward,
-    brief: p.brief,
-    pathTitle: pathRows.find((x) => x.id === p.path_id)?.title ?? "",
-  }));
-});

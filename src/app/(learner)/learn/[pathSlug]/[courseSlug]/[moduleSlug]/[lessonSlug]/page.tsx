@@ -15,10 +15,12 @@ import { courseAfter, firstLessonOf, locateLesson } from "@/lib/curriculum/navig
 import { routes } from "@/lib/routes";
 import { formatMinutes } from "@/lib/utils";
 import { AssessmentCard } from "@/components/assessment/assessment-card";
+import { ProjectCard } from "@/components/projects/project-card";
 import { ChallengeList } from "@/components/sql/challenge-list";
 import { getAssessmentLabels, getLessonAssessments, getLessonExercises } from "@/server/assessment/service";
 import { getChallengeLabels, getLessonChallenges, listDatasets } from "@/server/sql/service";
 import { getLessonDetail, getLessonResources } from "@/server/curriculum/service";
+import { getLessonProjects, getProjectLabels } from "@/server/projects/service";
 import { loadLearnerPath } from "@/server/progress/learner-context";
 import { recordLessonVisit } from "@/server/progress/service";
 
@@ -87,7 +89,7 @@ export default async function LessonPage({ params }: Props) {
   }
 
   const lessonIdsBy = (type: string) => course.modules.flatMap((m) => m.lessons.filter((l) => l.completionType === type).map((l) => l.id));
-  const [detail, assessments, allExercises, challenges, resources, assessmentLabels, challengeLabels] = await Promise.all([
+  const [detail, assessments, allExercises, challenges, resources, assessmentLabels, challengeLabels, projects, projectLabels] = await Promise.all([
     getLessonDetail(lesson.id),
     getLessonAssessments(viewer.id, lesson.id),
     getLessonExercises(lesson.id),
@@ -95,6 +97,8 @@ export default async function LessonPage({ params }: Props) {
     getLessonResources(lesson.id),
     getAssessmentLabels(viewer.id, lessonIdsBy("assessment")),
     getChallengeLabels(viewer.id, lessonIdsBy("challenge")),
+    getLessonProjects(viewer, lesson.id),
+    getProjectLabels(viewer, lessonIdsBy("project")),
   ]);
   if (!detail) notFound();
   // Exercises that aren't SQL challenges are still structure only (later phases).
@@ -111,6 +115,8 @@ export default async function LessonPage({ params }: Props) {
   const manual = detail.completionType === "manual";
   const byAssessment = detail.completionType === "assessment";
   const byChallenge = detail.completionType === "challenge";
+  const byProject = detail.completionType === "project";
+  if (byProject && !projects.length) console.warn("[lesson] project lesson has no published project", { lessonId: lesson.id });
   if (byChallenge && !challenges.length) console.warn("[lesson] challenge lesson has no published SQL challenges", { lessonId: lesson.id });
   if (!hasContent && !assessments.length) console.warn("[lesson] published lesson has no renderable content", { lessonId: lesson.id });
   if (byAssessment && !assessments.some((a) => a.questionCount > 0)) {
@@ -157,7 +163,7 @@ export default async function LessonPage({ params }: Props) {
   ].filter(Boolean);
 
   const contents = (
-    <CourseContents pathSlug={path.slug} course={course} progress={progress} currentLessonId={lesson.id} notes={{ ...assessmentLabels, ...challengeLabels }} />
+    <CourseContents pathSlug={path.slug} course={course} progress={progress} currentLessonId={lesson.id} notes={{ ...assessmentLabels, ...challengeLabels, ...projectLabels }} />
   );
 
   return (
@@ -199,6 +205,12 @@ export default async function LessonPage({ params }: Props) {
             <LessonContent content={detail.content} resources={resources} datasets={datasets} draftScope={`${viewer.id}:${lesson.id}`} />
           )}
 
+          {projects.length > 0 && (
+            <div className="mt-10 grid gap-6">
+              {projects.map((pr) => <ProjectCard key={pr.id} project={pr} completesLesson={byProject} />)}
+            </div>
+          )}
+
           {challenges.length > 0 && <ChallengeList challenges={challenges} lesson={lessonRef} completesLesson={byChallenge} />}
 
           {assessments.length > 0 && (
@@ -234,6 +246,8 @@ export default async function LessonPage({ params }: Props) {
                   ? "Pass the required assessment above to complete this lesson."
                   : byChallenge
                     ? "Pass every required SQL challenge above to complete this lesson."
+                  : byProject
+                    ? "This lesson completes when your project submission passes review."
                   : !hasContent
                     ? "This lesson can’t be completed until its content is published."
                     : "This lesson is completed by finishing its activity."

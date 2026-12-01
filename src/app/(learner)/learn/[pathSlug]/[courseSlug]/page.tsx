@@ -13,6 +13,7 @@ import { routes } from "@/lib/routes";
 import { pluralise } from "@/lib/utils";
 import { firstLessonOf } from "@/lib/curriculum/navigation";
 import { getAssessmentLabels } from "@/server/assessment/service";
+import { getProjectLabels } from "@/server/projects/service";
 import { getChallengeLabels } from "@/server/sql/service";
 import { findCourse } from "@/server/curriculum/service";
 import { loadLearnerPath } from "@/server/progress/learner-context";
@@ -33,7 +34,7 @@ export default async function CoursePage({ params }: Props) {
   if (!course) notFound();
   const lessonIdsBy = (type: string) => course.modules.flatMap((m) => m.lessons.filter((l) => l.completionType === type).map((l) => l.id));
   const notes = canStudy
-    ? Object.assign({}, ...(await Promise.all([getAssessmentLabels(viewer.id, lessonIdsBy("assessment")), getChallengeLabels(viewer.id, lessonIdsBy("challenge"))])))
+    ? Object.assign({}, ...(await Promise.all([getAssessmentLabels(viewer.id, lessonIdsBy("assessment")), getChallengeLabels(viewer.id, lessonIdsBy("challenge")), getProjectLabels(viewer, lessonIdsBy("project"))])))
     : {};
 
   const state = progress.courses[course.id];
