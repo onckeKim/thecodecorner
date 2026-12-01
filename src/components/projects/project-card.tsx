@@ -18,7 +18,7 @@ export function ProjectCard({ project: p, headingLevel = 2, completesLesson = fa
   const facts = [
     PROJECT_TYPE_LABELS[p.type],
     p.level && LEVEL[p.level],
-    p.estimatedHours && `≈ ${pluralise(p.estimatedHours, "hour")} (estimate)`,
+    p.estimatedHours && (p.estimatedHoursMax ? `≈ ${p.estimatedHours}–${p.estimatedHoursMax} hours (estimate)` : `≈ ${pluralise(p.estimatedHours, "hour")} (estimate)`),
     p.location?.courseTitle,
   ].filter(Boolean) as string[];
   return (

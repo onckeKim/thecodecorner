@@ -79,7 +79,11 @@ export async function getDashboardData(viewer: Viewer, now = new Date()): Promis
     weeklyLabel: plan.weekly,
     goal: plan.goal,
     level: plan.level,
-    activity: recentActivity(path, records, { enrolledAt: primary.enrolment.enrolledAt, courseCompletedAt: completions, assessments, challenges, projects, limit: 5 }),
+    activity: recentActivity(path, records, {
+      enrolledAt: primary.enrolment.enrolledAt,
+      // The completion time recorded by the database, shown only while the path is actually complete.
+      pathCompletedAt: progress.isComplete ? primary.enrolment.completedAt : null,
+      courseCompletedAt: completions, assessments, challenges, projects, limit: 5 }),
     message: dashboardMessage(progress, weekly, path),
   };
 }

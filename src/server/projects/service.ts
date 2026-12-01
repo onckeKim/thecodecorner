@@ -40,6 +40,7 @@ export type ProjectListItem = {
   type: ProjectType;
   level: DifficultyLevel | null;
   estimatedHours: number | null;
+  estimatedHoursMax: number | null;
   required: boolean;
   location: ProjectLocation | null;
   lockedReason: string | null;
@@ -63,9 +64,14 @@ export type SubmissionFile = {
   scanStatus: string;
 };
 export type ReviewScore = { criterionId: string | null; title: string; points: number; maxPoints: number; feedback: string | null };
+export type ReviewCheck = { requirementId: string | null; title: string; met: boolean };
+export type CriticalRequirement = { id: string; title: string; description: string | null };
 export type Submission = SubmissionSnapshot & {
   notes: string | null;
   insightSummary: string | null;
+  recommendations: string | null;
+  datasetVersion: string | null;
+  declarationAcceptedAt: string | null;
   reflection: string | null;
   feedback: string | null;
   strengths: string | null;
@@ -76,6 +82,7 @@ export type Submission = SubmissionSnapshot & {
   updatedAt: string;
   files: SubmissionFile[];
   scores: ReviewScore[];
+  checks: ReviewCheck[];
 };
 
 export type ProjectDetail = ProjectListItem & {
@@ -86,6 +93,10 @@ export type ProjectDetail = ProjectListItem & {
   insightPrompt: string | null;
   insightRequired: boolean;
   insightMinChars: number;
+  recommendations: { prompt: string | null; required: boolean; minChars: number } | null;
+  declarationText: string | null;
+  datasetVersion: string | null;
+  criticalRequirements: CriticalRequirement[];
   passMark: number;
   maxSubmissions: number | null;
   portfolioEligible: boolean;
@@ -97,11 +108,11 @@ export type ProjectDetail = ProjectListItem & {
 };
 
 const PROJECT_COLUMNS =
-  "id, path_id, lesson_id, slug, title, summary, project_type, level, estimated_hours, required_for_completion, max_submissions, sort_order";
+  "id, path_id, lesson_id, slug, title, summary, project_type, level, estimated_hours, estimated_hours_max, required_for_completion, max_submissions, sort_order";
 
 type ProjectRowLite = {
   id: string; path_id: string; lesson_id: string | null; slug: string; title: string; summary: string | null; project_type: ProjectType;
-  level: DifficultyLevel | null; estimated_hours: number | null; required_for_completion: boolean; max_submissions: number | null;
+  level: DifficultyLevel | null; estimated_hours: number | null; estimated_hours_max: number | null; required_for_completion: boolean; max_submissions: number | null;
 };
 
 type SubmissionRowLite = {
@@ -179,7 +190,7 @@ async function buildItems(viewer: Viewer, rows: ProjectRowLite[]): Promise<Proje
       submissions: subs.filter((s) => s.project_id === p.id).map(toSnapshot),
     });
     items.push({
-      id: p.id, slug: p.slug, title: p.title, summary: p.summary, type: p.project_type, level: p.level, estimatedHours: p.estimated_hours,
+      id: p.id, slug: p.slug, title: p.title, summary: p.summary, type: p.project_type, level: p.level, estimatedHours: p.estimated_hours, estimatedHoursMax: p.estimated_hours_max,
       required: p.required_for_completion, location: placed.location, lockedReason: status.state === "locked" ? placed.lockedReason : null, status,
     });
   }
@@ -232,7 +243,7 @@ export const getProjectDetail = cache(async (viewer: Viewer, slug: string): Prom
   const supabase = await createClient();
   const { data: p, error } = await supabase
     .from("projects")
-    .select(`${PROJECT_COLUMNS}, brief, learning_objectives, data_dictionary, insight_prompt, insight_required, insight_min_chars, pass_mark_percent, portfolio_eligible`)
+    .select(`${PROJECT_COLUMNS}, brief, learning_objectives, data_dictionary, insight_prompt, insight_required, insight_min_chars, pass_mark_percent, portfolio_eligible, recommendations_prompt, recommendations_required, recommendations_min_chars, declaration_text, dataset_version`)
     .eq("slug", slug)
     .eq("status", "published")
     .order("sort_order")
@@ -241,33 +252,36 @@ export const getProjectDetail = cache(async (viewer: Viewer, slug: string): Prom
   if (error) throw new DataAccessError("the project", error);
   if (!p) return null;
 
-  const [items, reqs, dels, crit, subs] = await Promise.all([
+  const [items, reqs, dels, crit, subs, critical] = await Promise.all([
     buildItems(viewer, [p as ProjectRowLite]),
     supabase.from("project_requirements").select("id, section, title, description, is_required, criterion_id, sort_order").eq("project_id", p.id).order("sort_order"),
     supabase.from("project_deliverables").select("id, key, title, description, is_required, allowed_extensions, max_size_bytes, max_files, sort_order").eq("project_id", p.id).order("sort_order"),
     supabase.from("project_rubric_criteria").select("id, title, description, max_points, min_points, sort_order").eq("project_id", p.id).order("sort_order"),
     supabase
       .from("project_submissions")
-      .select("id, project_id, status, submission_number, submitted_at, reviewed_at, score_percent, created_at, updated_at, notes, insight_summary, reflection, feedback, strengths, improvements, next_steps, points_awarded, points_available")
+      .select("id, project_id, status, submission_number, submitted_at, reviewed_at, score_percent, created_at, updated_at, notes, insight_summary, recommendations, dataset_version, declaration_accepted_at, reflection, feedback, strengths, improvements, next_steps, points_awarded, points_available")
       .eq("user_id", viewer.id)
       .eq("project_id", p.id)
       .neq("status", "withdrawn")
       .order("created_at", { ascending: false }),
+    supabase.from("project_critical_requirements").select("id, title, description, sort_order").eq("project_id", p.id).order("sort_order"),
   ]);
   const item = items[0];
   if (!item) return null;
-  for (const [label, r] of [["requirements", reqs], ["deliverables", dels], ["rubric", crit], ["submissions", subs]] as const) {
+  for (const [label, r] of [["requirements", reqs], ["deliverables", dels], ["rubric", crit], ["submissions", subs], ["critical requirements", critical]] as const) {
     if (r.error) throw new DataAccessError(`the project ${label}`, r.error);
   }
   const subRows = subs.data ?? [];
   const ids = subRows.map((s) => s.id);
-  const [files, scores] = ids.length
+  const [files, scores, checks] = ids.length
     ? await Promise.all([
         supabase.from("project_submission_files").select("id, submission_id, deliverable_id, original_filename, extension, size_bytes, declared_size, upload_status, uploaded_at, scan_status, created_at").in("submission_id", ids).order("created_at"),
         supabase.from("project_review_scores").select("submission_id, criterion_id, criterion_title, points, max_points, feedback, sort_order").in("submission_id", ids).order("sort_order"),
+        supabase.from("project_review_checks").select("submission_id, requirement_id, requirement_title, met, sort_order").in("submission_id", ids).order("sort_order"),
       ])
-    : [{ data: [], error: null }, { data: [], error: null }];
+    : [{ data: [], error: null }, { data: [], error: null }, { data: [], error: null }];
   if (files.error) throw new DataAccessError("your submitted files", files.error);
+  if (checks.error) throw new DataAccessError("your review checks", checks.error);
   if (scores.error) throw new DataAccessError("your review scores", scores.error);
 
   const resources = item.location && item.status.state !== "locked" ? await getLessonResources(item.location.lessonId) : [];
@@ -281,6 +295,12 @@ export const getProjectDetail = cache(async (viewer: Viewer, slug: string): Prom
     insightPrompt: p.insight_prompt,
     insightRequired: p.insight_required,
     insightMinChars: p.insight_min_chars,
+    recommendations: p.recommendations_required || p.recommendations_prompt
+      ? { prompt: p.recommendations_prompt, required: p.recommendations_required, minChars: p.recommendations_min_chars }
+      : null,
+    declarationText: p.declaration_text,
+    datasetVersion: p.dataset_version,
+    criticalRequirements: (critical.data ?? []).map((c) => ({ id: c.id, title: c.title, description: c.description })),
     passMark: p.pass_mark_percent,
     maxSubmissions: p.max_submissions,
     portfolioEligible: p.portfolio_eligible,
@@ -292,13 +312,15 @@ export const getProjectDetail = cache(async (viewer: Viewer, slug: string): Prom
     resources,
     submissions: subRows.map((s) => ({
       ...toSnapshot(s),
-      notes: s.notes, insightSummary: s.insight_summary, reflection: s.reflection, feedback: s.feedback, strengths: s.strengths,
+      notes: s.notes, insightSummary: s.insight_summary, recommendations: s.recommendations, datasetVersion: s.dataset_version,
+      declarationAcceptedAt: s.declaration_accepted_at, reflection: s.reflection, feedback: s.feedback, strengths: s.strengths,
       improvements: s.improvements, nextSteps: s.next_steps, pointsAwarded: s.points_awarded, pointsAvailable: s.points_available, updatedAt: s.updated_at,
       files: (files.data ?? []).filter((f) => f.submission_id === s.id).map((f) => ({
         id: f.id, deliverableId: f.deliverable_id, name: f.original_filename, extension: f.extension, sizeBytes: f.size_bytes == null ? null : Number(f.size_bytes),
         declaredSize: Number(f.declared_size), uploaded: f.upload_status === "uploaded", uploadedAt: f.uploaded_at, scanStatus: f.scan_status,
       })),
       scores: (scores.data ?? []).filter((x) => x.submission_id === s.id).map((x) => ({ criterionId: x.criterion_id, title: x.criterion_title, points: x.points, maxPoints: x.max_points, feedback: x.feedback })),
+      checks: (checks.data ?? []).filter((x) => x.submission_id === s.id).map((x) => ({ requirementId: x.requirement_id, title: x.requirement_title, met: x.met })),
     })),
   };
 });

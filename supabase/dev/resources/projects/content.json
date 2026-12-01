@@ -47,6 +47,78 @@
    "format": "csv",
    "mime": "text/csv",
    "sort": 3
+  },
+  {
+   "local": "supabase/dev/resources/projects/mzansi-commerce/sales.csv",
+   "path": "data-analyst/capstone/mzansi-commerce-capstone-v1/sales.csv",
+   "size": 1306620,
+   "sha256": "e7182db6ea5b0faf09336bcbac27b7fd7d54e4d899fc340d0761ca7541089075",
+   "lesson": "mzansi-commerce-capstone",
+   "title": "Mzansi Commerce: sales.csv",
+   "description": "Sales transactions, Jan–Dec 2025. 15 036 rows. Synthetic data.",
+   "format": "csv",
+   "mime": "text/csv",
+   "sort": 1
+  },
+  {
+   "local": "supabase/dev/resources/projects/mzansi-commerce/customers.csv",
+   "path": "data-analyst/capstone/mzansi-commerce-capstone-v1/customers.csv",
+   "size": 147037,
+   "sha256": "0bdce65654f5d6900b618cc62dfc22ff5675ae7e9fa6b6d7cf5870ad2d3ec922",
+   "lesson": "mzansi-commerce-capstone",
+   "title": "Mzansi Commerce: customers.csv",
+   "description": "Customers (anonymised, no personal details). 3 200 rows. Synthetic data.",
+   "format": "csv",
+   "mime": "text/csv",
+   "sort": 2
+  },
+  {
+   "local": "supabase/dev/resources/projects/mzansi-commerce/products.csv",
+   "path": "data-analyst/capstone/mzansi-commerce-capstone-v1/products.csv",
+   "size": 2900,
+   "sha256": "9efc241fbf7e84977335ea132650834744ce2b9c829bec550a07a3738d7d7d03",
+   "lesson": "mzansi-commerce-capstone",
+   "title": "Mzansi Commerce: products.csv",
+   "description": "Product catalogue. 40 rows. Synthetic data.",
+   "format": "csv",
+   "mime": "text/csv",
+   "sort": 3
+  },
+  {
+   "local": "supabase/dev/resources/projects/mzansi-commerce/branches.csv",
+   "path": "data-analyst/capstone/mzansi-commerce-capstone-v1/branches.csv",
+   "size": 1031,
+   "sha256": "c9a74a72aa6170aa2a5a991969d113b1babefbb69614b4ec62fe452dca21e657",
+   "lesson": "mzansi-commerce-capstone",
+   "title": "Mzansi Commerce: branches.csv",
+   "description": "Branches and the online fulfilment centre. 14 rows. Synthetic data.",
+   "format": "csv",
+   "mime": "text/csv",
+   "sort": 4
+  },
+  {
+   "local": "supabase/dev/resources/projects/mzansi-commerce/returns.csv",
+   "path": "data-analyst/capstone/mzansi-commerce-capstone-v1/returns.csv",
+   "size": 49509,
+   "sha256": "8f3c4822040f9da4ca70aee4d9df3d3d2784f83f71c517561da0b0df5aaa1ad3",
+   "lesson": "mzansi-commerce-capstone",
+   "title": "Mzansi Commerce: returns.csv",
+   "description": "Product returns. 1 015 rows. Synthetic data.",
+   "format": "csv",
+   "mime": "text/csv",
+   "sort": 5
+  },
+  {
+   "local": "supabase/dev/resources/projects/mzansi-commerce/mzansi-commerce-v1.sqlite",
+   "path": "data-analyst/capstone/mzansi-commerce-capstone-v1/mzansi-commerce-v1.sqlite",
+   "size": 1363968,
+   "sha256": "c7933d0862d1443f9b7910ab69925bdea737bc7c54f3c761b9f0539c8b199be1",
+   "lesson": "mzansi-commerce-capstone",
+   "title": "Mzansi Commerce: SQLite database",
+   "description": "The same five tables as a SQLite database for your SQL analysis. Open it in a SQLite tool such as DB Browser for SQLite. Raw data: not cleaned.",
+   "format": "dataset",
+   "mime": "application/vnd.sqlite3",
+   "sort": 6
   }
  ],
  "dictionaries": {
@@ -269,10 +341,244 @@
     "type": "Text",
     "description": "Inland or Coastal operations region."
    }
+  ],
+  "mzansi-commerce-capstone": [
+   {
+    "file": "sales.csv",
+    "column": "sale_id",
+    "type": "Text",
+    "description": "Identifier of a sales line.",
+    "key": "Primary key"
+   },
+   {
+    "file": "sales.csv",
+    "column": "transaction_date",
+    "type": "Date (yyyy-mm-dd)",
+    "description": "Date of the sale (1 Jan – 31 Dec 2025)."
+   },
+   {
+    "file": "sales.csv",
+    "column": "customer_id",
+    "type": "Text",
+    "description": "Customer who bought, if known.",
+    "key": "→ customers.customer_id"
+   },
+   {
+    "file": "sales.csv",
+    "column": "product_id",
+    "type": "Text",
+    "description": "Product sold.",
+    "key": "→ products.product_id"
+   },
+   {
+    "file": "sales.csv",
+    "column": "branch_id",
+    "type": "Text",
+    "description": "Branch that made the sale (online orders: the online fulfilment centre).",
+    "key": "→ branches.branch_id"
+   },
+   {
+    "file": "sales.csv",
+    "column": "sales_channel",
+    "type": "Text",
+    "description": "Branch or Online."
+   },
+   {
+    "file": "sales.csv",
+    "column": "quantity",
+    "type": "Whole number",
+    "description": "Units sold."
+   },
+   {
+    "file": "sales.csv",
+    "column": "unit_price",
+    "type": "Decimal (ZAR)",
+    "description": "Selling price per unit, VAT inclusive."
+   },
+   {
+    "file": "sales.csv",
+    "column": "discount_amount",
+    "type": "Decimal (ZAR)",
+    "description": "Total discount on the line."
+   },
+   {
+    "file": "sales.csv",
+    "column": "gross_sales",
+    "type": "Decimal (ZAR)",
+    "description": "quantity × unit_price."
+   },
+   {
+    "file": "sales.csv",
+    "column": "net_sales",
+    "type": "Decimal (ZAR)",
+    "description": "gross_sales − discount_amount."
+   },
+   {
+    "file": "sales.csv",
+    "column": "cost_amount",
+    "type": "Decimal (ZAR)",
+    "description": "quantity × the product's unit cost."
+   },
+   {
+    "file": "sales.csv",
+    "column": "payment_method",
+    "type": "Text",
+    "description": "How the customer paid."
+   },
+   {
+    "file": "customers.csv",
+    "column": "customer_id",
+    "type": "Text",
+    "description": "Anonymised customer identifier (no personal details).",
+    "key": "Primary key"
+   },
+   {
+    "file": "customers.csv",
+    "column": "customer_segment",
+    "type": "Text",
+    "description": "Value, Regular or Premium."
+   },
+   {
+    "file": "customers.csv",
+    "column": "province",
+    "type": "Text",
+    "description": "Customer's home province."
+   },
+   {
+    "file": "customers.csv",
+    "column": "signup_date",
+    "type": "Date (yyyy-mm-dd)",
+    "description": "When the customer joined the loyalty programme."
+   },
+   {
+    "file": "customers.csv",
+    "column": "acquisition_channel",
+    "type": "Text",
+    "description": "How the customer first found Mzansi Commerce."
+   },
+   {
+    "file": "products.csv",
+    "column": "product_id",
+    "type": "Text",
+    "description": "Product identifier.",
+    "key": "Primary key"
+   },
+   {
+    "file": "products.csv",
+    "column": "product_name",
+    "type": "Text",
+    "description": "Product description."
+   },
+   {
+    "file": "products.csv",
+    "column": "category",
+    "type": "Text",
+    "description": "Product category."
+   },
+   {
+    "file": "products.csv",
+    "column": "subcategory",
+    "type": "Text",
+    "description": "Product subcategory."
+   },
+   {
+    "file": "products.csv",
+    "column": "supplier_category",
+    "type": "Text",
+    "description": "Local or Imported supply."
+   },
+   {
+    "file": "products.csv",
+    "column": "unit_cost",
+    "type": "Decimal (ZAR)",
+    "description": "Cost to Mzansi Commerce per unit."
+   },
+   {
+    "file": "products.csv",
+    "column": "standard_price",
+    "type": "Decimal (ZAR)",
+    "description": "Standard selling price per unit."
+   },
+   {
+    "file": "branches.csv",
+    "column": "branch_id",
+    "type": "Text",
+    "description": "Branch identifier.",
+    "key": "Primary key"
+   },
+   {
+    "file": "branches.csv",
+    "column": "branch_name",
+    "type": "Text",
+    "description": "Branch name."
+   },
+   {
+    "file": "branches.csv",
+    "column": "province",
+    "type": "Text",
+    "description": "Province the branch is in."
+   },
+   {
+    "file": "branches.csv",
+    "column": "region",
+    "type": "Text",
+    "description": "Management region."
+   },
+   {
+    "file": "branches.csv",
+    "column": "opening_date",
+    "type": "Date (yyyy-mm-dd)",
+    "description": "Date the branch opened."
+   },
+   {
+    "file": "branches.csv",
+    "column": "branch_type",
+    "type": "Text",
+    "description": "Flagship, Standard, Express or Online."
+   },
+   {
+    "file": "returns.csv",
+    "column": "return_id",
+    "type": "Text",
+    "description": "Return identifier.",
+    "key": "Primary key"
+   },
+   {
+    "file": "returns.csv",
+    "column": "sale_id",
+    "type": "Text",
+    "description": "The sales line being returned.",
+    "key": "→ sales.sale_id"
+   },
+   {
+    "file": "returns.csv",
+    "column": "return_date",
+    "type": "Date (yyyy-mm-dd)",
+    "description": "Date the return was processed."
+   },
+   {
+    "file": "returns.csv",
+    "column": "quantity_returned",
+    "type": "Whole number",
+    "description": "Units returned."
+   },
+   {
+    "file": "returns.csv",
+    "column": "return_reason",
+    "type": "Text",
+    "description": "Reason captured at the return desk."
+   },
+   {
+    "file": "returns.csv",
+    "column": "refund_amount",
+    "type": "Decimal (ZAR)",
+    "description": "Amount refunded to the customer."
+   }
   ]
  },
  "guides": {
   "mzansi-retail-sales-analysis": "REVIEWER GUIDE: Mzansi Retail Sales Analysis (admin only, never shown to learners)\n\nDataset: mzansi-retail-sales-2025.xlsx, sheet \"Transactions\", 3224 rows including 24 exact duplicates.\n\nIntentional data-quality issues (approximate counts):\n- Exact duplicate rows (same transaction_id and values): 24. IDs: MZ-100111, MZ-100152, MZ-100275, MZ-100394, MZ-100396, MZ-100441, MZ-100616, MZ-100806, MZ-101168, MZ-101223, MZ-101680, MZ-101768, MZ-101980, MZ-102026, MZ-102197, MZ-102198, MZ-102252, MZ-102345, MZ-102378, MZ-102476, MZ-102715, MZ-102950, MZ-102970, MZ-103143.\n- Category capitalisation variants (e.g. \"electronics\", \"HEALTH & BEAUTY\"): 197 rows.\n- Leading/trailing spaces in category or product_name: 106 rows (TRIM fixes them).\n- Branch name variants that map to the same branch_id (e.g. \"Sandton\", \"MZANSI SANDTON\", \"Mzansi PMB\"): 178 rows. branch_id is always correct, so it is the reliable key.\n- Dates stored as text instead of real dates (\"dd/mm/yyyy\" or \"yyyy/mm/dd\"): 131 rows.\n- Blank customer_segment: 88 rows; blank payment_method: 46 rows. Non-critical: should be labelled (e.g. \"Unknown\") or excluded from those breakdowns, not deleted, since revenue is valid.\n\nReference results after cleaning (duplicates removed):\n- Total revenue: R 1 930 937; transactions: 3200; average transaction value: R 603.\n- Revenue by branch:\n- Mzansi Sandton: R 378 537\n- Mzansi Cape Town CBD: R 266 823\n- Mzansi Soweto: R 245 229\n- Mzansi Pretoria East: R 234 692\n- Mzansi Durban Central: R 219 577\n- Mzansi Pietermaritzburg: R 157 159\n- Mzansi Gqeberha: R 147 173\n- Mzansi Stellenbosch: R 118 293\n- Mzansi Bloemfontein: R 87 849\n- Mzansi Polokwane: R 75 606\n- Revenue by province:\n- Gauteng: R 858 458\n- Western Cape: R 385 116\n- KwaZulu-Natal: R 376 735\n- Eastern Cape: R 147 173\n- Free State: R 87 849\n- Limpopo: R 75 606\n- Revenue by category:\n- Electronics: R 715 831\n- Home & Kitchen: R 348 628\n- Clothing: R 312 341\n- Groceries: R 271 319\n- Health & Beauty: R 183 485\n- Stationery: R 99 335\n- Monthly revenue:\n- 2025-01: R 137 156\n- 2025-02: R 124 663\n- 2025-03: R 135 733\n- 2025-04: R 139 926\n- 2025-05: R 146 823\n- 2025-06: R 155 367\n- 2025-07: R 146 263\n- 2025-08: R 147 067\n- 2025-09: R 195 638\n- 2025-10: R 165 000\n- 2025-11: R 182 692\n- 2025-12: R 254 607\n- Top 5 products by revenue:\n- Smartphone A12: R 194 894\n- Bluetooth Speaker: R 132 378\n- 32-inch LED TV: R 125 569\n- Power Bank 20000mAh: R 115 918\n- Wireless Earbuds: R 96 520\n\nPatterns a strong submission may surface:\n- Strong December peak (festive season) and a soft January–February.\n- Mzansi Polokwane drops sharply in H2 (R 53 966 in Jan–Jun vs R 21 641 in Jul–Dec).\n- Mzansi Soweto discounts far more heavily than other branches (up to 20%), which lowers revenue per unit.\n- Electronics drives revenue despite fewer units; Groceries drive volume.\n\nSmall differences (a few rand, or a duplicate missed) are fine if the method is sound. Totals that include the duplicates are about 24 transactions too high.",
-  "ubuntu-logistics-operations-dashboard": "REVIEWER GUIDE: Ubuntu Logistics Operations Dashboard (admin only, never shown to learners)\n\nFiles: shipments.csv (4800 rows), customers.csv (120 rows), branches.csv (10 rows). Model: shipments is the fact table; customers and branches are dimensions (one-to-many on customer_id and branch_id). A date table is a plus.\n\nIntentional data-quality points:\n- status capitalisation varies (\"delivered\", \"DELIVERED\"): 172 rows. Should be standardised before counting.\n- origin_province has trailing spaces: 113 rows (Trim in Power Query).\n- weight_kg blank: 53 rows. Revenue is still valid; blanks should not become 0 in weight averages.\n- industry blank for 6 customers (label as \"Unknown\" or similar).\n- actual_delivery_date is blank for In Transit (111) and Cancelled (81) shipments. These must be excluded from delivery-time and late calculations, not treated as late. Returned: 46.\n\nReference values (revenue includes all statuses; delivery metrics use Delivered shipments only):\n- Total shipments: 4800; total revenue: R 31 882 601; revenue per shipment: R 6 642.\n- Delivered: 4562; late deliveries (actual > expected): 546; late %: 12.0%; on-time %: 88.0%.\n- Average delivery time (actual − shipment date, delivered): 4.60 days.\n- Late % by service: Express 6.1%, Standard 12.3%, Economy 16.5%.\n- By branch (shipments / revenue / late %):\n- Johannesburg Hub: 946 / R 5 725 531 / 7.0%\n- Pretoria Depot: 573 / R 4 050 332 / 7.1%\n- Durban Port Hub: 737 / R 4 920 526 / 12.7%\n- Richards Bay Depot: 282 / R 1 913 808 / 12.2%\n- Cape Town Hub: 701 / R 4 662 004 / 10.5%\n- George Depot: 257 / R 1 943 399 / 12.0%\n- Gqeberha Depot: 374 / R 2 573 744 / 25.8%\n- Bloemfontein Depot: 336 / R 2 183 935 / 15.6%\n- Polokwane Depot: 307 / R 2 030 163 / 14.7%\n- Mbombela Depot: 287 / R 1 879 160 / 13.9%\n- Top 5 customers by revenue:\n- Karoo Engineering (Pty) Ltd: R 1 802 328\n- Highveld Electronics (Pty) Ltd: R 1 711 786\n- Impala Hardware (Pty) Ltd: R 1 536 293\n- Zenzele Retailers (Pty) Ltd: R 1 510 531\n- Impala Pharma (Pty) Ltd: R 1 504 059\n\nPatterns a strong submission may surface:\n- Gqeberha Depot has a far higher late-delivery rate than every other branch.\n- Late deliveries rise in November–December as volumes peak.\n- Express is the most reliable service; Economy the least.\n- A small number of Key Account customers generate a large share of revenue.\n\nAccept reasonable alternative definitions if the learner states them (e.g. counting Returned as delivered). Treating blank delivery dates as late, or as 0 days, is an error."
+  "ubuntu-logistics-operations-dashboard": "REVIEWER GUIDE: Ubuntu Logistics Operations Dashboard (admin only, never shown to learners)\n\nFiles: shipments.csv (4800 rows), customers.csv (120 rows), branches.csv (10 rows). Model: shipments is the fact table; customers and branches are dimensions (one-to-many on customer_id and branch_id). A date table is a plus.\n\nIntentional data-quality points:\n- status capitalisation varies (\"delivered\", \"DELIVERED\"): 172 rows. Should be standardised before counting.\n- origin_province has trailing spaces: 113 rows (Trim in Power Query).\n- weight_kg blank: 53 rows. Revenue is still valid; blanks should not become 0 in weight averages.\n- industry blank for 6 customers (label as \"Unknown\" or similar).\n- actual_delivery_date is blank for In Transit (111) and Cancelled (81) shipments. These must be excluded from delivery-time and late calculations, not treated as late. Returned: 46.\n\nReference values (revenue includes all statuses; delivery metrics use Delivered shipments only):\n- Total shipments: 4800; total revenue: R 31 882 601; revenue per shipment: R 6 642.\n- Delivered: 4562; late deliveries (actual > expected): 546; late %: 12.0%; on-time %: 88.0%.\n- Average delivery time (actual − shipment date, delivered): 4.60 days.\n- Late % by service: Express 6.1%, Standard 12.3%, Economy 16.5%.\n- By branch (shipments / revenue / late %):\n- Johannesburg Hub: 946 / R 5 725 531 / 7.0%\n- Pretoria Depot: 573 / R 4 050 332 / 7.1%\n- Durban Port Hub: 737 / R 4 920 526 / 12.7%\n- Richards Bay Depot: 282 / R 1 913 808 / 12.2%\n- Cape Town Hub: 701 / R 4 662 004 / 10.5%\n- George Depot: 257 / R 1 943 399 / 12.0%\n- Gqeberha Depot: 374 / R 2 573 744 / 25.8%\n- Bloemfontein Depot: 336 / R 2 183 935 / 15.6%\n- Polokwane Depot: 307 / R 2 030 163 / 14.7%\n- Mbombela Depot: 287 / R 1 879 160 / 13.9%\n- Top 5 customers by revenue:\n- Karoo Engineering (Pty) Ltd: R 1 802 328\n- Highveld Electronics (Pty) Ltd: R 1 711 786\n- Impala Hardware (Pty) Ltd: R 1 536 293\n- Zenzele Retailers (Pty) Ltd: R 1 510 531\n- Impala Pharma (Pty) Ltd: R 1 504 059\n\nPatterns a strong submission may surface:\n- Gqeberha Depot has a far higher late-delivery rate than every other branch.\n- Late deliveries rise in November–December as volumes peak.\n- Express is the most reliable service; Economy the least.\n- A small number of Key Account customers generate a large share of revenue.\n\nAccept reasonable alternative definitions if the learner states them (e.g. counting Returned as delivered). Treating blank delivery dates as late, or as 0 days, is an error.",
+  "mzansi-commerce-capstone": "REVIEWER GUIDE: Data Analyst Capstone, Mzansi Commerce (mzansi-commerce-capstone-v1). Admin only; never shown to learners.\n\nThere is no single correct dashboard or answer. Reward accurate, evidence-based analysis, sound method and clear communication. Learners may surface other valid findings; the patterns below are what the data was designed to contain.\n\nFILES: sales.csv (15036 rows incl. 36 duplicates), customers.csv (3200), products.csv (40), branches.csv (14), returns.csv (1015); also mzansi-commerce-v1.sqlite (same raw data). Period: 1 Jan – 31 Dec 2025. Financials reconcile: gross = qty × unit_price, net = gross − discount, cost = qty × unit_cost, refund = net / qty × qty returned.\n\nINTENTIONAL DATA-QUALITY ISSUES\n- 36 exact duplicate sales rows (double-loaded batch): S000812, S001183, S002255, S002432, S002437, S004317, S004626, S004946, S005022, S005539, S005585, S005722, …\n- sales_channel label variants (online, ONLINE, Web, \"Online \", branch, In-store, BRANCH): 757 rows. Map to Online / Branch.\n- Blank customer_id on 490 branch cash sales (walk-in customers). Valid sales: keep them for revenue, exclude only from customer-level analysis.\n- Blank payment_method: 140 rows.\n- Product category variants: P205 \"home & living\", P304 \"FASHION\", P405 \"Beauty and Health\".\n- Trailing spaces in branch_name for 2 branches (BR04, BR11).\n- customers.csv: province in capitals for 50 rows; blank acquisition_channel for 82.\n- returns.csv needs validation against sales: 9 returns point to sale_ids that don't exist; 6 return more units than were sold; 5 are dated before their sale.\n\nREFERENCE FIGURES (clean data: duplicates removed, labels standardised)\n- Net sales R 22 590 309 (gross R 23 136 307); cost R 16 080 393; gross profit R 6 509 916 (28.8% margin); 15000 transactions; average transaction value R 1 506.\n- Returns: 1015 returns, refunds R 1 405 912; unit return rate 5.3%.\n- Net sales by month:\n- 2025-01: R 1 247 825\n- 2025-02: R 1 385 773\n- 2025-03: R 1 675 927\n- 2025-04: R 1 713 330\n- 2025-05: R 1 613 627\n- 2025-06: R 1 561 660\n- 2025-07: R 1 682 757\n- 2025-08: R 1 792 813\n- 2025-09: R 1 632 278\n- 2025-10: R 1 856 405\n- 2025-11: R 3 227 541\n- 2025-12: R 3 200 374\n- Net sales by region:\n- Coastal: R 8 212 192\n- Online: R 6 874 616\n- Gauteng & North: R 6 530 845\n- Central: R 972 656\n- Category net sales / gross margin / unit return rate:\n- Electronics: R 13 321 012 / 14.6% / 8.5%\n- Fashion: R 3 277 053 / 53.9% / 12.3%\n- Home & Living: R 2 984 566 / 52.8% / 2.0%\n- Sports & Outdoor: R 1 319 009 / 39.4% / 2.9%\n- Beauty & Health: R 1 214 001 / 51.2% / 2.4%\n- Groceries: R 474 669 / 16.6% / 0.7%\n- Online share of net sales by quarter: Q1 17.7%, Q2 23.9%, Q3 29.8%, Q4 41.2%.\n- Customer segments (net sales / average sale / customers): Value R 10 627 791 / R 1 434 / 1584; Regular R 7 256 150 / R 1 405 / 1111; Premium R 4 706 369 / R 1 942 / 505.\n- Top 5 products by net sales:\n- Volta X5 Smartphone: R 2 655 719\n- Kopano 14\" Laptop: R 2 610 160\n- Vista 55\" Smart TV: R 1 690 012\n- Volta Lite Smartphone: R 1 592 537\n- Vista 43\" Smart TV: R 1 559 740\n- Weakest products: Biltong Snack Pack (R 107 427), Mzansi Rooibos Tea (80) (R 77 110), Chakalaka Gift Hamper (R 59 993).\n\nDESIGNED PATTERNS (broad themes a strong submission may surface)\n- Seasonality: weak January, Black Friday spike (24–30 Nov) and a December peak.\n- Online grows steadily all year and dominates Black Friday (deeper online discounts).\n- Western Cape branches grow through the year (H1 R 1 677 061 → H2 R 2 564 348); Eastern Cape branches fall away in H2 (H1 R 885 219 → H2 R 570 099).\n- Mbombela (BR13) opened on 2 May 2025: no sales before then. Fair comparisons should account for it.\n- Electronics brings the most revenue at the thinnest margin; Home & Living has the best margins.\n- Fashion has the highest return rate (mostly \"Wrong size\"); online orders are returned more often than branch sales.\n- Pulse Wireless Earbuds (P103): 22.9% (345 of 1508) of units returned, mostly \"Defective\": a product-quality issue.\n- Premium customers are a minority but have much larger baskets; online customers come mainly from Social Media and Search.\n\nCOMMON ERRORS TO WATCH FOR\n- Totals that include the duplicates (about 36 transactions too many).\n- Counting Online and online/Web as different channels.\n- Return rates computed from returns that don't match a sale, or above 100% for a product.\n- Comparing Mbombela's full-year total with branches open all year without noting it.\n- Recommendations with no link to a finding."
  }
 }

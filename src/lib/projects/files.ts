@@ -44,3 +44,20 @@ export function matchesSignature(firstBytes: Uint8Array, magicHex: string): bool
   if (firstBytes.length < expected.length) return false;
   return expected.every((b, i) => firstBytes[i] === b);
 }
+
+/**
+ * True when the bytes look like a plain UTF-8 text file (e.g. a .sql script): valid UTF-8 and
+ * no NUL or other binary control characters. A partial multi-byte character at the very end
+ * (the sample may be cut mid-character) is allowed.
+ */
+export function isPlainText(bytes: Uint8Array): boolean {
+  if (!bytes.length) return false;
+  if (bytes.some((b) => b === 0 || (b < 0x20 && b !== 0x09 && b !== 0x0a && b !== 0x0d && b !== 0x0c))) return false;
+  try {
+    // stream: true tolerates only an incomplete final character; any invalid byte still throws.
+    new TextDecoder("utf-8", { fatal: true }).decode(bytes, { stream: true });
+    return true;
+  } catch {
+    return false;
+  }
+}

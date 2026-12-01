@@ -5,7 +5,7 @@ import { useActionState, useState } from "react";
 import { SubmitButton } from "@/components/ui/submit-button";
 import { outcomeProblem, scorePreview, type ReviewOutcome } from "@/lib/projects/review";
 import { submitReviewAction, type ReviewFormState } from "@/server/projects/review-actions";
-import type { RubricCriterion } from "@/server/projects/service";
+import type { CriticalRequirement, RubricCriterion } from "@/server/projects/service";
 
 const OUTCOMES: { value: ReviewOutcome; label: string; help: string }[] = [
   { value: "passed", label: "Passed", help: "The project meets the requirements. Completes the project lesson." },
@@ -14,14 +14,21 @@ const OUTCOMES: { value: ReviewOutcome; label: string; help: string }[] = [
 ];
 
 /** Rubric scoring + outcome. Shows the calculated score; the database recalculates and enforces it. */
-export function ReviewForm({ submissionId, expectedUpdatedAt, rubric, passMark }: { submissionId: string; expectedUpdatedAt: string; rubric: RubricCriterion[]; passMark: number }) {
+export function ReviewForm({
+  submissionId, expectedUpdatedAt, rubric, passMark, criticalRequirements = [],
+}: { submissionId: string; expectedUpdatedAt: string; rubric: RubricCriterion[]; passMark: number; criticalRequirements?: CriticalRequirement[] }) {
   const [state, action] = useActionState<ReviewFormState, FormData>(submitReviewAction, { status: "idle" });
   const [points, setPoints] = useState<Record<string, number | null>>({});
   const [outcome, setOutcome] = useState<ReviewOutcome | null>(null);
   const [feedback, setFeedback] = useState("");
   const [nextSteps, setNextSteps] = useState("");
+  const [met, setMet] = useState<Record<string, boolean>>({});
   const preview = scorePreview(rubric.map((c) => ({ id: c.id, title: c.title, maxPoints: c.maxPoints, minPoints: c.minPoints })), points, passMark);
-  const problem = outcome ? outcomeProblem(outcome, preview, passMark, feedback + nextSteps) : "Choose an outcome.";
+  const unmet = criticalRequirements.filter((c) => !met[c.id]);
+  const problem = outcome
+    ? (outcomeProblem(outcome, preview, passMark, feedback + nextSteps) ??
+      (outcome === "passed" && unmet.length ? `A pass needs every critical requirement confirmed. Not confirmed: ${unmet.map((c) => c.title).join("; ")}.` : null))
+    : "Choose an outcome.";
 
   return (
     <form action={action} className="grid gap-6">
@@ -72,6 +79,19 @@ export function ReviewForm({ submissionId, expectedUpdatedAt, rubric, passMark }
         </p>
       </fieldset>
 
+      {criticalRequirements.length > 0 && (
+        <fieldset className="grid gap-2">
+          <legend className="mb-2 text-lg font-semibold">Critical requirements</legend>
+          <p className="m-0 text-sm text-muted">Tick each requirement the submission meets. A pass needs all of them, whatever the score. Unticked ones are recorded as not met.</p>
+          {criticalRequirements.map((c) => (
+            <label key={c.id} className="option flex items-start gap-3">
+              <input type="checkbox" name="check" value={c.id} checked={!!met[c.id]} onChange={(e) => setMet((m) => ({ ...m, [c.id]: e.target.checked }))} className="mt-1" />
+              <span><b>{c.title}</b>{c.description && <span className="block text-sm text-muted">{c.description}</span>}</span>
+            </label>
+          ))}
+        </fieldset>
+      )}
+
       <div className="grid gap-4">
         <div className="field">
           <label htmlFor="feedback">Overall feedback</label>
@@ -86,7 +106,7 @@ export function ReviewForm({ submissionId, expectedUpdatedAt, rubric, passMark }
           <textarea id="improvements" name="improvements" className="input" rows={3} maxLength={5000} />
         </div>
         <div className="field">
-          <label htmlFor="nextSteps">Recommended next steps</label>
+          <label htmlFor="nextSteps">Required changes / next steps</label>
           <textarea id="nextSteps" name="nextSteps" className="input" rows={3} maxLength={5000} value={nextSteps} onChange={(e) => setNextSteps(e.target.value)} />
         </div>
       </div>

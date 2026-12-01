@@ -15,7 +15,7 @@ import { assertAdmin, AuthorizationError } from "@/server/auth/session";
 
 export type ReviewFormState = { status: "idle" } | { status: "error"; message: string; conflict?: boolean };
 
-const KNOWN = ["isn't under review", "changed since you opened it", "whole-number score", "don't match this project's rubric", "A pass needs", "Explain what", "your own submission", "isn't waiting for review", "Only reviewers"];
+const KNOWN = ["critical requirement", "required deliverable", "isn't under review", "changed since you opened it", "whole-number score", "don't match this project's rubric", "A pass needs", "Explain what", "your own submission", "isn't waiting for review", "Only reviewers"];
 const friendly = (m: string | undefined, fallback: string) => (m && KNOWN.some((k) => m.includes(k)) ? m : fallback);
 
 async function guard(): Promise<string | null> {
@@ -48,6 +48,7 @@ const reviewInput = z.object({
   improvements: z.string().max(5000),
   nextSteps: z.string().max(5000),
   scores: z.array(z.object({ criterionId: z.uuid(), points: z.number().int().min(0).max(1000), feedback: z.string().max(2000) })).min(1).max(50),
+  checks: z.array(z.uuid()).max(50),
 });
 
 export async function submitReviewAction(_prev: ReviewFormState, formData: FormData): Promise<ReviewFormState> {
@@ -67,6 +68,7 @@ export async function submitReviewAction(_prev: ReviewFormState, formData: FormD
       points: formData.get(`points:${id}`) === "" ? NaN : Number(formData.get(`points:${id}`)),
       feedback: String(formData.get(`feedback:${id}`) ?? ""),
     })),
+    checks: formData.getAll("check").map(String),
   });
   if (!parsed.success) {
     const scoreIssue = parsed.error.issues.some((i) => i.path[0] === "scores");
@@ -83,6 +85,8 @@ export async function submitReviewAction(_prev: ReviewFormState, formData: FormD
     p_improvements: d.improvements,
     p_next_steps: d.nextSteps,
     p_expected_updated_at: d.expectedUpdatedAt,
+    // Only ticked requirements are sent; the database records the rest as not met.
+    p_checks: d.checks.map((id) => ({ requirement_id: id, met: true })),
   });
   if (error) {
     const conflict = error.message.includes("changed since") || error.message.includes("isn't under review");

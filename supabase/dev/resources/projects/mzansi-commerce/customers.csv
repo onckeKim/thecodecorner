@@ -1,0 +1,3201 @@
+customer_id,customer_segment,province,signup_date,acquisition_channel
+C00001,Premium,North West,2024-12-26,Social Media
+C00002,Premium,Gauteng,2021-04-07,Email
+C00003,Value,KwaZulu-Natal,2025-03-09,In-store
+C00004,Value,Western Cape,2024-08-13,In-store
+C00005,Value,Gauteng,2023-03-20,In-store
+C00006,Regular,Western Cape,2024-08-30,In-store
+C00007,Premium,Mpumalanga,2022-10-23,Referral
+C00008,Value,Gauteng,2025-02-05,Social Media
+C00009,Regular,Western Cape,2021-08-30,In-store
+C00010,Premium,Limpopo,2021-04-06,In-store
+C00011,Value,Mpumalanga,2021-02-06,Email
+C00012,Value,Limpopo,2025-09-16,Social Media
+C00013,Regular,Western Cape,2025-07-19,Search
+C00014,Value,Gauteng,2025-10-07,In-store
+C00015,Regular,KwaZulu-Natal,2025-03-28,Email
+C00016,Regular,Free State,2022-04-05,Email
+C00017,Premium,Eastern Cape,2023-11-06,In-store
+C00018,Regular,Eastern Cape,2025-10-23,Social Media
+C00019,Value,Gauteng,2022-10-19,Referral
+C00020,Regular,Western Cape,2023-10-11,
+C00021,Regular,KwaZulu-Natal,2021-07-08,Email
+C00022,Regular,Western Cape,2025-07-24,Email
+C00023,Premium,Gauteng,2025-04-23,In-store
+C00024,Premium,Western Cape,2025-03-26,In-store
+C00025,Regular,KwaZulu-Natal,2021-10-19,In-store
+C00026,Premium,KwaZulu-Natal,2021-06-18,Referral
+C00027,Value,KwaZulu-Natal,2023-11-27,In-store
+C00028,Value,Eastern Cape,2025-01-27,In-store
+C00029,Premium,Gauteng,2025-02-28,Social Media
+C00030,Value,KwaZulu-Natal,2023-09-07,Search
+C00031,Premium,Free State,2021-09-08,Social Media
+C00032,Premium,KwaZulu-Natal,2023-07-20,Referral
+C00033,Premium,Gauteng,2023-02-23,In-store
+C00034,Regular,Mpumalanga,2024-09-16,In-store
+C00035,Value,North West,2021-07-03,Search
+C00036,Regular,Western Cape,2023-08-11,Social Media
+C00037,Regular,Gauteng,2021-11-26,In-store
+C00038,Value,Western Cape,2023-06-06,Search
+C00039,Value,Limpopo,2022-06-02,In-store
+C00040,Value,Eastern Cape,2021-07-06,In-store
+C00041,Regular,KwaZulu-Natal,2021-03-26,Referral
+C00042,Premium,Gauteng,2023-03-06,In-store
+C00043,Regular,Gauteng,2025-10-20,In-store
+C00044,Premium,Gauteng,2023-01-31,In-store
+C00045,Value,KwaZulu-Natal,2022-04-27,In-store
+C00046,Regular,KwaZulu-Natal,2023-03-19,Social Media
+C00047,Regular,KwaZulu-Natal,2025-01-07,Email
+C00048,Value,Gauteng,2022-10-16,In-store
+C00049,Value,GAUTENG,2024-06-07,Social Media
+C00050,Regular,North West,2023-04-17,Social Media
+C00051,Regular,LIMPOPO,2023-10-15,Referral
+C00052,Value,KwaZulu-Natal,2024-09-04,In-store
+C00053,Value,KwaZulu-Natal,2021-03-22,In-store
+C00054,Premium,North West,2024-11-12,Search
+C00055,Premium,Western Cape,2022-05-28,Social Media
+C00056,Value,Northern Cape,2021-01-09,In-store
+C00057,Value,Western Cape,2025-03-26,In-store
+C00058,Regular,Western Cape,2021-08-07,In-store
+C00059,Value,Gauteng,2024-04-17,Social Media
+C00060,Value,Gauteng,2025-07-26,Email
+C00061,Regular,Gauteng,2025-10-12,In-store
+C00062,Regular,Gauteng,2021-05-25,Referral
+C00063,Regular,Eastern Cape,2023-05-14,Referral
+C00064,Value,KwaZulu-Natal,2025-11-01,Social Media
+C00065,Value,Gauteng,2023-12-15,Referral
+C00066,Premium,Western Cape,2022-06-11,Social Media
+C00067,Regular,KwaZulu-Natal,2022-06-25,In-store
+C00068,Regular,Free State,2022-08-05,Social Media
+C00069,Premium,Eastern Cape,2021-01-20,In-store
+C00070,Value,Gauteng,2022-07-01,Social Media
+C00071,Value,KwaZulu-Natal,2023-12-30,In-store
+C00072,Regular,Mpumalanga,2025-06-05,In-store
+C00073,Regular,Free State,2025-06-01,In-store
+C00074,Regular,Northern Cape,2023-03-05,In-store
+C00075,Value,KwaZulu-Natal,2021-02-25,Search
+C00076,Value,Gauteng,2023-09-28,Social Media
+C00077,Value,Gauteng,2021-11-02,Referral
+C00078,Regular,Gauteng,2025-11-01,In-store
+C00079,Premium,Gauteng,2021-12-27,Social Media
+C00080,Regular,KwaZulu-Natal,2023-02-22,In-store
+C00081,Value,KwaZulu-Natal,2022-04-16,In-store
+C00082,Value,Gauteng,2021-09-15,In-store
+C00083,Premium,Western Cape,2024-05-22,Referral
+C00084,Value,Limpopo,2025-09-20,Search
+C00085,Premium,KwaZulu-Natal,2024-05-07,In-store
+C00086,Regular,Western Cape,2024-10-21,Social Media
+C00087,Premium,Eastern Cape,2024-11-12,Search
+C00088,Value,Gauteng,2025-05-05,In-store
+C00089,Value,Northern Cape,2024-10-29,
+C00090,Regular,Gauteng,2021-11-28,Email
+C00091,Value,Eastern Cape,2022-03-29,In-store
+C00092,Regular,North West,2025-03-31,Social Media
+C00093,Value,Northern Cape,2022-09-10,In-store
+C00094,Premium,Free State,2025-10-24,In-store
+C00095,Value,Northern Cape,2025-09-13,Search
+C00096,Value,Gauteng,2022-01-29,Social Media
+C00097,Regular,Eastern Cape,2021-05-17,Referral
+C00098,Value,KwaZulu-Natal,2024-10-04,In-store
+C00099,Value,KwaZulu-Natal,2025-11-20,In-store
+C00100,Regular,Western Cape,2025-03-04,In-store
+C00101,Regular,Free State,2023-12-11,Referral
+C00102,Value,Eastern Cape,2021-11-22,In-store
+C00103,Regular,Gauteng,2023-11-22,Referral
+C00104,Value,Gauteng,2023-05-17,Referral
+C00105,Regular,Western Cape,2021-09-15,In-store
+C00106,Regular,Western Cape,2024-10-18,Referral
+C00107,Value,Western Cape,2024-07-03,Referral
+C00108,Premium,Western Cape,2024-11-06,In-store
+C00109,Value,North West,2022-08-04,Referral
+C00110,Value,Free State,2025-06-18,In-store
+C00111,Value,Western Cape,2024-04-05,In-store
+C00112,Regular,Gauteng,2022-03-23,Email
+C00113,Value,Western Cape,2023-07-06,Referral
+C00114,Value,Mpumalanga,2024-01-06,In-store
+C00115,Regular,KwaZulu-Natal,2021-08-17,In-store
+C00116,Premium,Western Cape,2025-06-07,In-store
+C00117,Value,Western Cape,2021-02-03,Search
+C00118,Regular,KwaZulu-Natal,2023-10-26,In-store
+C00119,Value,KwaZulu-Natal,2021-10-16,In-store
+C00120,Value,Western Cape,2025-10-04,In-store
+C00121,Value,Gauteng,2022-02-19,Email
+C00122,Regular,Mpumalanga,2023-02-22,In-store
+C00123,Premium,Gauteng,2023-02-21,In-store
+C00124,Premium,Mpumalanga,2021-07-23,Email
+C00125,Premium,Mpumalanga,2023-04-08,In-store
+C00126,Value,Eastern Cape,2025-10-16,Referral
+C00127,Premium,Gauteng,2023-03-30,Email
+C00128,Value,Western Cape,2025-03-28,In-store
+C00129,Value,Western Cape,2025-01-10,In-store
+C00130,Value,Western Cape,2024-02-19,Social Media
+C00131,Value,Western Cape,2023-12-19,In-store
+C00132,Regular,Western Cape,2024-08-12,In-store
+C00133,Premium,Gauteng,2024-08-13,Search
+C00134,Value,North West,2025-07-21,Referral
+C00135,Regular,North West,2022-01-04,Email
+C00136,Value,Gauteng,2024-02-22,Social Media
+C00137,Regular,Gauteng,2024-08-20,In-store
+C00138,Premium,Gauteng,2023-11-05,In-store
+C00139,Value,KwaZulu-Natal,2023-09-19,Search
+C00140,Regular,Gauteng,2022-03-29,In-store
+C00141,Value,Gauteng,2025-07-21,In-store
+C00142,Value,Gauteng,2024-08-25,In-store
+C00143,Premium,Gauteng,2023-12-29,In-store
+C00144,Value,KwaZulu-Natal,2025-10-29,Search
+C00145,Regular,KwaZulu-Natal,2022-08-20,In-store
+C00146,Value,KwaZulu-Natal,2022-06-26,Social Media
+C00147,Regular,Gauteng,2021-07-17,Referral
+C00148,Value,KwaZulu-Natal,2024-04-28,In-store
+C00149,Value,Limpopo,2023-10-01,Email
+C00150,Regular,Gauteng,2025-05-08,Email
+C00151,Value,Western Cape,2025-05-14,Referral
+C00152,Value,Western Cape,2021-03-10,
+C00153,Value,Western Cape,2022-03-01,Email
+C00154,Premium,Gauteng,2023-12-04,Search
+C00155,Value,KwaZulu-Natal,2024-02-29,Referral
+C00156,Regular,Gauteng,2021-10-21,Social Media
+C00157,Value,Mpumalanga,2025-08-16,Search
+C00158,Value,Gauteng,2021-04-18,Social Media
+C00159,Value,Western Cape,2021-01-27,Social Media
+C00160,Regular,Free State,2023-05-18,In-store
+C00161,Premium,Gauteng,2024-05-16,In-store
+C00162,Value,Western Cape,2024-08-23,Search
+C00163,Value,Gauteng,2025-06-26,In-store
+C00164,Regular,KwaZulu-Natal,2023-06-26,Referral
+C00165,Regular,Gauteng,2025-10-19,Referral
+C00166,Value,KwaZulu-Natal,2023-06-28,Referral
+C00167,Regular,Western Cape,2024-07-13,
+C00168,Premium,Mpumalanga,2024-01-19,In-store
+C00169,Value,KwaZulu-Natal,2023-08-21,Referral
+C00170,Value,Western Cape,2023-08-18,In-store
+C00171,Value,Western Cape,2023-12-01,
+C00172,Premium,KwaZulu-Natal,2023-07-22,In-store
+C00173,Value,Mpumalanga,2023-12-27,In-store
+C00174,Regular,Mpumalanga,2025-09-06,Email
+C00175,Value,Western Cape,2022-02-18,In-store
+C00176,Premium,Gauteng,2023-06-30,Referral
+C00177,Value,Gauteng,2023-02-01,Email
+C00178,Value,Mpumalanga,2021-10-18,Email
+C00179,Value,KwaZulu-Natal,2023-04-29,Referral
+C00180,Regular,Eastern Cape,2024-02-14,Social Media
+C00181,Regular,Gauteng,2023-10-31,In-store
+C00182,Value,Western Cape,2025-03-27,In-store
+C00183,Value,Eastern Cape,2023-05-12,Referral
+C00184,Regular,Eastern Cape,2023-06-01,Social Media
+C00185,Value,Western Cape,2022-02-12,Email
+C00186,Regular,Limpopo,2022-03-15,In-store
+C00187,Value,Free State,2022-10-04,Referral
+C00188,Regular,Western Cape,2024-03-12,In-store
+C00189,Value,Gauteng,2023-07-26,Referral
+C00190,Value,Eastern Cape,2023-08-09,In-store
+C00191,Value,Eastern Cape,2024-03-15,In-store
+C00192,Value,Gauteng,2022-02-20,Email
+C00193,Value,KwaZulu-Natal,2022-06-27,In-store
+C00194,Value,Gauteng,2022-03-02,In-store
+C00195,Regular,Western Cape,2022-11-27,Social Media
+C00196,Premium,Gauteng,2024-01-19,Email
+C00197,Regular,Gauteng,2024-10-09,Search
+C00198,Value,Gauteng,2023-10-11,Social Media
+C00199,Regular,Limpopo,2023-03-10,In-store
+C00200,Regular,Eastern Cape,2023-01-09,Social Media
+C00201,Regular,Gauteng,2024-12-19,In-store
+C00202,Premium,NORTHERN CAPE,2021-04-24,In-store
+C00203,Regular,North West,2025-10-24,In-store
+C00204,Value,Limpopo,2023-11-06,Email
+C00205,Regular,Mpumalanga,2023-06-20,In-store
+C00206,Value,Gauteng,2025-11-01,Social Media
+C00207,Value,Gauteng,2024-02-18,Search
+C00208,Value,North West,2024-11-28,Email
+C00209,Regular,Mpumalanga,2024-09-22,Referral
+C00210,Regular,Gauteng,2022-10-09,In-store
+C00211,Value,North West,2024-11-03,Social Media
+C00212,Value,KwaZulu-Natal,2021-09-05,Referral
+C00213,Value,Western Cape,2025-08-30,In-store
+C00214,Regular,KwaZulu-Natal,2021-06-05,Referral
+C00215,Premium,Northern Cape,2024-03-30,In-store
+C00216,Regular,KwaZulu-Natal,2025-02-27,Search
+C00217,Value,Gauteng,2024-02-20,Social Media
+C00218,Value,Limpopo,2022-12-28,Social Media
+C00219,Premium,Limpopo,2023-08-01,Search
+C00220,Premium,KwaZulu-Natal,2021-08-08,Email
+C00221,Regular,Eastern Cape,2021-06-21,In-store
+C00222,Value,Western Cape,2024-10-07,Social Media
+C00223,Premium,Western Cape,2022-10-31,Email
+C00224,Value,Limpopo,2024-03-30,In-store
+C00225,Regular,Gauteng,2022-07-16,In-store
+C00226,Value,KwaZulu-Natal,2022-02-02,Search
+C00227,Value,Gauteng,2021-11-27,Email
+C00228,Value,KwaZulu-Natal,2021-07-17,Email
+C00229,Regular,Western Cape,2025-01-29,Social Media
+C00230,Value,Mpumalanga,2025-08-15,In-store
+C00231,Value,Gauteng,2023-05-20,Social Media
+C00232,Value,North West,2023-05-12,Social Media
+C00233,Regular,Northern Cape,2022-03-13,In-store
+C00234,Value,Gauteng,2025-03-15,In-store
+C00235,Value,Western Cape,2025-09-17,Social Media
+C00236,Premium,Western Cape,2024-08-18,Email
+C00237,Value,Eastern Cape,2022-02-02,In-store
+C00238,Regular,Limpopo,2024-08-05,Search
+C00239,Regular,Gauteng,2024-05-31,In-store
+C00240,Premium,KwaZulu-Natal,2023-04-22,In-store
+C00241,Regular,Limpopo,2023-08-03,Referral
+C00242,Regular,WESTERN CAPE,2023-11-09,Email
+C00243,Value,Eastern Cape,2024-08-06,Social Media
+C00244,Regular,Gauteng,2023-09-09,Referral
+C00245,Value,Western Cape,2023-09-02,Referral
+C00246,Premium,North West,2022-11-03,Search
+C00247,Regular,Gauteng,2023-01-31,Search
+C00248,Value,Western Cape,2021-07-01,In-store
+C00249,Regular,Western Cape,2024-02-20,
+C00250,Value,Gauteng,2021-11-21,Social Media
+C00251,Regular,KwaZulu-Natal,2023-02-11,In-store
+C00252,Regular,Gauteng,2025-03-29,Search
+C00253,Regular,Gauteng,2025-11-01,In-store
+C00254,Regular,Gauteng,2025-04-14,Email
+C00255,Premium,KwaZulu-Natal,2021-12-05,In-store
+C00256,Value,Western Cape,2025-10-14,Search
+C00257,Regular,Mpumalanga,2022-11-21,Email
+C00258,Premium,KwaZulu-Natal,2022-06-14,In-store
+C00259,Regular,KwaZulu-Natal,2022-02-06,Referral
+C00260,Value,Gauteng,2025-09-19,In-store
+C00261,Regular,Gauteng,2025-11-23,In-store
+C00262,Value,KwaZulu-Natal,2021-04-05,In-store
+C00263,Regular,Eastern Cape,2021-05-18,Search
+C00264,Value,Gauteng,2023-10-19,Referral
+C00265,Regular,Gauteng,2022-07-10,Social Media
+C00266,Value,North West,2021-11-13,Referral
+C00267,Premium,Gauteng,2021-08-02,In-store
+C00268,Value,Limpopo,2022-10-06,In-store
+C00269,Regular,Northern Cape,2024-08-11,In-store
+C00270,Value,Western Cape,2022-01-19,Social Media
+C00271,Regular,KwaZulu-Natal,2022-09-19,In-store
+C00272,Regular,KwaZulu-Natal,2024-07-03,In-store
+C00273,Value,Northern Cape,2024-06-27,In-store
+C00274,Regular,KwaZulu-Natal,2025-08-11,Referral
+C00275,Value,KwaZulu-Natal,2024-06-20,Social Media
+C00276,Premium,Western Cape,2021-09-18,Referral
+C00277,Value,Limpopo,2024-06-23,In-store
+C00278,Regular,KwaZulu-Natal,2023-08-07,In-store
+C00279,Value,Gauteng,2021-04-30,Social Media
+C00280,Value,Free State,2023-09-20,In-store
+C00281,Premium,Gauteng,2024-06-20,Referral
+C00282,Regular,Western Cape,2025-06-19,Social Media
+C00283,Value,Gauteng,2024-12-05,Email
+C00284,Value,Eastern Cape,2021-06-14,Referral
+C00285,Regular,Western Cape,2023-01-23,In-store
+C00286,Value,Limpopo,2022-03-19,Email
+C00287,Regular,Western Cape,2024-05-25,Social Media
+C00288,Value,Northern Cape,2021-07-06,Search
+C00289,Value,KwaZulu-Natal,2022-05-27,In-store
+C00290,Value,Western Cape,2022-03-03,Email
+C00291,Regular,Free State,2021-08-06,Search
+C00292,Premium,Gauteng,2025-05-28,In-store
+C00293,Regular,Gauteng,2022-11-11,In-store
+C00294,Regular,KwaZulu-Natal,2025-06-02,Referral
+C00295,Value,Eastern Cape,2025-02-16,Social Media
+C00296,Value,Free State,2024-02-20,In-store
+C00297,Value,Western Cape,2021-07-15,In-store
+C00298,Value,Gauteng,2024-08-16,Email
+C00299,Value,Gauteng,2021-01-01,Referral
+C00300,Value,Limpopo,2023-01-14,In-store
+C00301,Premium,Western Cape,2024-05-21,In-store
+C00302,Value,Gauteng,2024-02-11,Referral
+C00303,Value,Gauteng,2025-01-17,In-store
+C00304,Premium,Western Cape,2022-06-05,Email
+C00305,Regular,Gauteng,2025-08-11,Email
+C00306,Value,Gauteng,2025-10-24,Social Media
+C00307,Value,Eastern Cape,2021-06-25,In-store
+C00308,Premium,Eastern Cape,2023-01-08,In-store
+C00309,Regular,Western Cape,2025-10-29,In-store
+C00310,Value,Gauteng,2021-07-03,In-store
+C00311,Regular,Gauteng,2024-06-26,Social Media
+C00312,Regular,Gauteng,2025-05-03,Referral
+C00313,Value,Western Cape,2021-10-19,In-store
+C00314,Value,KwaZulu-Natal,2023-02-21,In-store
+C00315,Value,Western Cape,2022-05-29,Email
+C00316,Regular,Gauteng,2023-03-06,Social Media
+C00317,Value,Gauteng,2022-06-17,In-store
+C00318,Regular,Gauteng,2024-06-11,In-store
+C00319,Value,Gauteng,2024-01-21,In-store
+C00320,Regular,KwaZulu-Natal,2022-07-22,In-store
+C00321,Regular,Mpumalanga,2023-04-23,Search
+C00322,Value,KwaZulu-Natal,2023-06-06,In-store
+C00323,Value,Western Cape,2021-09-24,In-store
+C00324,Premium,Eastern Cape,2024-07-05,Email
+C00325,Value,Gauteng,2022-11-13,In-store
+C00326,Premium,Limpopo,2022-07-08,Email
+C00327,Value,Gauteng,2023-06-01,Social Media
+C00328,Value,Limpopo,2024-02-29,In-store
+C00329,Value,Northern Cape,2023-01-13,Referral
+C00330,Premium,KwaZulu-Natal,2024-07-16,In-store
+C00331,Value,Eastern Cape,2023-07-21,Referral
+C00332,Premium,KwaZulu-Natal,2025-11-29,
+C00333,Value,KwaZulu-Natal,2024-04-23,Referral
+C00334,Value,KwaZulu-Natal,2022-07-13,Referral
+C00335,Value,Western Cape,2021-12-20,In-store
+C00336,Value,Mpumalanga,2023-11-11,Search
+C00337,Regular,Gauteng,2025-06-05,Social Media
+C00338,Value,Gauteng,2024-01-04,Email
+C00339,Value,Western Cape,2025-02-06,In-store
+C00340,Value,Gauteng,2024-09-11,In-store
+C00341,Value,Western Cape,2023-08-04,In-store
+C00342,Value,Gauteng,2021-02-17,In-store
+C00343,Value,Gauteng,2023-08-15,In-store
+C00344,Value,Gauteng,2024-01-07,In-store
+C00345,Value,Gauteng,2023-05-05,In-store
+C00346,Premium,KwaZulu-Natal,2025-10-22,
+C00347,Value,Gauteng,2023-11-06,In-store
+C00348,Premium,Western Cape,2021-07-06,In-store
+C00349,Regular,Gauteng,2022-04-02,In-store
+C00350,Value,Gauteng,2023-09-14,Search
+C00351,Value,Western Cape,2022-01-24,Email
+C00352,Value,GAUTENG,2024-01-30,Search
+C00353,Regular,KwaZulu-Natal,2025-04-15,Referral
+C00354,Value,Western Cape,2022-04-09,Email
+C00355,Value,Gauteng,2025-05-30,Social Media
+C00356,Value,Gauteng,2021-12-14,In-store
+C00357,Value,Gauteng,2022-06-09,Referral
+C00358,Value,KwaZulu-Natal,2021-06-02,In-store
+C00359,Premium,Western Cape,2022-03-05,Social Media
+C00360,Premium,Free State,2024-01-05,In-store
+C00361,Regular,Gauteng,2023-09-05,Referral
+C00362,Regular,KwaZulu-Natal,2021-12-26,Social Media
+C00363,Value,Free State,2024-10-30,Social Media
+C00364,Regular,KwaZulu-Natal,2024-06-03,
+C00365,Regular,Free State,2024-08-28,Social Media
+C00366,Value,Free State,2024-01-07,
+C00367,Premium,Eastern Cape,2022-10-23,Referral
+C00368,Regular,KwaZulu-Natal,2021-11-12,Social Media
+C00369,Value,North West,2021-07-06,In-store
+C00370,Regular,Gauteng,2024-08-11,Search
+C00371,Value,Gauteng,2025-08-20,In-store
+C00372,Value,Limpopo,2025-05-16,Email
+C00373,Premium,Gauteng,2021-11-09,In-store
+C00374,Value,Limpopo,2023-12-12,In-store
+C00375,Value,Eastern Cape,2021-10-04,In-store
+C00376,Value,Gauteng,2023-05-19,Referral
+C00377,Premium,Limpopo,2024-12-08,In-store
+C00378,Premium,Eastern Cape,2022-01-26,Search
+C00379,Regular,Western Cape,2025-05-19,Search
+C00380,Regular,Mpumalanga,2023-05-27,Referral
+C00381,Value,Gauteng,2025-07-26,Search
+C00382,Regular,KwaZulu-Natal,2021-12-12,In-store
+C00383,Value,KwaZulu-Natal,2025-03-03,In-store
+C00384,Value,Mpumalanga,2021-04-01,In-store
+C00385,Value,Gauteng,2022-11-09,Social Media
+C00386,Regular,Eastern Cape,2023-04-07,Social Media
+C00387,Regular,Western Cape,2024-12-30,Social Media
+C00388,Regular,Western Cape,2023-03-20,In-store
+C00389,Value,Gauteng,2021-06-05,In-store
+C00390,Value,KwaZulu-Natal,2023-12-20,Email
+C00391,Value,Gauteng,2023-07-21,In-store
+C00392,Regular,Mpumalanga,2023-06-20,Referral
+C00393,Value,Eastern Cape,2024-01-07,In-store
+C00394,Regular,Mpumalanga,2024-05-01,Social Media
+C00395,Value,Mpumalanga,2022-06-07,In-store
+C00396,Premium,Gauteng,2024-04-24,In-store
+C00397,Premium,Gauteng,2021-11-11,Referral
+C00398,Value,Mpumalanga,2025-01-24,In-store
+C00399,Premium,Gauteng,2021-09-17,In-store
+C00400,Regular,Western Cape,2024-01-27,In-store
+C00401,Value,Mpumalanga,2022-04-30,In-store
+C00402,Premium,KwaZulu-Natal,2024-05-20,In-store
+C00403,Value,Gauteng,2025-11-08,In-store
+C00404,Premium,KwaZulu-Natal,2022-08-07,In-store
+C00405,Value,Gauteng,2022-04-17,In-store
+C00406,Regular,Gauteng,2025-06-22,Social Media
+C00407,Regular,Gauteng,2025-10-23,Email
+C00408,Premium,KwaZulu-Natal,2025-11-02,Referral
+C00409,Value,KwaZulu-Natal,2024-03-22,In-store
+C00410,Value,Western Cape,2024-12-02,Search
+C00411,Regular,Western Cape,2023-06-12,In-store
+C00412,Value,Gauteng,2023-04-26,Email
+C00413,Value,KwaZulu-Natal,2025-03-08,In-store
+C00414,Regular,Mpumalanga,2023-10-28,Social Media
+C00415,Value,Gauteng,2021-02-03,In-store
+C00416,Value,Gauteng,2021-12-06,Referral
+C00417,Regular,Limpopo,2025-11-01,In-store
+C00418,Regular,Limpopo,2021-05-11,Search
+C00419,Value,Gauteng,2022-05-24,Search
+C00420,Regular,Gauteng,2024-08-13,In-store
+C00421,Value,KwaZulu-Natal,2021-05-18,Email
+C00422,Value,Western Cape,2023-07-31,Social Media
+C00423,Regular,Western Cape,2021-05-30,Social Media
+C00424,Premium,KwaZulu-Natal,2021-07-25,Referral
+C00425,Value,Western Cape,2024-10-05,Search
+C00426,Regular,Gauteng,2025-06-20,In-store
+C00427,Regular,Gauteng,2024-11-07,Email
+C00428,Value,Northern Cape,2022-06-22,In-store
+C00429,Premium,KwaZulu-Natal,2022-03-19,In-store
+C00430,Value,Western Cape,2021-11-02,In-store
+C00431,Regular,Mpumalanga,2021-07-08,Search
+C00432,Value,Western Cape,2024-05-24,Referral
+C00433,Value,Gauteng,2025-11-22,Social Media
+C00434,Regular,KwaZulu-Natal,2023-06-14,In-store
+C00435,Value,Free State,2021-05-28,In-store
+C00436,Value,Gauteng,2024-01-07,In-store
+C00437,Value,Free State,2022-12-31,Referral
+C00438,Value,Western Cape,2021-01-01,Email
+C00439,Regular,Western Cape,2022-09-09,Email
+C00440,Regular,Gauteng,2022-08-20,In-store
+C00441,Regular,Northern Cape,2022-10-03,Referral
+C00442,Value,Gauteng,2022-04-13,In-store
+C00443,Regular,Western Cape,2025-02-05,Referral
+C00444,Regular,Limpopo,2021-12-09,In-store
+C00445,Value,Gauteng,2021-08-05,Search
+C00446,Regular,KwaZulu-Natal,2025-01-05,Referral
+C00447,Regular,Free State,2024-06-12,In-store
+C00448,Value,Limpopo,2023-01-01,Referral
+C00449,Regular,Gauteng,2021-06-12,Referral
+C00450,Value,Western Cape,2024-10-28,Email
+C00451,Value,Eastern Cape,2021-08-25,In-store
+C00452,Value,Gauteng,2025-11-01,Social Media
+C00453,Regular,Gauteng,2025-04-01,In-store
+C00454,Value,Gauteng,2025-04-12,In-store
+C00455,Value,KwaZulu-Natal,2025-03-19,Referral
+C00456,Regular,KwaZulu-Natal,2025-11-01,Email
+C00457,Regular,Gauteng,2025-10-31,Search
+C00458,Value,Western Cape,2023-07-26,In-store
+C00459,Value,Gauteng,2022-04-12,In-store
+C00460,Value,Western Cape,2021-04-22,Search
+C00461,Value,Gauteng,2024-06-16,In-store
+C00462,Value,Gauteng,2023-10-06,In-store
+C00463,Regular,KwaZulu-Natal,2022-05-14,In-store
+C00464,Regular,Western Cape,2024-06-27,In-store
+C00465,Premium,Gauteng,2022-07-29,
+C00466,Regular,Gauteng,2024-06-05,Referral
+C00467,Regular,North West,2021-06-13,In-store
+C00468,Regular,KwaZulu-Natal,2022-01-18,In-store
+C00469,Value,Western Cape,2022-09-18,In-store
+C00470,Value,KwaZulu-Natal,2021-07-28,In-store
+C00471,Premium,Gauteng,2022-07-19,Social Media
+C00472,Premium,Eastern Cape,2023-08-28,In-store
+C00473,Regular,Eastern Cape,2021-10-29,Social Media
+C00474,Value,KwaZulu-Natal,2022-06-27,Social Media
+C00475,Value,Limpopo,2024-12-13,Referral
+C00476,Premium,KwaZulu-Natal,2024-06-08,Social Media
+C00477,Premium,Eastern Cape,2025-10-28,Referral
+C00478,Regular,Western Cape,2022-01-28,Social Media
+C00479,Regular,Gauteng,2025-10-29,Search
+C00480,Premium,Gauteng,2021-10-04,Email
+C00481,Premium,Eastern Cape,2025-01-28,Referral
+C00482,Value,Free State,2024-07-13,In-store
+C00483,Regular,Gauteng,2023-05-03,Email
+C00484,Regular,North West,2021-06-09,In-store
+C00485,Value,Free State,2024-10-03,Referral
+C00486,Regular,Gauteng,2022-07-22,Social Media
+C00487,Regular,KwaZulu-Natal,2022-07-02,In-store
+C00488,Value,KwaZulu-Natal,2024-11-02,In-store
+C00489,Premium,Gauteng,2021-05-21,Social Media
+C00490,Premium,Eastern Cape,2024-09-14,Referral
+C00491,Value,Western Cape,2022-08-06,Social Media
+C00492,Regular,Western Cape,2023-06-02,Referral
+C00493,Value,Western Cape,2024-08-28,Referral
+C00494,Value,KwaZulu-Natal,2021-09-22,Social Media
+C00495,Regular,Western Cape,2021-06-20,In-store
+C00496,Regular,Mpumalanga,2023-06-11,In-store
+C00497,Value,Gauteng,2022-04-15,Search
+C00498,Regular,Gauteng,2024-06-22,Email
+C00499,Value,Gauteng,2025-06-24,In-store
+C00500,Value,Limpopo,2021-10-13,In-store
+C00501,Regular,Gauteng,2025-09-24,Referral
+C00502,Value,Western Cape,2023-04-28,Search
+C00503,Value,Western Cape,2024-09-17,Email
+C00504,Premium,Western Cape,2024-02-06,Referral
+C00505,Value,Gauteng,2023-07-18,Social Media
+C00506,Value,Gauteng,2021-06-12,Referral
+C00507,Value,Western Cape,2025-03-11,Social Media
+C00508,Value,Gauteng,2025-11-01,In-store
+C00509,Regular,Northern Cape,2023-12-09,In-store
+C00510,Value,Western Cape,2024-08-16,In-store
+C00511,Premium,Western Cape,2025-02-22,Email
+C00512,Regular,North West,2025-06-19,Search
+C00513,Value,Western Cape,2022-09-04,In-store
+C00514,Premium,Gauteng,2024-06-29,Social Media
+C00515,Regular,Mpumalanga,2022-06-23,In-store
+C00516,Value,KwaZulu-Natal,2024-01-07,In-store
+C00517,Regular,Gauteng,2025-02-07,In-store
+C00518,Regular,KwaZulu-Natal,2021-05-11,Referral
+C00519,Value,Gauteng,2022-02-08,Email
+C00520,Value,Western Cape,2022-06-09,In-store
+C00521,Value,KwaZulu-Natal,2024-09-30,In-store
+C00522,Regular,Eastern Cape,2021-08-15,Search
+C00523,Value,Western Cape,2025-06-30,In-store
+C00524,Value,Gauteng,2021-03-21,Social Media
+C00525,Value,Gauteng,2023-03-22,In-store
+C00526,Regular,KwaZulu-Natal,2021-06-18,In-store
+C00527,Value,Gauteng,2023-06-29,Search
+C00528,Regular,Gauteng,2021-07-27,In-store
+C00529,Value,Gauteng,2025-07-21,Social Media
+C00530,Value,KwaZulu-Natal,2023-06-19,Email
+C00531,Premium,Western Cape,2024-01-05,In-store
+C00532,Value,Eastern Cape,2022-04-08,In-store
+C00533,Regular,Gauteng,2021-08-28,Referral
+C00534,Value,Gauteng,2022-05-21,In-store
+C00535,Value,Mpumalanga,2021-02-08,Referral
+C00536,Regular,Limpopo,2024-11-15,In-store
+C00537,Regular,Eastern Cape,2024-09-20,In-store
+C00538,Value,Western Cape,2021-05-24,Referral
+C00539,Value,Gauteng,2024-06-25,Email
+C00540,Value,KwaZulu-Natal,2024-12-23,In-store
+C00541,Value,Gauteng,2022-09-21,Social Media
+C00542,Value,Western Cape,2024-03-29,Referral
+C00543,Value,Gauteng,2024-02-09,Email
+C00544,Value,Gauteng,2024-10-05,In-store
+C00545,Value,Limpopo,2024-09-15,In-store
+C00546,Value,KwaZulu-Natal,2022-08-28,In-store
+C00547,Regular,North West,2023-05-24,Email
+C00548,Value,Gauteng,2022-10-28,Referral
+C00549,Value,North West,2025-11-05,
+C00550,Regular,Gauteng,2023-12-02,Email
+C00551,Premium,Western Cape,2024-02-27,Social Media
+C00552,Value,Gauteng,2025-01-05,In-store
+C00553,Regular,Gauteng,2025-11-01,Social Media
+C00554,Value,Mpumalanga,2024-05-03,In-store
+C00555,Value,Gauteng,2025-03-14,In-store
+C00556,Value,Gauteng,2024-01-27,Search
+C00557,Regular,Gauteng,2023-10-06,In-store
+C00558,Regular,KwaZulu-Natal,2023-07-29,Social Media
+C00559,Value,Free State,2025-09-29,Email
+C00560,Regular,Western Cape,2022-09-29,Search
+C00561,Regular,Limpopo,2025-03-17,Social Media
+C00562,Regular,Gauteng,2022-09-26,Referral
+C00563,Regular,Gauteng,2023-01-30,Social Media
+C00564,Value,Gauteng,2023-05-03,Email
+C00565,Value,Western Cape,2022-07-15,Referral
+C00566,Premium,Gauteng,2022-12-04,In-store
+C00567,Regular,Gauteng,2021-11-27,In-store
+C00568,Value,Gauteng,2022-05-19,Search
+C00569,Value,Western Cape,2023-08-25,In-store
+C00570,Regular,KwaZulu-Natal,2023-10-18,
+C00571,Value,Western Cape,2025-04-29,In-store
+C00572,Regular,Gauteng,2022-01-26,Social Media
+C00573,Value,Mpumalanga,2025-04-10,In-store
+C00574,Value,Western Cape,2025-08-03,Referral
+C00575,Value,Limpopo,2025-01-26,Search
+C00576,Regular,KwaZulu-Natal,2021-04-02,Search
+C00577,Regular,Mpumalanga,2021-03-13,Search
+C00578,Value,Gauteng,2023-07-07,In-store
+C00579,Value,North West,2025-11-01,In-store
+C00580,Value,Gauteng,2022-05-18,Social Media
+C00581,Value,Northern Cape,2022-07-02,In-store
+C00582,Value,Western Cape,2023-02-04,Search
+C00583,Value,Limpopo,2023-10-25,In-store
+C00584,Value,Western Cape,2023-01-07,In-store
+C00585,Regular,Gauteng,2025-01-19,Email
+C00586,Value,Gauteng,2022-04-19,
+C00587,Regular,Eastern Cape,2025-01-28,In-store
+C00588,Premium,Western Cape,2024-05-04,Referral
+C00589,Regular,Eastern Cape,2021-09-11,In-store
+C00590,Regular,Western Cape,2023-12-21,Referral
+C00591,Value,KwaZulu-Natal,2021-08-06,In-store
+C00592,Value,KwaZulu-Natal,2021-09-27,In-store
+C00593,Premium,KwaZulu-Natal,2025-09-18,Referral
+C00594,Premium,KwaZulu-Natal,2024-04-26,Referral
+C00595,Value,North West,2024-01-02,Referral
+C00596,Value,Gauteng,2022-12-06,In-store
+C00597,Value,Gauteng,2021-04-29,Referral
+C00598,Regular,Western Cape,2023-03-13,Referral
+C00599,Value,Gauteng,2021-01-13,Referral
+C00600,Premium,Mpumalanga,2024-09-20,Email
+C00601,Value,Gauteng,2024-05-26,In-store
+C00602,Value,KwaZulu-Natal,2023-11-27,
+C00603,Premium,Mpumalanga,2024-03-02,Email
+C00604,Value,KwaZulu-Natal,2021-11-27,Email
+C00605,Regular,KwaZulu-Natal,2022-12-28,Referral
+C00606,Value,Western Cape,2022-11-08,Social Media
+C00607,Value,Western Cape,2021-09-24,Referral
+C00608,Regular,KwaZulu-Natal,2024-04-12,Referral
+C00609,Premium,Northern Cape,2024-03-08,In-store
+C00610,Value,KwaZulu-Natal,2022-09-25,Email
+C00611,Regular,Free State,2023-06-24,In-store
+C00612,Value,KwaZulu-Natal,2022-10-15,In-store
+C00613,Value,Western Cape,2021-02-06,
+C00614,Regular,Gauteng,2025-07-20,In-store
+C00615,Value,Gauteng,2025-06-20,In-store
+C00616,Regular,Free State,2025-06-16,Social Media
+C00617,Value,Gauteng,2023-02-21,In-store
+C00618,Value,Gauteng,2022-08-23,In-store
+C00619,Value,Free State,2025-01-09,In-store
+C00620,Value,Mpumalanga,2023-03-02,In-store
+C00621,Premium,Mpumalanga,2024-01-11,Referral
+C00622,Regular,Gauteng,2021-07-19,Social Media
+C00623,Value,Gauteng,2021-10-23,Social Media
+C00624,Regular,Mpumalanga,2023-04-01,Social Media
+C00625,Value,Gauteng,2025-04-27,Email
+C00626,Premium,Limpopo,2024-02-29,Referral
+C00627,Value,Gauteng,2023-07-03,Social Media
+C00628,Value,North West,2024-05-07,In-store
+C00629,Premium,Western Cape,2023-01-02,Social Media
+C00630,Value,KwaZulu-Natal,2021-03-25,Social Media
+C00631,Regular,Gauteng,2022-10-13,Search
+C00632,Regular,Gauteng,2021-11-12,In-store
+C00633,Value,Eastern Cape,2022-11-25,Search
+C00634,Value,Western Cape,2022-05-21,Referral
+C00635,Premium,Western Cape,2025-10-26,In-store
+C00636,Value,Free State,2022-02-28,Social Media
+C00637,Value,KwaZulu-Natal,2021-11-24,Email
+C00638,Value,Gauteng,2025-08-23,Email
+C00639,Regular,KwaZulu-Natal,2025-08-16,In-store
+C00640,Value,Northern Cape,2022-11-10,In-store
+C00641,Value,Eastern Cape,2022-05-28,Referral
+C00642,Regular,KwaZulu-Natal,2021-05-04,In-store
+C00643,Value,North West,2021-12-15,In-store
+C00644,Value,Gauteng,2024-10-13,Social Media
+C00645,Value,Gauteng,2024-02-16,In-store
+C00646,Regular,Northern Cape,2024-11-16,Social Media
+C00647,Value,Mpumalanga,2022-04-03,Social Media
+C00648,Regular,North West,2024-04-29,Email
+C00649,Regular,Gauteng,2024-09-03,Referral
+C00650,Premium,KwaZulu-Natal,2025-05-30,Social Media
+C00651,Regular,Gauteng,2022-05-16,In-store
+C00652,Regular,Gauteng,2024-02-28,Social Media
+C00653,Value,North West,2021-02-28,Referral
+C00654,Value,Gauteng,2024-11-26,
+C00655,Premium,Gauteng,2024-11-17,Referral
+C00656,Regular,Gauteng,2022-08-08,Search
+C00657,Regular,Gauteng,2024-02-25,In-store
+C00658,Value,Limpopo,2022-12-13,In-store
+C00659,Regular,Western Cape,2024-01-07,In-store
+C00660,Value,North West,2024-02-22,Referral
+C00661,Value,Gauteng,2024-12-12,In-store
+C00662,Value,Eastern Cape,2023-05-31,In-store
+C00663,Value,KwaZulu-Natal,2024-04-14,In-store
+C00664,Value,Western Cape,2025-11-01,In-store
+C00665,Value,Gauteng,2024-09-06,In-store
+C00666,Regular,KwaZulu-Natal,2024-09-03,Email
+C00667,Regular,Gauteng,2021-04-13,In-store
+C00668,Value,Limpopo,2024-03-01,In-store
+C00669,Regular,Gauteng,2021-08-13,Social Media
+C00670,Value,Limpopo,2024-07-18,In-store
+C00671,Value,Mpumalanga,2022-06-21,Email
+C00672,Regular,Gauteng,2025-02-21,Social Media
+C00673,Regular,Western Cape,2021-01-24,In-store
+C00674,Value,Free State,2022-10-29,Email
+C00675,Value,Western Cape,2024-01-12,Social Media
+C00676,Value,North West,2024-08-20,Referral
+C00677,Value,Eastern Cape,2022-09-28,In-store
+C00678,Value,Mpumalanga,2025-11-01,In-store
+C00679,Value,KwaZulu-Natal,2022-04-25,Social Media
+C00680,Premium,KwaZulu-Natal,2021-03-10,In-store
+C00681,Premium,Gauteng,2024-11-04,In-store
+C00682,Premium,WESTERN CAPE,2025-06-15,Referral
+C00683,Regular,Western Cape,2023-08-11,Search
+C00684,Regular,Gauteng,2021-02-12,In-store
+C00685,Regular,Eastern Cape,2025-10-28,Referral
+C00686,Regular,KwaZulu-Natal,2025-09-01,Referral
+C00687,Regular,Western Cape,2025-06-29,Social Media
+C00688,Value,North West,2024-10-05,In-store
+C00689,Value,Western Cape,2022-10-31,Social Media
+C00690,Value,Gauteng,2023-07-29,In-store
+C00691,Regular,Western Cape,2024-03-05,Search
+C00692,Value,Western Cape,2021-03-24,Social Media
+C00693,Value,KwaZulu-Natal,2023-07-27,Search
+C00694,Value,Gauteng,2025-07-02,Search
+C00695,Premium,Limpopo,2023-02-22,Social Media
+C00696,Regular,KwaZulu-Natal,2022-01-14,In-store
+C00697,Value,Western Cape,2024-01-04,In-store
+C00698,Value,Eastern Cape,2025-01-19,In-store
+C00699,Regular,Western Cape,2022-07-29,In-store
+C00700,Value,Gauteng,2025-06-08,Social Media
+C00701,Regular,Eastern Cape,2024-12-12,In-store
+C00702,Value,Gauteng,2024-01-09,Referral
+C00703,Value,Limpopo,2022-11-08,In-store
+C00704,Regular,Western Cape,2022-03-07,Referral
+C00705,Value,Free State,2023-02-23,Search
+C00706,Premium,Limpopo,2024-08-26,In-store
+C00707,Value,KwaZulu-Natal,2022-07-22,In-store
+C00708,Premium,Gauteng,2021-01-17,In-store
+C00709,Value,KwaZulu-Natal,2024-11-28,Email
+C00710,Value,Mpumalanga,2025-04-01,Social Media
+C00711,Regular,Gauteng,2022-02-22,Referral
+C00712,Value,KwaZulu-Natal,2024-08-05,Referral
+C00713,Value,KwaZulu-Natal,2025-07-09,In-store
+C00714,Regular,Free State,2022-05-27,Social Media
+C00715,Value,Limpopo,2022-12-31,Social Media
+C00716,Premium,Limpopo,2023-09-28,Referral
+C00717,Regular,Mpumalanga,2023-07-10,Referral
+C00718,Premium,Limpopo,2022-01-06,Email
+C00719,Regular,Western Cape,2024-12-31,Social Media
+C00720,Regular,Northern Cape,2025-07-10,Search
+C00721,Regular,Limpopo,2025-05-04,Referral
+C00722,Value,Gauteng,2021-11-10,Social Media
+C00723,Regular,KwaZulu-Natal,2023-03-31,Social Media
+C00724,Value,Gauteng,2022-05-10,Social Media
+C00725,Premium,KwaZulu-Natal,2022-08-01,Social Media
+C00726,Value,Limpopo,2021-06-23,Search
+C00727,Value,Gauteng,2024-11-11,In-store
+C00728,Regular,Northern Cape,2022-12-04,Referral
+C00729,Value,KwaZulu-Natal,2023-08-16,Referral
+C00730,Value,Western Cape,2023-04-27,Search
+C00731,Value,Gauteng,2024-10-03,In-store
+C00732,Value,KwaZulu-Natal,2023-08-14,Social Media
+C00733,Regular,Western Cape,2024-04-17,Email
+C00734,Premium,KwaZulu-Natal,2023-08-04,In-store
+C00735,Premium,WESTERN CAPE,2022-03-26,In-store
+C00736,Regular,Limpopo,2022-02-03,Social Media
+C00737,Value,Eastern Cape,2024-10-15,Social Media
+C00738,Regular,KwaZulu-Natal,2024-09-26,In-store
+C00739,Value,Mpumalanga,2022-03-05,
+C00740,Value,Gauteng,2024-02-19,In-store
+C00741,Premium,Western Cape,2022-07-19,In-store
+C00742,Regular,Gauteng,2023-12-27,Referral
+C00743,Premium,Eastern Cape,2021-06-06,In-store
+C00744,Regular,Western Cape,2025-01-03,In-store
+C00745,Value,Western Cape,2021-05-25,In-store
+C00746,Regular,Eastern Cape,2023-10-31,In-store
+C00747,Value,KwaZulu-Natal,2023-02-16,In-store
+C00748,Value,Gauteng,2021-12-30,In-store
+C00749,Regular,Gauteng,2024-02-10,In-store
+C00750,Regular,Gauteng,2023-02-05,
+C00751,Value,Gauteng,2025-05-12,
+C00752,Regular,Western Cape,2023-09-10,Referral
+C00753,Regular,Western Cape,2025-11-01,Social Media
+C00754,Value,KwaZulu-Natal,2024-03-15,Email
+C00755,Value,Gauteng,2025-08-30,Social Media
+C00756,Premium,Gauteng,2024-08-11,In-store
+C00757,Premium,KwaZulu-Natal,2024-04-26,In-store
+C00758,Regular,Gauteng,2024-06-04,Social Media
+C00759,Premium,Limpopo,2023-05-02,Referral
+C00760,Value,Gauteng,2022-11-30,In-store
+C00761,Premium,Free State,2025-02-03,In-store
+C00762,Value,KwaZulu-Natal,2023-05-23,In-store
+C00763,Value,Mpumalanga,2025-11-09,Email
+C00764,Regular,Eastern Cape,2023-07-29,Referral
+C00765,Value,KwaZulu-Natal,2023-09-26,Search
+C00766,Premium,Gauteng,2021-11-17,Search
+C00767,Regular,KwaZulu-Natal,2025-04-16,In-store
+C00768,Regular,Eastern Cape,2024-12-17,Social Media
+C00769,Regular,Western Cape,2023-03-31,Social Media
+C00770,Regular,KwaZulu-Natal,2025-06-16,In-store
+C00771,Value,KwaZulu-Natal,2022-11-13,Email
+C00772,Premium,KwaZulu-Natal,2023-07-30,
+C00773,Regular,Eastern Cape,2024-09-30,In-store
+C00774,Value,KwaZulu-Natal,2023-10-10,Referral
+C00775,Value,KwaZulu-Natal,2022-04-10,
+C00776,Regular,Gauteng,2024-06-28,In-store
+C00777,Value,Gauteng,2023-01-19,Referral
+C00778,Value,Gauteng,2022-03-29,In-store
+C00779,Value,Western Cape,2023-06-17,In-store
+C00780,Regular,Gauteng,2021-10-03,In-store
+C00781,Value,Western Cape,2022-03-28,In-store
+C00782,Value,Gauteng,2024-09-26,Email
+C00783,Value,KwaZulu-Natal,2024-06-14,Search
+C00784,Regular,Gauteng,2024-08-20,Social Media
+C00785,Regular,Western Cape,2024-10-03,In-store
+C00786,Value,KwaZulu-Natal,2023-07-22,In-store
+C00787,Value,KwaZulu-Natal,2021-07-12,Referral
+C00788,Premium,Western Cape,2025-11-25,In-store
+C00789,Value,Free State,2021-09-18,Search
+C00790,Value,Gauteng,2021-11-08,Referral
+C00791,Regular,Gauteng,2025-10-26,In-store
+C00792,Value,Western Cape,2023-06-06,Social Media
+C00793,Value,Gauteng,2024-05-27,Social Media
+C00794,Value,Western Cape,2024-03-31,In-store
+C00795,Value,KwaZulu-Natal,2025-07-12,In-store
+C00796,Value,KwaZulu-Natal,2023-07-13,In-store
+C00797,Premium,Free State,2021-09-11,Referral
+C00798,Value,Limpopo,2022-05-25,In-store
+C00799,Value,Limpopo,2022-07-01,In-store
+C00800,Regular,KwaZulu-Natal,2021-04-01,Search
+C00801,Value,Gauteng,2022-09-10,In-store
+C00802,Premium,Western Cape,2023-03-18,Email
+C00803,Premium,Gauteng,2022-06-23,Referral
+C00804,Value,Gauteng,2023-03-10,In-store
+C00805,Value,Gauteng,2024-09-10,
+C00806,Value,Eastern Cape,2025-08-11,Email
+C00807,Premium,Gauteng,2024-07-23,Email
+C00808,Regular,Limpopo,2023-12-08,In-store
+C00809,Regular,Gauteng,2024-10-31,In-store
+C00810,Value,Gauteng,2024-09-11,In-store
+C00811,Regular,KwaZulu-Natal,2021-02-08,In-store
+C00812,Value,Eastern Cape,2023-11-18,Social Media
+C00813,Value,Gauteng,2021-02-10,Email
+C00814,Regular,Gauteng,2023-12-16,In-store
+C00815,Regular,Gauteng,2021-12-29,In-store
+C00816,Regular,Northern Cape,2024-04-25,In-store
+C00817,Premium,Limpopo,2024-11-24,In-store
+C00818,Value,Limpopo,2024-09-16,Social Media
+C00819,Premium,Gauteng,2021-12-09,In-store
+C00820,Regular,Gauteng,2022-03-09,Referral
+C00821,Premium,KwaZulu-Natal,2022-05-02,Referral
+C00822,Value,Gauteng,2024-10-18,Social Media
+C00823,Premium,Gauteng,2025-02-14,In-store
+C00824,Regular,Gauteng,2024-09-25,In-store
+C00825,Value,North West,2025-11-01,Email
+C00826,Value,Eastern Cape,2021-12-14,Referral
+C00827,Value,Western Cape,2024-07-30,Email
+C00828,Regular,KwaZulu-Natal,2023-08-23,Search
+C00829,Regular,Western Cape,2021-07-29,In-store
+C00830,Value,Gauteng,2022-10-06,Social Media
+C00831,Value,Gauteng,2022-08-07,Email
+C00832,Value,Gauteng,2023-09-05,Search
+C00833,Value,KwaZulu-Natal,2025-04-26,Referral
+C00834,Regular,Gauteng,2023-04-11,In-store
+C00835,Regular,KwaZulu-Natal,2023-08-05,Social Media
+C00836,Regular,Gauteng,2022-07-05,In-store
+C00837,Regular,KwaZulu-Natal,2025-07-12,In-store
+C00838,Value,KwaZulu-Natal,2023-03-27,In-store
+C00839,Value,Limpopo,2025-07-22,Social Media
+C00840,Value,KWAZULU-NATAL,2023-05-22,Social Media
+C00841,Value,Mpumalanga,2025-01-15,Social Media
+C00842,Value,Free State,2022-07-15,In-store
+C00843,Value,Western Cape,2022-12-07,In-store
+C00844,Regular,Mpumalanga,2022-02-23,Email
+C00845,Regular,Free State,2022-08-09,In-store
+C00846,Regular,Limpopo,2021-04-21,Social Media
+C00847,Regular,Gauteng,2023-10-26,In-store
+C00848,Regular,Gauteng,2022-03-22,
+C00849,Value,Gauteng,2023-10-01,Referral
+C00850,Value,Western Cape,2022-08-04,Search
+C00851,Regular,Eastern Cape,2024-05-18,Social Media
+C00852,Value,Western Cape,2021-06-09,Referral
+C00853,Regular,Mpumalanga,2021-09-23,In-store
+C00854,Value,Eastern Cape,2023-03-19,Referral
+C00855,Value,Western Cape,2021-09-25,Referral
+C00856,Value,Western Cape,2025-06-18,In-store
+C00857,Value,Gauteng,2024-08-09,In-store
+C00858,Premium,Gauteng,2022-05-02,In-store
+C00859,Premium,Free State,2023-01-13,Referral
+C00860,Premium,Eastern Cape,2021-01-20,Social Media
+C00861,Regular,KwaZulu-Natal,2021-02-15,In-store
+C00862,Value,Gauteng,2021-12-07,Social Media
+C00863,Value,Gauteng,2021-09-03,In-store
+C00864,Regular,Eastern Cape,2023-10-08,Search
+C00865,Regular,Gauteng,2021-02-12,
+C00866,Regular,Eastern Cape,2023-05-09,In-store
+C00867,Regular,KwaZulu-Natal,2025-03-06,Email
+C00868,Regular,Western Cape,2021-03-15,In-store
+C00869,Value,Western Cape,2021-01-08,Referral
+C00870,Regular,Gauteng,2024-08-30,Referral
+C00871,Value,Eastern Cape,2023-05-07,Email
+C00872,Value,Gauteng,2021-11-08,Search
+C00873,Value,Mpumalanga,2023-11-27,In-store
+C00874,Regular,Western Cape,2021-10-08,Social Media
+C00875,Regular,Mpumalanga,2021-07-22,Email
+C00876,Premium,Gauteng,2021-10-08,In-store
+C00877,Value,Mpumalanga,2025-03-01,In-store
+C00878,Regular,Limpopo,2021-05-08,Email
+C00879,Regular,Eastern Cape,2022-11-13,Email
+C00880,Value,Western Cape,2023-08-13,Social Media
+C00881,Regular,Gauteng,2023-08-19,In-store
+C00882,Premium,Western Cape,2024-07-07,In-store
+C00883,Regular,Gauteng,2022-08-18,In-store
+C00884,Value,Gauteng,2025-10-31,Search
+C00885,Value,Gauteng,2023-10-21,Social Media
+C00886,Regular,Eastern Cape,2023-03-10,Email
+C00887,Value,Free State,2025-10-13,Social Media
+C00888,Regular,Western Cape,2025-01-16,In-store
+C00889,Value,GAUTENG,2022-09-30,Email
+C00890,Regular,Western Cape,2024-10-19,Social Media
+C00891,Value,Western Cape,2022-03-31,Email
+C00892,Regular,KwaZulu-Natal,2023-05-15,Search
+C00893,Value,Gauteng,2023-09-16,Social Media
+C00894,Value,Gauteng,2023-04-25,Email
+C00895,Regular,Gauteng,2025-04-29,Social Media
+C00896,Premium,KwaZulu-Natal,2025-08-01,In-store
+C00897,Value,Western Cape,2021-04-23,In-store
+C00898,Value,KwaZulu-Natal,2022-12-04,Search
+C00899,Regular,Gauteng,2024-11-30,In-store
+C00900,Regular,Gauteng,2022-12-13,In-store
+C00901,Regular,Western Cape,2025-07-05,In-store
+C00902,Regular,Eastern Cape,2025-02-24,Referral
+C00903,Value,Gauteng,2021-08-30,In-store
+C00904,Value,Eastern Cape,2025-09-23,In-store
+C00905,Value,KwaZulu-Natal,2025-03-02,In-store
+C00906,Value,Gauteng,2023-11-18,In-store
+C00907,Value,Limpopo,2025-05-21,In-store
+C00908,Value,Gauteng,2023-05-02,Social Media
+C00909,Regular,Gauteng,2023-07-04,In-store
+C00910,Premium,Free State,2023-02-28,Referral
+C00911,Value,KwaZulu-Natal,2025-08-13,Social Media
+C00912,Value,Northern Cape,2023-11-23,In-store
+C00913,Regular,Western Cape,2023-09-27,In-store
+C00914,Regular,Limpopo,2022-08-12,In-store
+C00915,Premium,Free State,2024-08-11,In-store
+C00916,Premium,Gauteng,2021-11-09,Search
+C00917,Regular,Western Cape,2025-08-29,Email
+C00918,Value,Western Cape,2025-02-20,Email
+C00919,Value,Mpumalanga,2025-04-10,In-store
+C00920,Regular,Eastern Cape,2025-11-01,In-store
+C00921,Value,Western Cape,2024-01-24,In-store
+C00922,Regular,Limpopo,2025-03-02,In-store
+C00923,Regular,Gauteng,2021-11-13,Email
+C00924,Value,KwaZulu-Natal,2024-01-12,Search
+C00925,Regular,KwaZulu-Natal,2021-10-12,Social Media
+C00926,Value,Gauteng,2023-03-14,In-store
+C00927,Regular,Gauteng,2023-08-26,In-store
+C00928,Value,Gauteng,2025-02-18,Email
+C00929,Regular,Gauteng,2025-11-30,Referral
+C00930,Value,Gauteng,2025-04-15,In-store
+C00931,Premium,Gauteng,2022-04-30,Referral
+C00932,Value,Western Cape,2023-07-10,Social Media
+C00933,Regular,North West,2022-04-14,Social Media
+C00934,Value,Western Cape,2021-01-20,In-store
+C00935,Value,Western Cape,2021-11-26,Social Media
+C00936,Regular,Gauteng,2022-12-16,Search
+C00937,Value,Eastern Cape,2025-10-24,Referral
+C00938,Value,Eastern Cape,2023-03-25,Social Media
+C00939,Regular,KwaZulu-Natal,2024-11-10,In-store
+C00940,Regular,KwaZulu-Natal,2024-03-21,Social Media
+C00941,Premium,North West,2021-05-08,Referral
+C00942,Value,Gauteng,2024-05-16,In-store
+C00943,Premium,Free State,2025-03-03,In-store
+C00944,Premium,Limpopo,2025-07-14,In-store
+C00945,Regular,Northern Cape,2025-04-03,In-store
+C00946,Regular,Gauteng,2025-06-14,
+C00947,Regular,Gauteng,2024-04-20,Social Media
+C00948,Regular,Western Cape,2021-03-19,Search
+C00949,Premium,Gauteng,2024-08-28,Referral
+C00950,Premium,Gauteng,2024-07-25,Email
+C00951,Value,KwaZulu-Natal,2021-08-14,In-store
+C00952,Regular,Western Cape,2022-01-27,Email
+C00953,Value,Gauteng,2024-11-13,Referral
+C00954,Value,Gauteng,2022-01-31,Email
+C00955,Regular,Gauteng,2024-03-20,In-store
+C00956,Value,Gauteng,2025-08-23,
+C00957,Value,Gauteng,2021-06-07,Social Media
+C00958,Value,Western Cape,2022-04-17,Search
+C00959,Value,Eastern Cape,2021-04-16,In-store
+C00960,Premium,Western Cape,2021-08-04,In-store
+C00961,Value,Gauteng,2022-02-03,Referral
+C00962,Value,North West,2024-05-17,In-store
+C00963,Premium,North West,2024-11-11,Social Media
+C00964,Value,Gauteng,2021-07-17,Referral
+C00965,Value,KwaZulu-Natal,2025-04-14,Search
+C00966,Regular,KwaZulu-Natal,2022-04-26,Email
+C00967,Premium,Gauteng,2021-12-13,Search
+C00968,Regular,Gauteng,2025-10-21,In-store
+C00969,Regular,Gauteng,2021-06-22,In-store
+C00970,Value,Limpopo,2024-02-19,In-store
+C00971,Value,Gauteng,2022-06-07,In-store
+C00972,Premium,Gauteng,2025-03-14,In-store
+C00973,Premium,Western Cape,2021-10-17,In-store
+C00974,Regular,Gauteng,2024-10-17,Social Media
+C00975,Value,Gauteng,2021-04-17,In-store
+C00976,Premium,Western Cape,2024-05-10,In-store
+C00977,Regular,Gauteng,2024-01-25,In-store
+C00978,Value,Western Cape,2024-07-10,Social Media
+C00979,Regular,KwaZulu-Natal,2024-10-24,In-store
+C00980,Regular,Western Cape,2023-01-13,Email
+C00981,Regular,Limpopo,2023-01-10,Referral
+C00982,Premium,Gauteng,2021-06-29,In-store
+C00983,Value,Gauteng,2021-12-19,In-store
+C00984,Value,Western Cape,2024-08-05,In-store
+C00985,Premium,KwaZulu-Natal,2024-11-01,Social Media
+C00986,Regular,Gauteng,2022-03-11,In-store
+C00987,Regular,WESTERN CAPE,2025-03-27,In-store
+C00988,Value,KwaZulu-Natal,2022-11-06,Email
+C00989,Premium,KwaZulu-Natal,2021-09-04,In-store
+C00990,Regular,Free State,2022-08-31,In-store
+C00991,Premium,Western Cape,2023-05-11,Referral
+C00992,Value,Gauteng,2025-10-08,Search
+C00993,Value,Gauteng,2025-08-19,Referral
+C00994,Premium,Free State,2021-11-25,In-store
+C00995,Regular,Western Cape,2025-11-30,Social Media
+C00996,Value,Gauteng,2023-12-31,Email
+C00997,Premium,Northern Cape,2025-01-24,Email
+C00998,Regular,Western Cape,2021-01-31,In-store
+C00999,Value,KwaZulu-Natal,2022-11-01,In-store
+C01000,Value,Western Cape,2025-11-01,In-store
+C01001,Premium,KwaZulu-Natal,2021-08-05,In-store
+C01002,Value,Limpopo,2021-05-22,Search
+C01003,Regular,Gauteng,2021-06-20,Referral
+C01004,Regular,Gauteng,2023-01-31,
+C01005,Premium,Eastern Cape,2024-01-21,Referral
+C01006,Value,KwaZulu-Natal,2022-03-14,In-store
+C01007,Value,Gauteng,2024-05-25,Social Media
+C01008,Value,Gauteng,2021-05-06,In-store
+C01009,Regular,Western Cape,2024-02-26,Email
+C01010,Value,Gauteng,2024-08-12,In-store
+C01011,Regular,Western Cape,2021-11-26,Email
+C01012,Premium,Limpopo,2024-03-01,Email
+C01013,Value,Northern Cape,2022-02-28,Social Media
+C01014,Value,Mpumalanga,2023-03-23,In-store
+C01015,Regular,KwaZulu-Natal,2024-12-12,In-store
+C01016,Premium,KwaZulu-Natal,2022-03-03,Referral
+C01017,Value,Free State,2025-01-20,Referral
+C01018,Premium,Northern Cape,2024-04-11,Social Media
+C01019,Value,Eastern Cape,2025-09-23,
+C01020,Premium,KwaZulu-Natal,2021-09-04,In-store
+C01021,Regular,North West,2025-08-02,Social Media
+C01022,Value,Gauteng,2021-02-04,Social Media
+C01023,Value,Gauteng,2024-03-16,In-store
+C01024,Value,Free State,2023-10-27,In-store
+C01025,Regular,Gauteng,2021-10-24,In-store
+C01026,Value,Gauteng,2023-06-21,In-store
+C01027,Value,Northern Cape,2025-10-31,Email
+C01028,Value,Gauteng,2024-09-21,In-store
+C01029,Regular,Western Cape,2022-12-05,In-store
+C01030,Premium,Mpumalanga,2024-04-13,In-store
+C01031,Regular,Limpopo,2025-05-23,In-store
+C01032,Regular,KwaZulu-Natal,2024-06-16,Referral
+C01033,Value,Eastern Cape,2025-07-24,In-store
+C01034,Regular,Gauteng,2022-11-23,Search
+C01035,Value,Western Cape,2022-11-27,Search
+C01036,Value,Gauteng,2024-06-01,
+C01037,Regular,Gauteng,2023-10-28,In-store
+C01038,Value,KwaZulu-Natal,2024-09-16,
+C01039,Value,Gauteng,2023-08-02,Referral
+C01040,Regular,Free State,2023-01-17,In-store
+C01041,Premium,Gauteng,2021-02-16,Referral
+C01042,Value,KwaZulu-Natal,2021-12-14,Social Media
+C01043,Value,Mpumalanga,2022-02-24,Referral
+C01044,Value,Eastern Cape,2022-11-19,In-store
+C01045,Value,KwaZulu-Natal,2021-07-21,In-store
+C01046,Regular,Gauteng,2024-02-08,Referral
+C01047,Regular,Gauteng,2022-02-23,Email
+C01048,Value,Gauteng,2024-03-09,In-store
+C01049,Value,Gauteng,2022-03-28,In-store
+C01050,Premium,Eastern Cape,2023-10-26,Social Media
+C01051,Regular,Western Cape,2021-05-15,In-store
+C01052,Value,Western Cape,2023-05-22,
+C01053,Value,Gauteng,2021-06-10,Referral
+C01054,Value,Gauteng,2021-11-02,In-store
+C01055,Regular,Western Cape,2022-04-22,In-store
+C01056,Premium,North West,2025-04-29,Social Media
+C01057,Regular,Eastern Cape,2024-01-11,In-store
+C01058,Premium,KwaZulu-Natal,2024-07-15,In-store
+C01059,Value,Western Cape,2024-12-05,Search
+C01060,Premium,Gauteng,2021-02-24,In-store
+C01061,Value,Gauteng,2021-06-12,In-store
+C01062,Value,KwaZulu-Natal,2022-08-02,Email
+C01063,Premium,Limpopo,2022-02-26,Referral
+C01064,Value,Gauteng,2025-11-01,Email
+C01065,Value,Gauteng,2025-02-16,Email
+C01066,Value,North West,2023-05-20,In-store
+C01067,Value,KwaZulu-Natal,2025-04-30,Social Media
+C01068,Value,Limpopo,2021-07-04,Search
+C01069,Regular,Gauteng,2021-03-24,In-store
+C01070,Regular,Gauteng,2022-01-03,Referral
+C01071,Regular,Mpumalanga,2021-12-03,Email
+C01072,Premium,Western Cape,2022-08-12,Email
+C01073,Premium,KwaZulu-Natal,2024-09-14,In-store
+C01074,Premium,Gauteng,2021-08-14,Referral
+C01075,Value,Free State,2023-09-07,Referral
+C01076,Value,Gauteng,2021-09-03,Social Media
+C01077,Value,Mpumalanga,2023-01-02,Referral
+C01078,Regular,KwaZulu-Natal,2021-12-10,Referral
+C01079,Premium,Gauteng,2022-12-05,Email
+C01080,Regular,Mpumalanga,2023-08-26,Referral
+C01081,Premium,Western Cape,2024-11-29,Referral
+C01082,Value,Western Cape,2021-10-22,Referral
+C01083,Value,Western Cape,2023-08-11,Social Media
+C01084,Premium,Eastern Cape,2022-04-19,Social Media
+C01085,Regular,Mpumalanga,2024-08-21,Social Media
+C01086,Regular,Northern Cape,2022-06-29,Social Media
+C01087,Value,Gauteng,2025-03-17,Email
+C01088,Value,Gauteng,2025-01-21,In-store
+C01089,Regular,KwaZulu-Natal,2025-11-30,Referral
+C01090,Regular,Eastern Cape,2024-03-06,In-store
+C01091,Premium,KwaZulu-Natal,2022-05-10,
+C01092,Regular,Western Cape,2022-07-06,Social Media
+C01093,Regular,KwaZulu-Natal,2025-11-01,Search
+C01094,Value,Free State,2024-02-11,Referral
+C01095,Value,Western Cape,2025-07-07,Email
+C01096,Value,Gauteng,2025-03-19,In-store
+C01097,Premium,Gauteng,2025-11-01,Referral
+C01098,Regular,Gauteng,2023-12-25,In-store
+C01099,Value,Western Cape,2022-10-03,In-store
+C01100,Value,Gauteng,2025-01-25,Search
+C01101,Value,KwaZulu-Natal,2021-03-20,Email
+C01102,Value,Western Cape,2022-02-27,In-store
+C01103,Value,Gauteng,2021-09-18,Social Media
+C01104,Premium,Gauteng,2024-07-21,In-store
+C01105,Regular,Gauteng,2023-10-04,Search
+C01106,Regular,Eastern Cape,2025-07-21,In-store
+C01107,Regular,KwaZulu-Natal,2025-07-29,Referral
+C01108,Premium,Gauteng,2021-03-25,Social Media
+C01109,Value,Gauteng,2022-04-20,Social Media
+C01110,Value,Gauteng,2023-07-30,Referral
+C01111,Value,Gauteng,2023-07-13,Social Media
+C01112,Value,Free State,2022-12-27,In-store
+C01113,Regular,KwaZulu-Natal,2022-01-13,In-store
+C01114,Regular,Gauteng,2024-01-08,Search
+C01115,Regular,Eastern Cape,2024-07-20,In-store
+C01116,Premium,Gauteng,2021-03-13,Social Media
+C01117,Regular,Gauteng,2024-10-10,Social Media
+C01118,Value,Gauteng,2023-08-11,Social Media
+C01119,Premium,KwaZulu-Natal,2022-09-26,Search
+C01120,Premium,Mpumalanga,2022-08-20,Email
+C01121,Value,North West,2024-03-30,Social Media
+C01122,Premium,Limpopo,2024-07-07,In-store
+C01123,Regular,Western Cape,2024-05-14,In-store
+C01124,Premium,Gauteng,2025-11-01,Email
+C01125,Regular,Western Cape,2022-01-04,In-store
+C01126,Value,North West,2025-06-09,Referral
+C01127,Value,Western Cape,2021-11-12,Search
+C01128,Premium,Mpumalanga,2021-09-19,In-store
+C01129,Regular,Limpopo,2023-10-03,Referral
+C01130,Premium,Gauteng,2023-04-17,Referral
+C01131,Regular,Gauteng,2025-07-13,In-store
+C01132,Regular,KWAZULU-NATAL,2024-09-28,Search
+C01133,Regular,KwaZulu-Natal,2021-09-18,Email
+C01134,Regular,KwaZulu-Natal,2021-11-01,Social Media
+C01135,Premium,Gauteng,2025-08-16,Social Media
+C01136,Regular,Free State,2021-02-09,In-store
+C01137,Regular,Mpumalanga,2025-04-21,In-store
+C01138,Regular,KwaZulu-Natal,2022-12-25,In-store
+C01139,Value,Gauteng,2025-11-01,Search
+C01140,Value,Gauteng,2024-02-19,In-store
+C01141,Premium,GAUTENG,2024-08-06,Referral
+C01142,Value,Western Cape,2025-05-29,Social Media
+C01143,Value,Western Cape,2025-07-25,Search
+C01144,Value,Gauteng,2025-05-06,Referral
+C01145,Value,Western Cape,2025-09-15,Social Media
+C01146,Premium,Western Cape,2021-04-15,In-store
+C01147,Regular,Western Cape,2024-04-21,Email
+C01148,Value,KwaZulu-Natal,2021-02-03,In-store
+C01149,Regular,Gauteng,2021-05-17,In-store
+C01150,Regular,KwaZulu-Natal,2021-05-17,In-store
+C01151,Value,KwaZulu-Natal,2022-06-02,In-store
+C01152,Regular,Northern Cape,2024-03-10,
+C01153,Regular,Gauteng,2023-02-17,
+C01154,Premium,Free State,2022-08-12,Search
+C01155,Value,Western Cape,2023-03-11,Referral
+C01156,Value,KwaZulu-Natal,2022-04-25,Search
+C01157,Value,Gauteng,2022-12-04,Search
+C01158,Premium,Mpumalanga,2021-07-05,In-store
+C01159,Value,KwaZulu-Natal,2025-06-23,In-store
+C01160,Value,Limpopo,2021-09-02,Search
+C01161,Regular,Gauteng,2023-08-19,Email
+C01162,Premium,KwaZulu-Natal,2024-07-23,Referral
+C01163,Premium,Eastern Cape,2022-12-12,In-store
+C01164,Regular,Gauteng,2025-07-13,In-store
+C01165,Value,Gauteng,2021-06-29,In-store
+C01166,Regular,KwaZulu-Natal,2024-04-09,Referral
+C01167,Value,KwaZulu-Natal,2024-03-02,Referral
+C01168,Regular,Western Cape,2023-09-24,Social Media
+C01169,Value,Mpumalanga,2025-01-22,Referral
+C01170,Premium,KwaZulu-Natal,2023-04-08,Search
+C01171,Value,KwaZulu-Natal,2021-05-13,In-store
+C01172,Value,GAUTENG,2025-05-10,Social Media
+C01173,Value,Mpumalanga,2023-06-30,Search
+C01174,Regular,Gauteng,2023-01-04,Social Media
+C01175,Regular,Gauteng,2023-07-04,In-store
+C01176,Regular,KwaZulu-Natal,2024-10-30,Email
+C01177,Premium,KwaZulu-Natal,2023-01-20,In-store
+C01178,Premium,Western Cape,2021-08-17,Search
+C01179,Premium,Western Cape,2021-07-15,Referral
+C01180,Value,Limpopo,2025-07-16,Search
+C01181,Regular,Western Cape,2024-12-23,Referral
+C01182,Value,Western Cape,2022-03-27,In-store
+C01183,Value,North West,2021-06-24,In-store
+C01184,Regular,Free State,2024-09-07,
+C01185,Value,Gauteng,2021-06-10,Search
+C01186,Regular,Gauteng,2023-07-05,Social Media
+C01187,Value,Gauteng,2024-08-10,In-store
+C01188,Premium,Gauteng,2025-10-27,Search
+C01189,Regular,Western Cape,2021-03-06,Email
+C01190,Premium,Gauteng,2023-03-03,Email
+C01191,Value,KwaZulu-Natal,2021-11-03,Referral
+C01192,Value,Gauteng,2021-06-06,In-store
+C01193,Value,Western Cape,2025-10-14,Referral
+C01194,Value,Gauteng,2024-07-02,Search
+C01195,Regular,KwaZulu-Natal,2021-10-02,In-store
+C01196,Value,Free State,2024-10-03,Referral
+C01197,Premium,Western Cape,2024-03-27,Referral
+C01198,Value,KwaZulu-Natal,2025-03-01,Social Media
+C01199,Value,Gauteng,2025-07-03,In-store
+C01200,Value,Free State,2023-02-18,In-store
+C01201,Value,Eastern Cape,2022-11-19,In-store
+C01202,Value,Gauteng,2024-05-16,Search
+C01203,Regular,North West,2025-11-06,Referral
+C01204,Value,Gauteng,2023-02-17,In-store
+C01205,Value,KwaZulu-Natal,2023-02-01,Email
+C01206,Value,Gauteng,2021-03-23,Email
+C01207,Regular,Eastern Cape,2025-10-09,Referral
+C01208,Premium,Mpumalanga,2021-06-03,In-store
+C01209,Regular,Gauteng,2021-03-09,Social Media
+C01210,Value,Gauteng,2023-10-29,Social Media
+C01211,Regular,Western Cape,2024-12-11,Search
+C01212,Value,Western Cape,2022-12-04,In-store
+C01213,Value,Gauteng,2023-12-29,Social Media
+C01214,Value,Gauteng,2024-04-26,In-store
+C01215,Regular,Western Cape,2021-12-17,Email
+C01216,Value,Gauteng,2025-10-29,Referral
+C01217,Regular,Mpumalanga,2025-02-26,Search
+C01218,Regular,KwaZulu-Natal,2025-04-02,In-store
+C01219,Value,KwaZulu-Natal,2024-09-29,Social Media
+C01220,Regular,Gauteng,2023-04-27,
+C01221,Regular,KwaZulu-Natal,2024-12-23,Search
+C01222,Premium,Western Cape,2025-04-15,In-store
+C01223,Value,Gauteng,2021-11-16,Referral
+C01224,Regular,Mpumalanga,2025-08-11,In-store
+C01225,Value,Eastern Cape,2022-01-03,In-store
+C01226,Value,Gauteng,2022-07-27,Referral
+C01227,Value,Northern Cape,2021-07-26,Search
+C01228,Regular,Limpopo,2024-09-17,Email
+C01229,Value,Gauteng,2023-12-21,Referral
+C01230,Value,Gauteng,2021-03-03,Social Media
+C01231,Value,Western Cape,2024-03-19,In-store
+C01232,Regular,Gauteng,2025-04-24,In-store
+C01233,Regular,North West,2021-07-31,Social Media
+C01234,Value,Gauteng,2022-03-25,Social Media
+C01235,Regular,Gauteng,2021-03-07,In-store
+C01236,Regular,Gauteng,2021-07-09,In-store
+C01237,Regular,North West,2025-08-16,In-store
+C01238,Premium,Gauteng,2022-09-01,Search
+C01239,Value,Western Cape,2023-12-31,Social Media
+C01240,Value,Limpopo,2025-06-24,In-store
+C01241,Premium,Western Cape,2021-02-23,In-store
+C01242,Value,Gauteng,2023-11-26,Email
+C01243,Premium,Gauteng,2021-11-24,In-store
+C01244,Value,KwaZulu-Natal,2022-12-27,In-store
+C01245,Value,Gauteng,2022-01-30,Referral
+C01246,Premium,Eastern Cape,2023-08-12,In-store
+C01247,Value,Western Cape,2023-08-11,Referral
+C01248,Premium,Eastern Cape,2025-01-22,
+C01249,Premium,Western Cape,2024-04-21,Email
+C01250,Regular,Limpopo,2021-07-28,In-store
+C01251,Premium,KwaZulu-Natal,2023-10-29,In-store
+C01252,Value,Gauteng,2023-02-16,In-store
+C01253,Value,Western Cape,2021-01-04,In-store
+C01254,Value,Gauteng,2025-04-03,Search
+C01255,Value,Eastern Cape,2025-10-19,In-store
+C01256,Regular,Gauteng,2024-11-02,In-store
+C01257,Value,Western Cape,2021-12-13,In-store
+C01258,Value,Eastern Cape,2022-11-07,Referral
+C01259,Value,KwaZulu-Natal,2023-12-12,Referral
+C01260,Value,Gauteng,2021-01-20,In-store
+C01261,Value,Limpopo,2022-02-22,In-store
+C01262,Regular,Gauteng,2025-03-05,Social Media
+C01263,Value,Limpopo,2024-02-24,Search
+C01264,Value,Eastern Cape,2021-01-24,In-store
+C01265,Regular,North West,2023-05-05,Search
+C01266,Premium,Gauteng,2025-04-23,In-store
+C01267,Regular,Mpumalanga,2024-09-30,In-store
+C01268,Value,Free State,2023-05-28,Search
+C01269,Value,KwaZulu-Natal,2024-04-12,Referral
+C01270,Value,Western Cape,2025-06-02,Search
+C01271,Value,Eastern Cape,2024-09-13,Email
+C01272,Regular,Gauteng,2023-03-11,Email
+C01273,Value,Gauteng,2021-06-25,Social Media
+C01274,Value,Northern Cape,2024-10-13,In-store
+C01275,Value,Gauteng,2025-04-20,Referral
+C01276,Regular,Mpumalanga,2024-10-10,Search
+C01277,Regular,Eastern Cape,2022-05-05,In-store
+C01278,Regular,Gauteng,2022-02-06,In-store
+C01279,Value,Free State,2022-04-25,In-store
+C01280,Premium,GAUTENG,2022-09-06,Referral
+C01281,Regular,Gauteng,2025-08-01,Email
+C01282,Regular,KwaZulu-Natal,2024-05-07,Referral
+C01283,Value,Limpopo,2022-07-22,In-store
+C01284,Value,Gauteng,2023-04-19,Referral
+C01285,Regular,Eastern Cape,2021-09-03,Search
+C01286,Value,Western Cape,2025-08-11,In-store
+C01287,Premium,Western Cape,2021-05-30,Search
+C01288,Premium,Western Cape,2022-06-17,In-store
+C01289,Value,KwaZulu-Natal,2021-09-09,In-store
+C01290,Value,Western Cape,2023-12-04,Email
+C01291,Regular,KwaZulu-Natal,2022-07-13,Referral
+C01292,Value,Gauteng,2021-06-01,In-store
+C01293,Value,KwaZulu-Natal,2022-01-06,In-store
+C01294,Regular,Gauteng,2023-06-30,Referral
+C01295,Value,Western Cape,2022-12-02,Referral
+C01296,Value,Western Cape,2025-07-12,Social Media
+C01297,Regular,Eastern Cape,2023-03-13,Social Media
+C01298,Value,Gauteng,2023-03-26,In-store
+C01299,Value,Gauteng,2025-07-22,Search
+C01300,Value,Gauteng,2021-01-07,Referral
+C01301,Regular,KwaZulu-Natal,2022-03-11,Social Media
+C01302,Premium,Western Cape,2022-09-23,Social Media
+C01303,Premium,Western Cape,2025-05-11,Email
+C01304,Regular,Free State,2025-02-01,Referral
+C01305,Regular,Western Cape,2025-06-18,Referral
+C01306,Regular,Gauteng,2022-07-11,Referral
+C01307,Value,Gauteng,2022-11-02,Email
+C01308,Value,Gauteng,2023-03-07,In-store
+C01309,Regular,Eastern Cape,2024-05-20,Social Media
+C01310,Value,Limpopo,2025-04-05,In-store
+C01311,Value,Limpopo,2022-12-29,Social Media
+C01312,Regular,Free State,2023-08-17,Email
+C01313,Premium,Limpopo,2025-06-03,Email
+C01314,Regular,Western Cape,2024-12-06,Referral
+C01315,Regular,Eastern Cape,2023-05-03,Referral
+C01316,Value,KwaZulu-Natal,2023-02-22,In-store
+C01317,Value,Free State,2022-05-11,Email
+C01318,Regular,North West,2025-04-24,Social Media
+C01319,Value,Western Cape,2021-08-13,In-store
+C01320,Value,Western Cape,2023-08-18,In-store
+C01321,Value,MPUMALANGA,2024-07-18,In-store
+C01322,Value,Western Cape,2023-08-30,Social Media
+C01323,Regular,Limpopo,2023-02-28,In-store
+C01324,Value,KwaZulu-Natal,2022-07-04,Email
+C01325,Value,Western Cape,2023-01-23,Social Media
+C01326,Regular,Gauteng,2023-06-08,In-store
+C01327,Regular,Gauteng,2024-07-31,In-store
+C01328,Value,Gauteng,2022-07-11,Referral
+C01329,Premium,Gauteng,2023-11-06,Email
+C01330,Premium,GAUTENG,2021-02-16,In-store
+C01331,Value,Gauteng,2024-09-17,Referral
+C01332,Regular,Gauteng,2024-04-04,Referral
+C01333,Value,Western Cape,2025-06-28,Social Media
+C01334,Value,Eastern Cape,2022-06-01,In-store
+C01335,Regular,Gauteng,2024-04-14,Referral
+C01336,Regular,KwaZulu-Natal,2024-06-16,In-store
+C01337,Value,North West,2023-11-10,In-store
+C01338,Value,Western Cape,2023-08-20,In-store
+C01339,Value,KwaZulu-Natal,2021-04-22,Email
+C01340,Value,KwaZulu-Natal,2021-08-17,Search
+C01341,Value,Free State,2025-08-18,Referral
+C01342,Regular,Eastern Cape,2022-03-26,Referral
+C01343,Regular,Gauteng,2023-10-21,In-store
+C01344,Premium,Western Cape,2024-07-22,In-store
+C01345,Value,Limpopo,2023-05-05,Email
+C01346,Value,Gauteng,2023-06-10,Referral
+C01347,Premium,Western Cape,2025-07-30,
+C01348,Regular,Northern Cape,2024-08-06,Social Media
+C01349,Regular,Gauteng,2025-08-22,Referral
+C01350,Regular,Limpopo,2022-07-05,In-store
+C01351,Premium,Gauteng,2025-03-18,Referral
+C01352,Value,KwaZulu-Natal,2023-12-30,Referral
+C01353,Value,KwaZulu-Natal,2022-07-24,In-store
+C01354,Premium,Limpopo,2025-10-29,
+C01355,Value,KwaZulu-Natal,2021-01-26,In-store
+C01356,Value,KwaZulu-Natal,2024-05-07,In-store
+C01357,Value,Western Cape,2025-11-01,In-store
+C01358,Premium,Mpumalanga,2024-10-01,In-store
+C01359,Regular,Free State,2021-06-19,In-store
+C01360,Premium,Limpopo,2024-05-26,In-store
+C01361,Regular,EASTERN CAPE,2022-04-13,In-store
+C01362,Premium,Western Cape,2022-08-04,Email
+C01363,Regular,Gauteng,2021-12-08,Social Media
+C01364,Value,KwaZulu-Natal,2024-09-23,In-store
+C01365,Regular,KwaZulu-Natal,2024-02-28,In-store
+C01366,Premium,KwaZulu-Natal,2024-10-27,In-store
+C01367,Value,KwaZulu-Natal,2023-06-06,In-store
+C01368,Regular,FREE STATE,2021-11-23,Referral
+C01369,Value,KwaZulu-Natal,2025-07-28,
+C01370,Premium,Gauteng,2025-02-10,In-store
+C01371,Value,Western Cape,2022-06-19,Email
+C01372,Value,Gauteng,2023-02-14,Search
+C01373,Value,Gauteng,2021-11-03,Social Media
+C01374,Regular,KwaZulu-Natal,2024-11-25,In-store
+C01375,Value,Mpumalanga,2025-04-25,Search
+C01376,Regular,KwaZulu-Natal,2023-12-01,In-store
+C01377,Regular,Northern Cape,2022-06-26,Social Media
+C01378,Value,Gauteng,2021-04-02,In-store
+C01379,Value,Mpumalanga,2025-07-06,Referral
+C01380,Premium,Free State,2022-08-20,In-store
+C01381,Regular,Free State,2021-06-05,Social Media
+C01382,Regular,Gauteng,2021-04-18,In-store
+C01383,Regular,Gauteng,2024-03-02,In-store
+C01384,Value,Western Cape,2021-07-07,In-store
+C01385,Regular,Western Cape,2021-01-12,In-store
+C01386,Premium,Eastern Cape,2025-10-07,In-store
+C01387,Value,KwaZulu-Natal,2025-01-29,In-store
+C01388,Value,Free State,2021-08-02,Email
+C01389,Value,Northern Cape,2021-03-18,
+C01390,Premium,North West,2025-08-09,Referral
+C01391,Value,Mpumalanga,2024-04-05,Social Media
+C01392,Value,Western Cape,2021-08-18,Search
+C01393,Value,Western Cape,2022-05-15,In-store
+C01394,Regular,Western Cape,2025-11-01,In-store
+C01395,Value,Free State,2021-08-13,Search
+C01396,Value,Gauteng,2023-01-05,Search
+C01397,Value,KwaZulu-Natal,2025-03-16,Social Media
+C01398,Value,Mpumalanga,2022-05-16,In-store
+C01399,Value,GAUTENG,2023-03-27,Referral
+C01400,Regular,Gauteng,2025-01-21,Email
+C01401,Regular,Northern Cape,2025-10-04,In-store
+C01402,Value,Northern Cape,2021-12-28,In-store
+C01403,Value,Mpumalanga,2023-10-10,In-store
+C01404,Regular,KwaZulu-Natal,2024-10-23,In-store
+C01405,Value,North West,2023-02-23,Referral
+C01406,Value,KwaZulu-Natal,2025-11-01,Social Media
+C01407,Premium,Northern Cape,2024-02-09,Referral
+C01408,Regular,Western Cape,2021-09-05,Referral
+C01409,Value,Western Cape,2022-05-28,In-store
+C01410,Regular,Eastern Cape,2024-10-01,Social Media
+C01411,Value,Western Cape,2025-04-29,Social Media
+C01412,Value,Gauteng,2023-12-12,In-store
+C01413,Value,KwaZulu-Natal,2025-01-19,
+C01414,Premium,Free State,2023-02-03,In-store
+C01415,Value,Gauteng,2023-02-25,Referral
+C01416,Value,Gauteng,2024-06-21,Social Media
+C01417,Value,Limpopo,2021-02-08,Referral
+C01418,Value,North West,2024-05-12,In-store
+C01419,Regular,Limpopo,2024-06-02,Social Media
+C01420,Regular,Western Cape,2022-09-04,In-store
+C01421,Regular,Gauteng,2024-11-05,Search
+C01422,Regular,Western Cape,2024-03-08,Search
+C01423,Regular,Gauteng,2022-11-03,Referral
+C01424,Regular,Western Cape,2022-02-18,In-store
+C01425,Regular,Free State,2025-11-10,In-store
+C01426,Value,KwaZulu-Natal,2021-01-16,In-store
+C01427,Value,Mpumalanga,2022-02-23,Email
+C01428,Value,KwaZulu-Natal,2022-05-14,Search
+C01429,Value,Mpumalanga,2023-02-22,Social Media
+C01430,Value,KwaZulu-Natal,2021-09-04,In-store
+C01431,Value,Northern Cape,2025-07-11,In-store
+C01432,Value,Eastern Cape,2021-06-28,Referral
+C01433,Value,Limpopo,2022-04-13,Referral
+C01434,Value,Gauteng,2022-08-04,In-store
+C01435,Value,Western Cape,2025-03-18,Social Media
+C01436,Premium,Western Cape,2023-03-21,In-store
+C01437,Regular,Gauteng,2024-03-25,In-store
+C01438,Regular,Gauteng,2021-08-17,Email
+C01439,Regular,Western Cape,2024-06-04,In-store
+C01440,Regular,Mpumalanga,2022-04-29,In-store
+C01441,Value,KwaZulu-Natal,2022-01-10,Email
+C01442,Premium,Limpopo,2022-11-25,In-store
+C01443,Regular,Gauteng,2023-12-23,Search
+C01444,Value,KwaZulu-Natal,2024-02-21,In-store
+C01445,Value,Gauteng,2024-05-22,Referral
+C01446,Regular,KwaZulu-Natal,2021-11-26,In-store
+C01447,Value,Western Cape,2023-08-18,In-store
+C01448,Value,Western Cape,2025-11-01,Referral
+C01449,Value,North West,2025-10-19,Social Media
+C01450,Value,Gauteng,2024-06-30,In-store
+C01451,Value,Western Cape,2024-01-08,In-store
+C01452,Regular,Free State,2024-02-22,In-store
+C01453,Value,KwaZulu-Natal,2025-05-14,In-store
+C01454,Value,Gauteng,2025-02-22,Email
+C01455,Value,Western Cape,2021-05-28,Search
+C01456,Value,Gauteng,2022-02-04,Social Media
+C01457,Regular,Eastern Cape,2022-11-09,Email
+C01458,Value,Mpumalanga,2022-12-01,Search
+C01459,Value,Western Cape,2022-11-13,Email
+C01460,Regular,Western Cape,2025-05-19,Referral
+C01461,Premium,KwaZulu-Natal,2021-05-03,In-store
+C01462,Regular,Gauteng,2024-07-27,Social Media
+C01463,Value,WESTERN CAPE,2024-11-29,In-store
+C01464,Value,Eastern Cape,2025-11-15,Referral
+C01465,Value,KwaZulu-Natal,2025-11-01,Referral
+C01466,Premium,Western Cape,2022-08-04,In-store
+C01467,Value,Western Cape,2022-04-03,In-store
+C01468,Value,Limpopo,2023-01-03,Referral
+C01469,Regular,Gauteng,2025-11-06,In-store
+C01470,Value,Gauteng,2021-09-29,Social Media
+C01471,Value,Northern Cape,2025-10-11,In-store
+C01472,Value,Free State,2022-04-14,Search
+C01473,Value,KwaZulu-Natal,2022-07-07,In-store
+C01474,Premium,KwaZulu-Natal,2021-07-26,In-store
+C01475,Premium,Gauteng,2025-01-18,Email
+C01476,Value,Mpumalanga,2022-08-26,In-store
+C01477,Regular,Eastern Cape,2024-02-05,Referral
+C01478,Regular,Western Cape,2023-12-21,Email
+C01479,Value,Gauteng,2025-10-08,In-store
+C01480,Premium,KwaZulu-Natal,2024-12-31,Social Media
+C01481,Regular,Western Cape,2023-08-26,Social Media
+C01482,Value,Gauteng,2021-02-23,In-store
+C01483,Regular,Gauteng,2022-07-06,In-store
+C01484,Value,Northern Cape,2021-08-13,Social Media
+C01485,Regular,Gauteng,2024-03-03,Search
+C01486,Regular,Western Cape,2022-04-26,Email
+C01487,Regular,KwaZulu-Natal,2025-06-07,In-store
+C01488,Value,Gauteng,2022-10-11,Social Media
+C01489,Value,Western Cape,2025-09-26,Social Media
+C01490,Regular,Mpumalanga,2024-12-11,In-store
+C01491,Premium,Limpopo,2023-10-17,Social Media
+C01492,Value,KwaZulu-Natal,2023-02-02,Referral
+C01493,Value,Gauteng,2024-04-02,In-store
+C01494,Premium,Northern Cape,2025-03-04,In-store
+C01495,Premium,Eastern Cape,2024-02-15,
+C01496,Regular,Gauteng,2023-12-19,Email
+C01497,Value,Gauteng,2022-03-24,In-store
+C01498,Regular,Northern Cape,2023-10-24,Social Media
+C01499,Value,Gauteng,2023-12-06,Referral
+C01500,Value,Gauteng,2025-03-14,In-store
+C01501,Regular,KWAZULU-NATAL,2024-11-26,Social Media
+C01502,Regular,Gauteng,2022-05-28,Search
+C01503,Regular,Eastern Cape,2022-01-27,Referral
+C01504,Premium,KwaZulu-Natal,2021-07-27,Search
+C01505,Premium,Gauteng,2025-06-09,In-store
+C01506,Regular,Western Cape,2024-08-27,In-store
+C01507,Premium,KwaZulu-Natal,2023-02-15,Search
+C01508,Regular,Western Cape,2023-09-13,In-store
+C01509,Value,Gauteng,2024-07-23,Referral
+C01510,Regular,Free State,2024-12-15,In-store
+C01511,Regular,KwaZulu-Natal,2021-04-02,In-store
+C01512,Regular,KwaZulu-Natal,2025-03-21,In-store
+C01513,Value,Gauteng,2025-11-30,Email
+C01514,Value,Gauteng,2021-10-17,In-store
+C01515,Value,Mpumalanga,2021-11-19,Social Media
+C01516,Value,Northern Cape,2022-01-07,Social Media
+C01517,Value,North West,2021-11-26,In-store
+C01518,Value,Eastern Cape,2022-10-25,Referral
+C01519,Value,Free State,2021-09-27,In-store
+C01520,Value,Mpumalanga,2021-05-06,
+C01521,Regular,Gauteng,2025-02-08,Search
+C01522,Value,KwaZulu-Natal,2023-01-10,In-store
+C01523,Value,Western Cape,2023-02-09,In-store
+C01524,Value,Western Cape,2021-06-18,In-store
+C01525,Value,KwaZulu-Natal,2025-10-30,Search
+C01526,Value,Northern Cape,2025-07-21,Referral
+C01527,Regular,Mpumalanga,2025-02-02,Referral
+C01528,Regular,Gauteng,2022-02-10,Social Media
+C01529,Premium,KwaZulu-Natal,2022-01-30,Search
+C01530,Regular,Free State,2024-08-20,Social Media
+C01531,Premium,Gauteng,2024-02-02,In-store
+C01532,Regular,North West,2023-10-08,Search
+C01533,Value,KwaZulu-Natal,2022-03-22,In-store
+C01534,Value,KwaZulu-Natal,2025-04-15,In-store
+C01535,Value,Western Cape,2025-07-13,Referral
+C01536,Regular,KwaZulu-Natal,2023-02-11,In-store
+C01537,Value,Eastern Cape,2025-10-19,In-store
+C01538,Value,Gauteng,2021-01-06,Email
+C01539,Value,Gauteng,2025-08-02,In-store
+C01540,Premium,Gauteng,2024-03-13,In-store
+C01541,Value,Western Cape,2024-09-20,Referral
+C01542,Value,North West,2023-03-13,
+C01543,Value,Limpopo,2024-07-22,Email
+C01544,Value,Western Cape,2024-05-15,Social Media
+C01545,Value,Gauteng,2024-12-19,Search
+C01546,Regular,Western Cape,2022-02-23,In-store
+C01547,Value,Eastern Cape,2024-01-24,In-store
+C01548,Value,KwaZulu-Natal,2024-04-09,In-store
+C01549,Value,KwaZulu-Natal,2025-03-05,In-store
+C01550,Value,Western Cape,2022-10-06,In-store
+C01551,Value,Gauteng,2021-03-18,Referral
+C01552,Regular,Gauteng,2025-11-01,Email
+C01553,Regular,Gauteng,2022-01-27,In-store
+C01554,Regular,Gauteng,2025-08-10,In-store
+C01555,Value,Western Cape,2023-06-26,Referral
+C01556,Premium,North West,2024-08-01,In-store
+C01557,Value,Gauteng,2021-01-19,In-store
+C01558,Regular,Gauteng,2023-08-29,In-store
+C01559,Regular,KwaZulu-Natal,2023-10-16,Search
+C01560,Value,Gauteng,2024-08-31,Referral
+C01561,Value,North West,2024-02-18,In-store
+C01562,Value,Free State,2024-11-23,In-store
+C01563,Premium,Limpopo,2021-10-25,In-store
+C01564,Regular,KwaZulu-Natal,2022-01-04,In-store
+C01565,Value,Limpopo,2025-03-05,Email
+C01566,Regular,Gauteng,2023-12-07,In-store
+C01567,Regular,KwaZulu-Natal,2024-06-16,Referral
+C01568,Value,Northern Cape,2024-07-17,Referral
+C01569,Regular,Mpumalanga,2024-06-26,In-store
+C01570,Value,KwaZulu-Natal,2025-05-03,Search
+C01571,Value,Eastern Cape,2023-08-18,
+C01572,Value,Western Cape,2025-06-13,In-store
+C01573,Regular,Gauteng,2025-10-09,Referral
+C01574,Premium,NORTH WEST,2022-12-15,In-store
+C01575,Regular,Eastern Cape,2023-09-17,In-store
+C01576,Value,KwaZulu-Natal,2022-12-25,In-store
+C01577,Value,Northern Cape,2024-04-06,Search
+C01578,Value,Limpopo,2025-07-20,In-store
+C01579,Value,Gauteng,2023-02-18,Referral
+C01580,Value,KwaZulu-Natal,2023-01-19,Referral
+C01581,Value,North West,2023-09-13,In-store
+C01582,Regular,Gauteng,2022-12-18,In-store
+C01583,Regular,Northern Cape,2024-10-09,In-store
+C01584,Regular,KwaZulu-Natal,2024-10-22,Social Media
+C01585,Value,Western Cape,2025-11-20,Search
+C01586,Value,Gauteng,2021-05-19,Referral
+C01587,Premium,Limpopo,2022-12-15,In-store
+C01588,Regular,KwaZulu-Natal,2024-08-14,Social Media
+C01589,Value,KwaZulu-Natal,2022-11-24,Email
+C01590,Value,Mpumalanga,2021-03-11,Referral
+C01591,Value,Gauteng,2023-07-29,Referral
+C01592,Premium,Eastern Cape,2021-10-16,Social Media
+C01593,Premium,Northern Cape,2024-11-27,
+C01594,Regular,Gauteng,2021-10-22,Search
+C01595,Premium,Gauteng,2022-02-12,Email
+C01596,Value,Eastern Cape,2021-05-18,In-store
+C01597,Premium,Western Cape,2024-06-11,In-store
+C01598,Value,KwaZulu-Natal,2025-07-29,In-store
+C01599,Regular,Gauteng,2024-08-17,In-store
+C01600,Value,Northern Cape,2021-11-05,Referral
+C01601,Premium,KwaZulu-Natal,2022-12-03,In-store
+C01602,Regular,Free State,2022-10-14,Email
+C01603,Premium,Mpumalanga,2023-06-30,Referral
+C01604,Regular,Eastern Cape,2023-01-18,Search
+C01605,Value,Gauteng,2022-07-21,Referral
+C01606,Premium,Gauteng,2023-12-06,In-store
+C01607,Regular,Gauteng,2025-02-09,Social Media
+C01608,Premium,KwaZulu-Natal,2021-04-05,In-store
+C01609,Premium,Gauteng,2022-11-25,In-store
+C01610,Regular,Gauteng,2024-02-09,In-store
+C01611,Regular,Western Cape,2022-12-05,Referral
+C01612,Value,Gauteng,2023-04-15,In-store
+C01613,Value,Gauteng,2023-03-01,Social Media
+C01614,Regular,KwaZulu-Natal,2025-11-01,Email
+C01615,Regular,Gauteng,2023-04-01,Referral
+C01616,Value,WESTERN CAPE,2024-01-06,Referral
+C01617,Value,Western Cape,2021-09-23,Social Media
+C01618,Premium,KwaZulu-Natal,2022-01-15,Email
+C01619,Regular,Gauteng,2021-08-19,In-store
+C01620,Value,Gauteng,2021-05-26,In-store
+C01621,Premium,Gauteng,2024-07-08,Social Media
+C01622,Regular,WESTERN CAPE,2025-11-29,In-store
+C01623,Value,Eastern Cape,2023-08-22,In-store
+C01624,Regular,KwaZulu-Natal,2025-02-01,In-store
+C01625,Value,Western Cape,2025-11-09,Referral
+C01626,Regular,Gauteng,2021-01-11,Referral
+C01627,Value,Eastern Cape,2025-11-01,Social Media
+C01628,Value,KwaZulu-Natal,2024-01-21,In-store
+C01629,Value,Gauteng,2021-03-23,Email
+C01630,Regular,Mpumalanga,2025-08-28,In-store
+C01631,Regular,Western Cape,2022-03-30,In-store
+C01632,Value,KwaZulu-Natal,2024-08-07,Referral
+C01633,Regular,Western Cape,2023-11-15,In-store
+C01634,Premium,Free State,2024-05-01,Email
+C01635,Value,KwaZulu-Natal,2024-12-13,Social Media
+C01636,Value,KwaZulu-Natal,2025-08-27,In-store
+C01637,Regular,Western Cape,2022-11-20,Social Media
+C01638,Value,Western Cape,2025-01-22,In-store
+C01639,Value,Mpumalanga,2021-10-13,Social Media
+C01640,Value,Gauteng,2021-08-18,Search
+C01641,Regular,Eastern Cape,2021-07-27,Email
+C01642,Value,Free State,2021-07-22,In-store
+C01643,Regular,KwaZulu-Natal,2024-10-08,In-store
+C01644,Value,KwaZulu-Natal,2021-04-10,In-store
+C01645,Regular,Gauteng,2025-09-23,In-store
+C01646,Value,KwaZulu-Natal,2024-02-13,Email
+C01647,Premium,Western Cape,2023-07-04,Email
+C01648,Regular,Gauteng,2021-07-20,Search
+C01649,Regular,Gauteng,2022-10-15,Referral
+C01650,Regular,Free State,2024-02-12,Social Media
+C01651,Regular,KwaZulu-Natal,2022-04-03,Social Media
+C01652,Value,North West,2022-10-30,Email
+C01653,Value,Gauteng,2023-09-30,In-store
+C01654,Value,Limpopo,2025-08-29,Referral
+C01655,Regular,Eastern Cape,2023-08-05,Social Media
+C01656,Value,Gauteng,2021-08-31,In-store
+C01657,Value,Northern Cape,2021-12-09,Search
+C01658,Value,KwaZulu-Natal,2023-01-04,Search
+C01659,Value,Gauteng,2025-07-03,Social Media
+C01660,Value,Gauteng,2021-09-12,Search
+C01661,Regular,Eastern Cape,2023-04-16,Referral
+C01662,Value,Western Cape,2022-08-18,In-store
+C01663,Value,Western Cape,2025-06-14,In-store
+C01664,Value,North West,2025-06-21,In-store
+C01665,Value,Limpopo,2024-09-02,Search
+C01666,Regular,KwaZulu-Natal,2025-01-30,Social Media
+C01667,Value,Gauteng,2024-04-24,In-store
+C01668,Value,Eastern Cape,2023-04-26,Referral
+C01669,Regular,KwaZulu-Natal,2021-11-09,In-store
+C01670,Value,Western Cape,2024-03-25,Search
+C01671,Value,Eastern Cape,2025-02-02,Email
+C01672,Regular,Eastern Cape,2022-05-25,Search
+C01673,Regular,KwaZulu-Natal,2021-06-04,Referral
+C01674,Premium,Mpumalanga,2023-08-06,Referral
+C01675,Regular,Western Cape,2024-10-03,Referral
+C01676,Value,Western Cape,2021-04-10,In-store
+C01677,Premium,Eastern Cape,2022-05-18,In-store
+C01678,Value,Gauteng,2021-02-13,In-store
+C01679,Regular,Western Cape,2022-10-03,Email
+C01680,Value,Western Cape,2021-02-26,Search
+C01681,Value,Western Cape,2021-05-14,Search
+C01682,Value,Gauteng,2022-06-14,Social Media
+C01683,Premium,Northern Cape,2024-01-16,In-store
+C01684,Regular,Gauteng,2022-03-16,In-store
+C01685,Regular,KwaZulu-Natal,2021-06-05,In-store
+C01686,Regular,Gauteng,2025-09-20,Social Media
+C01687,Regular,Western Cape,2023-03-12,Email
+C01688,Regular,Gauteng,2022-02-05,In-store
+C01689,Regular,KwaZulu-Natal,2024-11-15,In-store
+C01690,Value,Western Cape,2023-07-05,Social Media
+C01691,Value,Western Cape,2025-11-01,Referral
+C01692,Value,Gauteng,2024-04-12,Referral
+C01693,Value,KwaZulu-Natal,2021-09-11,In-store
+C01694,Value,Gauteng,2022-04-13,In-store
+C01695,Value,KwaZulu-Natal,2023-05-03,Social Media
+C01696,Value,KwaZulu-Natal,2024-05-02,Search
+C01697,Regular,North West,2025-11-01,Referral
+C01698,Regular,Western Cape,2025-06-02,
+C01699,Value,Western Cape,2023-09-17,Referral
+C01700,Regular,KwaZulu-Natal,2021-01-05,Referral
+C01701,Value,KwaZulu-Natal,2022-04-28,Referral
+C01702,Value,Northern Cape,2021-10-21,Referral
+C01703,Value,Free State,2024-12-23,In-store
+C01704,Value,Mpumalanga,2022-01-15,In-store
+C01705,Value,Gauteng,2025-01-01,In-store
+C01706,Value,Mpumalanga,2024-11-14,In-store
+C01707,Regular,Western Cape,2024-07-28,Referral
+C01708,Premium,Mpumalanga,2023-10-31,Referral
+C01709,Regular,Gauteng,2023-12-20,In-store
+C01710,Premium,Western Cape,2023-07-02,Social Media
+C01711,Premium,Western Cape,2025-04-07,Social Media
+C01712,Regular,Mpumalanga,2024-03-04,In-store
+C01713,Value,Western Cape,2023-12-08,In-store
+C01714,Premium,Eastern Cape,2021-04-29,Email
+C01715,Regular,KwaZulu-Natal,2023-04-27,Referral
+C01716,Value,Limpopo,2021-11-18,In-store
+C01717,Value,Mpumalanga,2024-05-16,Search
+C01718,Regular,KwaZulu-Natal,2023-10-13,Referral
+C01719,Regular,Gauteng,2025-08-26,In-store
+C01720,Value,Northern Cape,2022-06-22,Social Media
+C01721,Regular,Free State,2025-06-20,Social Media
+C01722,Regular,Gauteng,2022-08-20,In-store
+C01723,Premium,Gauteng,2023-11-09,In-store
+C01724,Value,Western Cape,2022-01-07,In-store
+C01725,Value,Gauteng,2021-07-31,In-store
+C01726,Regular,KwaZulu-Natal,2023-12-16,Referral
+C01727,Regular,Gauteng,2025-06-20,Search
+C01728,Regular,Gauteng,2025-01-11,Referral
+C01729,Premium,Gauteng,2023-08-02,Search
+C01730,Value,Western Cape,2021-08-25,Search
+C01731,Value,Gauteng,2022-01-24,In-store
+C01732,Value,Western Cape,2022-09-09,Social Media
+C01733,Value,Western Cape,2023-02-20,Referral
+C01734,Regular,North West,2025-05-09,Social Media
+C01735,Value,KwaZulu-Natal,2022-02-12,In-store
+C01736,Regular,Northern Cape,2025-06-07,Search
+C01737,Premium,KwaZulu-Natal,2022-07-11,In-store
+C01738,Value,Western Cape,2022-09-15,In-store
+C01739,Value,Gauteng,2021-05-08,
+C01740,Regular,Gauteng,2021-01-30,In-store
+C01741,Value,GAUTENG,2025-11-01,In-store
+C01742,Regular,Western Cape,2021-05-12,In-store
+C01743,Value,Eastern Cape,2021-02-09,In-store
+C01744,Regular,Western Cape,2023-05-04,In-store
+C01745,Value,Western Cape,2024-03-07,In-store
+C01746,Value,KwaZulu-Natal,2021-12-15,In-store
+C01747,Premium,Gauteng,2023-05-01,In-store
+C01748,Regular,Limpopo,2024-07-13,In-store
+C01749,Premium,North West,2024-04-10,In-store
+C01750,Regular,Gauteng,2022-03-09,Referral
+C01751,Regular,Northern Cape,2024-03-02,In-store
+C01752,Value,Gauteng,2022-12-10,Referral
+C01753,Regular,KwaZulu-Natal,2024-07-09,In-store
+C01754,Regular,Mpumalanga,2023-06-20,Search
+C01755,Value,KwaZulu-Natal,2021-09-02,In-store
+C01756,Value,Gauteng,2025-01-25,In-store
+C01757,Value,Free State,2024-07-24,Search
+C01758,Value,Gauteng,2023-04-01,Search
+C01759,Value,North West,2021-10-16,Email
+C01760,Regular,Gauteng,2024-09-23,Search
+C01761,Value,Free State,2022-01-10,In-store
+C01762,Value,KwaZulu-Natal,2025-11-18,Referral
+C01763,Premium,Gauteng,2023-03-14,Search
+C01764,Premium,Western Cape,2023-02-21,
+C01765,Regular,Western Cape,2022-04-18,Referral
+C01766,Premium,Limpopo,2021-04-15,Social Media
+C01767,Regular,Eastern Cape,2022-02-23,In-store
+C01768,Regular,GAUTENG,2021-07-10,In-store
+C01769,Value,Gauteng,2024-04-08,Email
+C01770,Regular,Gauteng,2022-12-12,Social Media
+C01771,Value,Free State,2024-04-02,Social Media
+C01772,Value,KwaZulu-Natal,2021-01-10,In-store
+C01773,Regular,Gauteng,2024-12-28,Email
+C01774,Premium,Free State,2022-11-16,In-store
+C01775,Regular,North West,2025-02-16,In-store
+C01776,Premium,Gauteng,2023-07-06,In-store
+C01777,Value,North West,2024-04-08,Social Media
+C01778,Value,Gauteng,2025-09-30,Social Media
+C01779,Regular,Western Cape,2024-12-13,Social Media
+C01780,Value,KwaZulu-Natal,2021-01-14,Social Media
+C01781,Value,Gauteng,2023-06-28,In-store
+C01782,Value,Eastern Cape,2023-05-23,Search
+C01783,Premium,Gauteng,2023-01-13,Referral
+C01784,Regular,Western Cape,2022-09-05,Referral
+C01785,Regular,Eastern Cape,2024-04-07,Social Media
+C01786,Value,Western Cape,2023-11-12,
+C01787,Regular,Gauteng,2024-07-27,Email
+C01788,Regular,KwaZulu-Natal,2024-09-17,Email
+C01789,Regular,Gauteng,2024-02-04,In-store
+C01790,Value,Gauteng,2024-06-15,Email
+C01791,Regular,Gauteng,2023-02-24,Email
+C01792,Value,Gauteng,2025-04-25,In-store
+C01793,Value,KwaZulu-Natal,2021-01-24,In-store
+C01794,Regular,Western Cape,2021-12-08,In-store
+C01795,Value,Gauteng,2022-12-19,
+C01796,Regular,Western Cape,2025-08-07,In-store
+C01797,Regular,KwaZulu-Natal,2022-10-30,In-store
+C01798,Value,Limpopo,2022-12-21,In-store
+C01799,Value,Gauteng,2021-04-24,In-store
+C01800,Value,Free State,2024-08-30,
+C01801,Premium,Western Cape,2022-05-06,Email
+C01802,Value,KwaZulu-Natal,2024-06-16,Search
+C01803,Value,KwaZulu-Natal,2023-08-27,In-store
+C01804,Regular,Gauteng,2025-10-28,In-store
+C01805,Premium,Gauteng,2024-07-30,Search
+C01806,Value,Gauteng,2024-02-29,In-store
+C01807,Value,Mpumalanga,2024-10-13,Search
+C01808,Regular,Mpumalanga,2024-03-25,Social Media
+C01809,Premium,Gauteng,2025-01-26,In-store
+C01810,Value,Gauteng,2025-10-04,Social Media
+C01811,Value,Gauteng,2024-03-25,Referral
+C01812,Premium,Gauteng,2024-02-04,Social Media
+C01813,Value,Western Cape,2024-03-26,Search
+C01814,Premium,Western Cape,2025-10-27,In-store
+C01815,Premium,Gauteng,2022-12-26,Referral
+C01816,Value,Gauteng,2023-09-20,In-store
+C01817,Value,Western Cape,2021-09-12,In-store
+C01818,Value,Mpumalanga,2022-03-22,In-store
+C01819,Value,Gauteng,2022-11-29,Search
+C01820,Regular,Gauteng,2022-06-23,In-store
+C01821,Premium,Gauteng,2022-05-05,Referral
+C01822,Regular,Mpumalanga,2023-11-30,In-store
+C01823,Regular,Limpopo,2024-05-18,In-store
+C01824,Value,Western Cape,2021-09-18,In-store
+C01825,Premium,KwaZulu-Natal,2023-01-01,Referral
+C01826,Value,Gauteng,2021-02-06,In-store
+C01827,Regular,Gauteng,2022-01-09,In-store
+C01828,Regular,Limpopo,2023-11-20,Search
+C01829,Value,Western Cape,2025-11-01,In-store
+C01830,Regular,Gauteng,2023-01-08,Social Media
+C01831,Regular,KwaZulu-Natal,2025-07-15,Email
+C01832,Regular,Western Cape,2024-01-12,In-store
+C01833,Value,Western Cape,2025-07-16,Email
+C01834,Value,Western Cape,2021-07-31,In-store
+C01835,Value,Western Cape,2023-06-16,Social Media
+C01836,Regular,Free State,2022-01-27,In-store
+C01837,Regular,Western Cape,2025-07-24,In-store
+C01838,Regular,Western Cape,2024-02-25,In-store
+C01839,Regular,KwaZulu-Natal,2024-01-06,Email
+C01840,Value,Western Cape,2024-10-07,Email
+C01841,Value,Free State,2022-02-14,Email
+C01842,Value,Limpopo,2025-05-14,In-store
+C01843,Regular,Western Cape,2023-05-21,In-store
+C01844,Value,Western Cape,2023-05-10,In-store
+C01845,Premium,Mpumalanga,2024-07-21,Email
+C01846,Regular,Limpopo,2022-04-25,Referral
+C01847,Regular,Limpopo,2024-01-14,Email
+C01848,Value,Limpopo,2024-11-17,Search
+C01849,Premium,Northern Cape,2024-05-27,Referral
+C01850,Value,Gauteng,2022-09-05,Email
+C01851,Value,Limpopo,2022-03-09,Search
+C01852,Value,Limpopo,2024-09-01,Referral
+C01853,Regular,Western Cape,2021-01-04,Referral
+C01854,Value,Gauteng,2025-09-22,Search
+C01855,Value,Western Cape,2022-06-14,In-store
+C01856,Premium,Gauteng,2022-06-05,Email
+C01857,Value,Mpumalanga,2022-05-04,Email
+C01858,Value,North West,2021-03-16,In-store
+C01859,Regular,Gauteng,2022-02-21,In-store
+C01860,Value,Free State,2024-09-22,In-store
+C01861,Regular,North West,2021-02-15,In-store
+C01862,Value,Northern Cape,2024-01-01,Social Media
+C01863,Regular,Eastern Cape,2025-03-05,Referral
+C01864,Value,Western Cape,2022-02-20,In-store
+C01865,Value,Eastern Cape,2021-11-18,In-store
+C01866,Regular,KwaZulu-Natal,2023-05-10,In-store
+C01867,Premium,Western Cape,2024-06-23,Social Media
+C01868,Premium,Western Cape,2024-12-09,In-store
+C01869,Value,KwaZulu-Natal,2022-05-20,In-store
+C01870,Value,Western Cape,2022-12-22,Social Media
+C01871,Regular,Gauteng,2024-04-14,Social Media
+C01872,Regular,Eastern Cape,2023-07-07,In-store
+C01873,Value,Mpumalanga,2025-05-21,In-store
+C01874,Regular,KwaZulu-Natal,2025-11-01,Email
+C01875,Regular,Gauteng,2025-03-29,In-store
+C01876,Value,Western Cape,2021-02-09,Search
+C01877,Value,Western Cape,2024-05-20,In-store
+C01878,Premium,Western Cape,2021-10-14,In-store
+C01879,Value,Gauteng,2024-09-25,Search
+C01880,Regular,KwaZulu-Natal,2023-08-10,Email
+C01881,Value,North West,2021-11-27,Email
+C01882,Value,Gauteng,2022-06-12,In-store
+C01883,Value,Northern Cape,2023-10-18,Search
+C01884,Value,Free State,2024-08-13,In-store
+C01885,Value,KwaZulu-Natal,2023-10-24,Search
+C01886,Value,Mpumalanga,2022-06-14,Search
+C01887,Premium,Western Cape,2021-02-26,Search
+C01888,Premium,Eastern Cape,2022-06-01,Referral
+C01889,Premium,Northern Cape,2025-09-28,Search
+C01890,Value,Eastern Cape,2023-09-21,In-store
+C01891,Value,Eastern Cape,2022-11-01,In-store
+C01892,Value,Western Cape,2024-01-22,In-store
+C01893,Value,Gauteng,2024-08-17,In-store
+C01894,Regular,GAUTENG,2024-01-25,Social Media
+C01895,Value,Gauteng,2021-07-25,Search
+C01896,Premium,Western Cape,2021-01-10,Search
+C01897,Value,Limpopo,2025-02-03,In-store
+C01898,Value,Western Cape,2022-04-06,Email
+C01899,Premium,Gauteng,2025-05-05,In-store
+C01900,Regular,Gauteng,2024-05-24,Email
+C01901,Regular,Western Cape,2021-11-08,Referral
+C01902,Regular,Gauteng,2023-09-27,In-store
+C01903,Value,Eastern Cape,2022-01-18,In-store
+C01904,Regular,Western Cape,2025-01-15,Social Media
+C01905,Regular,KwaZulu-Natal,2021-02-12,In-store
+C01906,Value,Gauteng,2023-07-10,In-store
+C01907,Value,Gauteng,2025-11-16,Email
+C01908,Value,Gauteng,2025-08-03,In-store
+C01909,Value,Eastern Cape,2025-02-08,In-store
+C01910,Value,KwaZulu-Natal,2023-01-05,In-store
+C01911,Regular,Western Cape,2023-02-24,In-store
+C01912,Regular,KwaZulu-Natal,2022-04-26,Social Media
+C01913,Regular,Gauteng,2023-07-03,Social Media
+C01914,Value,Western Cape,2025-02-26,In-store
+C01915,Regular,Gauteng,2023-05-15,Email
+C01916,Regular,Eastern Cape,2021-09-19,In-store
+C01917,Value,KwaZulu-Natal,2024-02-22,Referral
+C01918,Value,Western Cape,2021-08-29,In-store
+C01919,Value,Gauteng,2021-05-04,In-store
+C01920,Value,Western Cape,2023-09-09,Email
+C01921,Value,Mpumalanga,2023-06-03,Social Media
+C01922,Value,Western Cape,2021-04-08,Search
+C01923,Value,Western Cape,2023-05-07,In-store
+C01924,Regular,KwaZulu-Natal,2025-04-01,Email
+C01925,Premium,KwaZulu-Natal,2021-11-27,In-store
+C01926,Premium,North West,2022-07-09,Email
+C01927,Premium,Mpumalanga,2024-03-22,Email
+C01928,Regular,KwaZulu-Natal,2021-09-13,In-store
+C01929,Regular,KwaZulu-Natal,2023-06-22,Search
+C01930,Premium,North West,2022-11-14,In-store
+C01931,Value,Mpumalanga,2022-03-11,In-store
+C01932,Regular,Gauteng,2021-08-12,In-store
+C01933,Value,Free State,2021-07-06,Referral
+C01934,Value,Western Cape,2024-07-28,Search
+C01935,Regular,Limpopo,2021-05-28,Email
+C01936,Value,Northern Cape,2023-03-17,In-store
+C01937,Value,KwaZulu-Natal,2025-02-28,Referral
+C01938,Value,Limpopo,2021-12-03,In-store
+C01939,Regular,Eastern Cape,2025-02-04,Email
+C01940,Regular,Gauteng,2022-01-18,Email
+C01941,Value,Free State,2022-03-19,Search
+C01942,Premium,Western Cape,2025-04-02,Search
+C01943,Premium,Western Cape,2022-05-09,Referral
+C01944,Premium,Western Cape,2023-11-16,In-store
+C01945,Value,Gauteng,2024-12-03,Search
+C01946,Value,Western Cape,2025-01-19,In-store
+C01947,Regular,KwaZulu-Natal,2022-02-15,In-store
+C01948,Regular,Western Cape,2024-07-19,Referral
+C01949,Regular,Gauteng,2022-07-04,Referral
+C01950,Premium,Western Cape,2023-04-30,Referral
+C01951,Regular,Eastern Cape,2023-07-14,In-store
+C01952,Value,Mpumalanga,2022-08-26,Social Media
+C01953,Regular,Gauteng,2024-05-21,In-store
+C01954,Regular,Western Cape,2024-04-07,In-store
+C01955,Premium,Eastern Cape,2022-03-12,Referral
+C01956,Regular,North West,2021-01-26,Referral
+C01957,Value,North West,2024-10-09,In-store
+C01958,Value,Gauteng,2025-10-03,Referral
+C01959,Value,Gauteng,2025-07-02,In-store
+C01960,Regular,Gauteng,2024-09-27,In-store
+C01961,Value,Free State,2025-11-10,Referral
+C01962,Value,Gauteng,2023-08-10,Referral
+C01963,Value,KwaZulu-Natal,2023-09-28,Referral
+C01964,Value,Gauteng,2023-07-25,In-store
+C01965,Regular,Gauteng,2024-09-15,Social Media
+C01966,Value,Western Cape,2024-01-08,In-store
+C01967,Value,Gauteng,2022-02-27,Email
+C01968,Value,Limpopo,2022-07-01,In-store
+C01969,Value,KwaZulu-Natal,2025-10-02,Email
+C01970,Value,Gauteng,2021-09-29,Email
+C01971,Premium,Western Cape,2022-11-08,Social Media
+C01972,Value,Gauteng,2022-11-07,In-store
+C01973,Value,Gauteng,2021-04-26,Social Media
+C01974,Regular,Limpopo,2021-03-01,In-store
+C01975,Value,Western Cape,2023-11-21,Referral
+C01976,Regular,North West,2025-06-24,Referral
+C01977,Regular,Western Cape,2023-06-13,Social Media
+C01978,Value,Mpumalanga,2025-06-20,Social Media
+C01979,Value,Gauteng,2021-03-10,Email
+C01980,Premium,Gauteng,2024-12-02,In-store
+C01981,Value,Mpumalanga,2025-10-22,Referral
+C01982,Value,Limpopo,2023-02-28,In-store
+C01983,Premium,Western Cape,2022-09-09,Referral
+C01984,Value,Gauteng,2022-02-20,
+C01985,Value,Gauteng,2021-04-03,In-store
+C01986,Premium,Western Cape,2021-01-31,In-store
+C01987,Regular,Gauteng,2021-09-29,Social Media
+C01988,Premium,Gauteng,2021-01-28,In-store
+C01989,Value,Eastern Cape,2022-11-27,Email
+C01990,Premium,Eastern Cape,2021-03-31,Search
+C01991,Regular,KwaZulu-Natal,2023-07-29,Email
+C01992,Value,WESTERN CAPE,2021-03-21,In-store
+C01993,Value,Western Cape,2023-06-12,In-store
+C01994,Value,Free State,2024-12-13,In-store
+C01995,Value,North West,2021-06-30,In-store
+C01996,Regular,North West,2024-03-25,Social Media
+C01997,Premium,Eastern Cape,2025-01-05,Referral
+C01998,Value,Gauteng,2024-11-05,In-store
+C01999,Value,GAUTENG,2021-03-07,Search
+C02000,Value,Mpumalanga,2022-05-27,In-store
+C02001,Value,Eastern Cape,2025-11-01,In-store
+C02002,Regular,Free State,2022-08-15,Referral
+C02003,Value,Mpumalanga,2024-03-30,In-store
+C02004,Regular,KwaZulu-Natal,2024-12-02,Search
+C02005,Value,Eastern Cape,2023-08-27,In-store
+C02006,Value,Limpopo,2022-06-10,In-store
+C02007,Value,Eastern Cape,2024-09-25,In-store
+C02008,Value,Western Cape,2025-03-23,In-store
+C02009,Value,KwaZulu-Natal,2023-11-25,Social Media
+C02010,Value,North West,2022-01-18,In-store
+C02011,Premium,Gauteng,2025-11-21,Referral
+C02012,Value,KwaZulu-Natal,2025-02-13,Social Media
+C02013,Value,Gauteng,2023-09-02,Referral
+C02014,Value,Western Cape,2023-05-03,In-store
+C02015,Value,KwaZulu-Natal,2021-12-22,In-store
+C02016,Regular,KwaZulu-Natal,2024-10-18,In-store
+C02017,Regular,Gauteng,2023-02-06,Referral
+C02018,Value,Gauteng,2024-02-07,In-store
+C02019,Value,Mpumalanga,2022-09-08,In-store
+C02020,Value,Limpopo,2024-05-04,Referral
+C02021,Value,Mpumalanga,2021-03-22,Referral
+C02022,Premium,Northern Cape,2025-11-22,Social Media
+C02023,Regular,Gauteng,2025-05-23,Search
+C02024,Regular,Free State,2024-10-03,Referral
+C02025,Regular,Gauteng,2021-01-24,In-store
+C02026,Premium,Western Cape,2022-09-05,In-store
+C02027,Regular,Western Cape,2024-09-07,In-store
+C02028,Value,Eastern Cape,2023-07-03,Referral
+C02029,Value,Eastern Cape,2021-09-22,Email
+C02030,Value,KwaZulu-Natal,2024-07-24,Search
+C02031,Regular,Western Cape,2022-05-08,Referral
+C02032,Value,Northern Cape,2025-03-11,Social Media
+C02033,Premium,Western Cape,2022-09-11,In-store
+C02034,Value,Gauteng,2025-01-12,Referral
+C02035,Regular,Gauteng,2022-04-09,Referral
+C02036,Value,Gauteng,2023-05-23,Referral
+C02037,Regular,Gauteng,2024-08-13,Email
+C02038,Premium,Gauteng,2022-12-22,Social Media
+C02039,Regular,Western Cape,2023-05-22,In-store
+C02040,Regular,GAUTENG,2021-12-21,In-store
+C02041,Premium,Western Cape,2024-10-20,Referral
+C02042,Regular,Eastern Cape,2022-10-18,In-store
+C02043,Value,KwaZulu-Natal,2025-07-30,Email
+C02044,Regular,Gauteng,2023-06-14,Email
+C02045,Regular,Mpumalanga,2021-01-06,Referral
+C02046,Value,Eastern Cape,2024-07-08,In-store
+C02047,Regular,Limpopo,2021-06-20,In-store
+C02048,Regular,Gauteng,2025-11-01,Social Media
+C02049,Value,Northern Cape,2024-07-20,Social Media
+C02050,Premium,Northern Cape,2025-07-01,Social Media
+C02051,Value,Eastern Cape,2023-09-22,In-store
+C02052,Value,KwaZulu-Natal,2023-03-01,Social Media
+C02053,Regular,Gauteng,2024-04-22,Social Media
+C02054,Value,KwaZulu-Natal,2024-05-19,Referral
+C02055,Premium,EASTERN CAPE,2021-11-09,In-store
+C02056,Premium,Limpopo,2022-06-14,In-store
+C02057,Premium,Gauteng,2024-03-20,Referral
+C02058,Value,Mpumalanga,2025-07-23,In-store
+C02059,Regular,Northern Cape,2023-01-03,In-store
+C02060,Regular,Northern Cape,2021-08-29,In-store
+C02061,Value,Gauteng,2023-12-05,Email
+C02062,Value,Mpumalanga,2024-09-13,Search
+C02063,Regular,Gauteng,2022-03-21,In-store
+C02064,Regular,KwaZulu-Natal,2025-09-05,In-store
+C02065,Value,Eastern Cape,2025-05-07,In-store
+C02066,Value,KwaZulu-Natal,2024-02-08,In-store
+C02067,Premium,Gauteng,2021-02-05,In-store
+C02068,Value,Gauteng,2023-09-08,In-store
+C02069,Value,KwaZulu-Natal,2021-02-10,Social Media
+C02070,Premium,North West,2024-08-23,In-store
+C02071,Value,Western Cape,2022-03-23,Referral
+C02072,Value,Western Cape,2022-08-09,In-store
+C02073,Regular,Western Cape,2023-11-29,Social Media
+C02074,Regular,Western Cape,2023-11-19,Search
+C02075,Regular,Western Cape,2025-04-10,Email
+C02076,Premium,Western Cape,2024-05-22,In-store
+C02077,Regular,Eastern Cape,2022-03-29,In-store
+C02078,Regular,Mpumalanga,2025-11-01,In-store
+C02079,Regular,Gauteng,2023-02-06,Email
+C02080,Value,Gauteng,2025-10-13,In-store
+C02081,Value,Western Cape,2025-01-12,Social Media
+C02082,Value,Western Cape,2023-03-16,In-store
+C02083,Premium,KwaZulu-Natal,2021-07-01,In-store
+C02084,Value,Gauteng,2021-11-03,Search
+C02085,Regular,KwaZulu-Natal,2021-06-20,Search
+C02086,Value,Gauteng,2023-02-01,In-store
+C02087,Premium,Gauteng,2022-09-18,Social Media
+C02088,Regular,Gauteng,2021-04-05,Social Media
+C02089,Value,KwaZulu-Natal,2023-03-26,Social Media
+C02090,Value,Western Cape,2023-05-30,In-store
+C02091,Value,KwaZulu-Natal,2025-02-12,In-store
+C02092,Regular,Limpopo,2024-05-18,In-store
+C02093,Value,Western Cape,2024-06-25,Social Media
+C02094,Premium,Western Cape,2022-10-30,Email
+C02095,Value,Gauteng,2025-07-31,Search
+C02096,Premium,GAUTENG,2025-11-23,Search
+C02097,Value,Free State,2024-09-15,Social Media
+C02098,Premium,Eastern Cape,2022-02-14,Referral
+C02099,Value,Gauteng,2024-06-24,
+C02100,Regular,Gauteng,2023-03-28,Referral
+C02101,Value,Free State,2022-01-18,In-store
+C02102,Regular,Eastern Cape,2025-07-22,In-store
+C02103,Regular,North West,2024-10-19,In-store
+C02104,Premium,Western Cape,2021-02-14,Search
+C02105,Value,Limpopo,2024-12-10,Social Media
+C02106,Regular,North West,2025-09-17,Referral
+C02107,Value,Western Cape,2023-10-26,Social Media
+C02108,Premium,KwaZulu-Natal,2022-05-10,Referral
+C02109,Premium,Gauteng,2024-01-05,Referral
+C02110,Regular,Gauteng,2021-04-22,Referral
+C02111,Regular,Gauteng,2022-07-14,Referral
+C02112,Regular,Gauteng,2024-10-03,In-store
+C02113,Regular,KwaZulu-Natal,2025-01-06,In-store
+C02114,Value,Mpumalanga,2025-03-18,Referral
+C02115,Value,Western Cape,2024-01-22,Email
+C02116,Value,KwaZulu-Natal,2023-05-10,Email
+C02117,Value,Western Cape,2025-10-14,Social Media
+C02118,Value,Free State,2024-10-12,
+C02119,Premium,North West,2025-03-30,Social Media
+C02120,Regular,Gauteng,2024-09-01,Search
+C02121,Premium,Gauteng,2022-03-23,In-store
+C02122,Regular,KwaZulu-Natal,2024-08-16,In-store
+C02123,Value,KwaZulu-Natal,2021-10-12,Referral
+C02124,Premium,Gauteng,2022-08-02,In-store
+C02125,Regular,Free State,2024-02-29,Referral
+C02126,Regular,Mpumalanga,2022-04-13,In-store
+C02127,Premium,Northern Cape,2025-07-26,In-store
+C02128,Value,Mpumalanga,2022-03-25,Referral
+C02129,Regular,KwaZulu-Natal,2024-03-15,Referral
+C02130,Premium,Free State,2021-12-27,In-store
+C02131,Value,Western Cape,2022-04-02,In-store
+C02132,Premium,North West,2024-08-26,Social Media
+C02133,Regular,Western Cape,2022-03-23,Referral
+C02134,Value,Western Cape,2024-05-29,In-store
+C02135,Regular,KwaZulu-Natal,2025-04-08,Search
+C02136,Value,KwaZulu-Natal,2022-11-23,Email
+C02137,Value,Western Cape,2025-04-03,Referral
+C02138,Regular,Northern Cape,2023-04-15,In-store
+C02139,Premium,Gauteng,2021-04-26,Social Media
+C02140,Regular,Gauteng,2025-07-05,Referral
+C02141,Value,Gauteng,2022-05-26,Social Media
+C02142,Regular,Gauteng,2022-08-08,Referral
+C02143,Premium,Eastern Cape,2024-08-28,In-store
+C02144,Value,Gauteng,2024-08-14,In-store
+C02145,Regular,KwaZulu-Natal,2022-12-14,In-store
+C02146,Value,Gauteng,2021-01-15,Search
+C02147,Value,Gauteng,2022-05-07,Referral
+C02148,Value,KwaZulu-Natal,2024-07-31,Email
+C02149,Value,Gauteng,2021-11-16,In-store
+C02150,Value,Eastern Cape,2025-06-04,Email
+C02151,Value,Western Cape,2021-08-19,Search
+C02152,Value,Western Cape,2024-07-23,Referral
+C02153,Regular,Gauteng,2021-03-14,Social Media
+C02154,Regular,Western Cape,2025-09-23,Search
+C02155,Regular,Free State,2025-07-21,Search
+C02156,Premium,KwaZulu-Natal,2023-08-08,Referral
+C02157,Regular,Gauteng,2021-04-02,In-store
+C02158,Value,Gauteng,2024-07-27,Email
+C02159,Value,Eastern Cape,2024-03-15,Search
+C02160,Premium,KwaZulu-Natal,2024-12-21,In-store
+C02161,Value,Limpopo,2022-04-04,In-store
+C02162,Value,Limpopo,2025-02-23,In-store
+C02163,Value,Eastern Cape,2021-12-11,In-store
+C02164,Value,Western Cape,2023-08-02,In-store
+C02165,Value,Eastern Cape,2021-01-18,Referral
+C02166,Regular,KwaZulu-Natal,2025-09-22,In-store
+C02167,Value,Northern Cape,2021-10-04,Social Media
+C02168,Value,Gauteng,2023-12-27,Social Media
+C02169,Value,Gauteng,2023-08-27,In-store
+C02170,Premium,Gauteng,2024-08-22,Referral
+C02171,Premium,Western Cape,2021-07-04,Social Media
+C02172,Regular,Gauteng,2024-03-19,In-store
+C02173,Regular,Western Cape,2021-05-15,In-store
+C02174,Premium,Western Cape,2024-04-09,Social Media
+C02175,Value,Northern Cape,2024-10-11,Social Media
+C02176,Value,Gauteng,2022-05-14,In-store
+C02177,Value,Western Cape,2024-07-22,Social Media
+C02178,Value,Gauteng,2022-09-17,Referral
+C02179,Regular,Gauteng,2022-06-01,Search
+C02180,Regular,KwaZulu-Natal,2025-08-11,In-store
+C02181,Value,Eastern Cape,2021-01-07,Referral
+C02182,Value,Gauteng,2021-11-18,
+C02183,Premium,KwaZulu-Natal,2024-03-25,In-store
+C02184,Regular,Western Cape,2021-08-14,Referral
+C02185,Value,Western Cape,2023-11-20,In-store
+C02186,Value,North West,2025-01-07,Search
+C02187,Value,Limpopo,2021-04-30,Search
+C02188,Value,Western Cape,2023-08-22,Referral
+C02189,Regular,Gauteng,2025-02-10,In-store
+C02190,Premium,Western Cape,2023-08-31,Social Media
+C02191,Value,Northern Cape,2024-09-26,In-store
+C02192,Regular,KwaZulu-Natal,2023-02-02,In-store
+C02193,Value,Western Cape,2022-05-07,Referral
+C02194,Value,KwaZulu-Natal,2022-10-12,In-store
+C02195,Premium,Limpopo,2022-03-14,Referral
+C02196,Regular,LIMPOPO,2025-11-01,Referral
+C02197,Value,Limpopo,2021-05-15,In-store
+C02198,Value,Northern Cape,2025-11-01,Social Media
+C02199,Regular,Mpumalanga,2022-07-30,Social Media
+C02200,Value,Gauteng,2023-07-27,In-store
+C02201,Value,Western Cape,2023-05-05,In-store
+C02202,Value,KwaZulu-Natal,2024-07-31,Social Media
+C02203,Value,Western Cape,2024-09-09,Referral
+C02204,Regular,KwaZulu-Natal,2021-01-15,Search
+C02205,Value,Western Cape,2021-05-03,Social Media
+C02206,Value,Western Cape,2024-04-29,Social Media
+C02207,Premium,KwaZulu-Natal,2024-01-27,Social Media
+C02208,Regular,Northern Cape,2022-07-01,In-store
+C02209,Regular,Gauteng,2021-11-05,In-store
+C02210,Regular,Mpumalanga,2024-08-10,In-store
+C02211,Value,KwaZulu-Natal,2022-05-13,In-store
+C02212,Value,Gauteng,2024-08-18,In-store
+C02213,Premium,Limpopo,2024-12-13,In-store
+C02214,Value,Eastern Cape,2024-01-18,Social Media
+C02215,Value,KwaZulu-Natal,2025-09-09,Referral
+C02216,Regular,Western Cape,2021-05-30,In-store
+C02217,Regular,Western Cape,2023-01-14,Email
+C02218,Value,Western Cape,2021-08-12,Referral
+C02219,Value,Mpumalanga,2022-04-09,In-store
+C02220,Regular,Gauteng,2022-08-11,Social Media
+C02221,Regular,Western Cape,2022-06-28,In-store
+C02222,Value,Western Cape,2021-04-05,Search
+C02223,Value,Gauteng,2024-09-28,Referral
+C02224,Value,Mpumalanga,2021-06-11,Social Media
+C02225,Premium,Eastern Cape,2024-08-25,In-store
+C02226,Value,KwaZulu-Natal,2025-11-11,Referral
+C02227,Regular,Eastern Cape,2024-05-27,Referral
+C02228,Value,Mpumalanga,2025-09-23,Social Media
+C02229,Value,Mpumalanga,2022-06-15,Social Media
+C02230,Regular,Gauteng,2021-10-18,In-store
+C02231,Premium,Gauteng,2023-08-23,In-store
+C02232,Regular,Gauteng,2024-01-28,Search
+C02233,Premium,Mpumalanga,2024-08-10,In-store
+C02234,Regular,KwaZulu-Natal,2024-08-27,Email
+C02235,Regular,Gauteng,2024-05-04,Email
+C02236,Value,Gauteng,2024-07-05,In-store
+C02237,Value,Gauteng,2021-02-02,Referral
+C02238,Value,Gauteng,2021-09-11,In-store
+C02239,Premium,Western Cape,2023-05-22,In-store
+C02240,Value,Western Cape,2021-03-29,Email
+C02241,Regular,Western Cape,2021-05-17,In-store
+C02242,Regular,Western Cape,2024-04-14,Search
+C02243,Regular,KwaZulu-Natal,2021-07-28,In-store
+C02244,Regular,Mpumalanga,2022-09-14,In-store
+C02245,Value,KwaZulu-Natal,2023-12-22,Social Media
+C02246,Value,KwaZulu-Natal,2025-11-01,In-store
+C02247,Value,Gauteng,2024-05-09,In-store
+C02248,Value,Gauteng,2021-10-17,In-store
+C02249,Regular,Western Cape,2024-11-12,Referral
+C02250,Value,Eastern Cape,2021-06-15,In-store
+C02251,Value,Limpopo,2023-06-05,In-store
+C02252,Regular,KwaZulu-Natal,2024-05-12,Referral
+C02253,Value,Gauteng,2025-11-01,In-store
+C02254,Value,Gauteng,2021-02-15,Referral
+C02255,Premium,Gauteng,2021-05-24,In-store
+C02256,Regular,Limpopo,2025-09-09,Referral
+C02257,Regular,KwaZulu-Natal,2022-05-29,In-store
+C02258,Value,Mpumalanga,2023-09-29,Email
+C02259,Premium,Gauteng,2021-03-03,Referral
+C02260,Value,Western Cape,2024-01-20,In-store
+C02261,Regular,Eastern Cape,2023-09-09,In-store
+C02262,Value,North West,2025-02-04,In-store
+C02263,Value,KwaZulu-Natal,2024-07-09,Referral
+C02264,Regular,Free State,2025-10-17,Referral
+C02265,Regular,North West,2024-12-30,Search
+C02266,Value,Western Cape,2021-08-04,Search
+C02267,Value,KwaZulu-Natal,2021-04-17,Referral
+C02268,Value,Eastern Cape,2023-05-13,Email
+C02269,Value,Free State,2021-10-17,In-store
+C02270,Regular,Western Cape,2022-11-30,Referral
+C02271,Value,KwaZulu-Natal,2023-05-23,Search
+C02272,Value,Western Cape,2024-07-14,Social Media
+C02273,Regular,Gauteng,2023-11-16,Search
+C02274,Regular,Eastern Cape,2023-09-07,Referral
+C02275,Value,KwaZulu-Natal,2023-06-29,Social Media
+C02276,Premium,Western Cape,2022-08-13,Referral
+C02277,Value,Gauteng,2021-01-29,Referral
+C02278,Premium,Western Cape,2023-10-26,Search
+C02279,Regular,Eastern Cape,2021-01-04,Social Media
+C02280,Regular,Limpopo,2023-11-16,In-store
+C02281,Value,Gauteng,2025-11-10,Email
+C02282,Premium,KwaZulu-Natal,2023-06-06,In-store
+C02283,Regular,Gauteng,2024-08-22,In-store
+C02284,Value,Western Cape,2022-06-21,In-store
+C02285,Value,Eastern Cape,2023-03-24,Social Media
+C02286,Regular,KwaZulu-Natal,2023-06-09,Referral
+C02287,Regular,KwaZulu-Natal,2025-07-14,In-store
+C02288,Regular,Western Cape,2023-05-18,In-store
+C02289,Value,Western Cape,2024-03-14,In-store
+C02290,Regular,Eastern Cape,2021-05-14,Social Media
+C02291,Regular,Western Cape,2023-09-28,
+C02292,Regular,Western Cape,2021-10-11,In-store
+C02293,Value,KwaZulu-Natal,2024-09-02,Email
+C02294,Premium,Gauteng,2023-05-22,Referral
+C02295,Value,Free State,2025-09-02,
+C02296,Regular,Gauteng,2022-11-03,Email
+C02297,Value,Mpumalanga,2022-04-24,In-store
+C02298,Premium,Limpopo,2023-11-06,Social Media
+C02299,Value,KwaZulu-Natal,2022-03-25,
+C02300,Regular,Eastern Cape,2023-02-20,Referral
+C02301,Regular,Gauteng,2024-09-14,Social Media
+C02302,Value,KwaZulu-Natal,2021-07-08,In-store
+C02303,Regular,Gauteng,2023-05-28,In-store
+C02304,Regular,Western Cape,2025-11-07,Email
+C02305,Regular,Gauteng,2022-07-27,Social Media
+C02306,Value,Gauteng,2021-06-09,Search
+C02307,Regular,Northern Cape,2021-09-16,In-store
+C02308,Premium,Free State,2022-09-06,Referral
+C02309,Value,KwaZulu-Natal,2025-11-01,In-store
+C02310,Premium,Western Cape,2022-01-19,Search
+C02311,Premium,Western Cape,2025-10-13,In-store
+C02312,Premium,Eastern Cape,2024-05-28,Email
+C02313,Value,Western Cape,2022-08-15,Search
+C02314,Regular,Eastern Cape,2024-09-16,In-store
+C02315,Value,Gauteng,2025-07-24,Email
+C02316,Regular,KwaZulu-Natal,2021-11-15,Search
+C02317,Value,KwaZulu-Natal,2025-11-17,
+C02318,Premium,Northern Cape,2023-04-23,Referral
+C02319,Value,Gauteng,2025-10-07,Social Media
+C02320,Value,KwaZulu-Natal,2025-10-28,Referral
+C02321,Value,Gauteng,2021-03-24,In-store
+C02322,Regular,KwaZulu-Natal,2025-07-11,Search
+C02323,Regular,Eastern Cape,2025-11-01,Referral
+C02324,Regular,Western Cape,2023-04-08,
+C02325,Value,Mpumalanga,2023-07-15,Search
+C02326,Value,KwaZulu-Natal,2021-02-27,In-store
+C02327,Regular,Western Cape,2024-08-12,Email
+C02328,Premium,KwaZulu-Natal,2021-01-18,In-store
+C02329,Value,Gauteng,2021-07-27,
+C02330,Value,Eastern Cape,2024-08-11,Social Media
+C02331,Value,Eastern Cape,2021-11-11,Social Media
+C02332,Value,Gauteng,2024-06-24,In-store
+C02333,Value,Western Cape,2025-11-09,Referral
+C02334,Value,KwaZulu-Natal,2025-07-03,In-store
+C02335,Value,Western Cape,2022-11-10,Social Media
+C02336,Value,Gauteng,2022-03-21,Email
+C02337,Value,Gauteng,2022-08-10,In-store
+C02338,Value,Gauteng,2023-06-27,Search
+C02339,Regular,Free State,2021-05-07,
+C02340,Regular,Gauteng,2025-05-06,In-store
+C02341,Regular,Gauteng,2024-04-02,Email
+C02342,Value,Mpumalanga,2025-07-02,Social Media
+C02343,Value,KwaZulu-Natal,2024-06-08,In-store
+C02344,Regular,Eastern Cape,2024-06-09,In-store
+C02345,Value,Western Cape,2022-11-30,In-store
+C02346,Value,KwaZulu-Natal,2025-10-09,Email
+C02347,Regular,Eastern Cape,2024-05-30,In-store
+C02348,Value,Northern Cape,2025-09-26,In-store
+C02349,Value,Western Cape,2021-03-19,Referral
+C02350,Regular,Gauteng,2021-11-25,Email
+C02351,Value,KwaZulu-Natal,2025-03-23,Referral
+C02352,Value,Gauteng,2025-10-28,Email
+C02353,Value,Gauteng,2025-05-30,Email
+C02354,Premium,Western Cape,2023-05-22,In-store
+C02355,Premium,Gauteng,2023-10-25,In-store
+C02356,Regular,Western Cape,2021-03-11,Search
+C02357,Value,Gauteng,2024-05-14,Social Media
+C02358,Regular,Western Cape,2025-08-11,Referral
+C02359,Premium,Limpopo,2025-11-05,In-store
+C02360,Regular,Mpumalanga,2023-02-26,Search
+C02361,Regular,Gauteng,2022-01-06,Referral
+C02362,Regular,Mpumalanga,2023-10-08,Social Media
+C02363,Regular,Western Cape,2021-04-30,In-store
+C02364,Regular,Gauteng,2022-09-29,Referral
+C02365,Value,Gauteng,2021-10-06,In-store
+C02366,Value,Western Cape,2023-01-26,Social Media
+C02367,Value,Western Cape,2024-08-14,Referral
+C02368,Regular,Gauteng,2023-02-28,In-store
+C02369,Value,KwaZulu-Natal,2023-07-25,In-store
+C02370,Value,Limpopo,2025-07-26,Email
+C02371,Value,Mpumalanga,2025-11-07,Email
+C02372,Premium,KwaZulu-Natal,2022-09-12,In-store
+C02373,Regular,North West,2024-09-06,Social Media
+C02374,Regular,Limpopo,2025-09-27,In-store
+C02375,Value,KwaZulu-Natal,2022-06-11,Search
+C02376,Value,Western Cape,2024-06-07,In-store
+C02377,Premium,Gauteng,2021-07-11,In-store
+C02378,Value,KwaZulu-Natal,2022-07-18,Social Media
+C02379,Value,Eastern Cape,2025-03-22,In-store
+C02380,Value,Eastern Cape,2024-11-18,Social Media
+C02381,Value,Western Cape,2021-03-08,In-store
+C02382,Regular,Western Cape,2022-12-22,Referral
+C02383,Regular,Western Cape,2024-08-26,In-store
+C02384,Regular,Gauteng,2023-12-20,Referral
+C02385,Regular,Eastern Cape,2021-07-22,In-store
+C02386,Regular,KwaZulu-Natal,2021-09-14,Social Media
+C02387,Premium,Gauteng,2022-01-17,Referral
+C02388,Value,KwaZulu-Natal,2022-08-26,In-store
+C02389,Premium,Free State,2021-08-24,In-store
+C02390,Regular,KwaZulu-Natal,2021-09-18,Search
+C02391,Value,Western Cape,2024-10-24,In-store
+C02392,Regular,Gauteng,2025-07-26,In-store
+C02393,Value,KwaZulu-Natal,2022-07-12,Social Media
+C02394,Value,KWAZULU-NATAL,2025-07-22,In-store
+C02395,Regular,Free State,2024-07-13,Search
+C02396,Value,KwaZulu-Natal,2022-01-23,
+C02397,Value,Western Cape,2022-03-27,Social Media
+C02398,Value,KwaZulu-Natal,2022-02-24,In-store
+C02399,Regular,Free State,2025-09-27,Search
+C02400,Value,Mpumalanga,2024-02-03,Social Media
+C02401,Value,Gauteng,2021-01-16,In-store
+C02402,Value,KwaZulu-Natal,2025-04-24,Search
+C02403,Regular,KwaZulu-Natal,2024-02-11,In-store
+C02404,Value,Gauteng,2022-08-21,In-store
+C02405,Regular,KwaZulu-Natal,2023-05-12,In-store
+C02406,Value,Gauteng,2023-10-26,Email
+C02407,Value,Gauteng,2022-01-27,Email
+C02408,Value,Free State,2024-10-29,Social Media
+C02409,Regular,Western Cape,2025-06-19,Search
+C02410,Regular,Mpumalanga,2022-11-28,Social Media
+C02411,Premium,Gauteng,2021-07-18,Email
+C02412,Regular,KwaZulu-Natal,2025-07-16,Search
+C02413,Regular,Western Cape,2024-07-23,Referral
+C02414,Premium,KwaZulu-Natal,2021-09-19,Social Media
+C02415,Value,Western Cape,2022-04-02,In-store
+C02416,Value,KwaZulu-Natal,2021-11-24,Email
+C02417,Value,Eastern Cape,2022-03-01,Search
+C02418,Regular,Gauteng,2023-02-27,Social Media
+C02419,Value,KwaZulu-Natal,2025-01-27,Referral
+C02420,Value,Gauteng,2023-06-16,In-store
+C02421,Value,Gauteng,2023-01-10,Referral
+C02422,Value,KwaZulu-Natal,2025-03-04,In-store
+C02423,Value,Western Cape,2022-01-20,Social Media
+C02424,Value,Gauteng,2024-06-13,Search
+C02425,Value,Western Cape,2021-11-29,In-store
+C02426,Value,Gauteng,2025-05-27,In-store
+C02427,Regular,Gauteng,2021-06-04,Social Media
+C02428,Value,Eastern Cape,2025-06-01,Search
+C02429,Premium,Western Cape,2021-08-28,In-store
+C02430,Regular,KwaZulu-Natal,2024-04-17,In-store
+C02431,Premium,Gauteng,2022-04-30,In-store
+C02432,Value,Eastern Cape,2024-01-18,Search
+C02433,Premium,Gauteng,2021-06-05,In-store
+C02434,Value,Northern Cape,2024-02-19,In-store
+C02435,Regular,Free State,2021-04-03,In-store
+C02436,Regular,KwaZulu-Natal,2025-07-10,In-store
+C02437,Regular,Western Cape,2025-03-10,In-store
+C02438,Regular,Gauteng,2022-02-19,In-store
+C02439,Regular,Gauteng,2025-08-20,Email
+C02440,Value,Free State,2023-06-19,In-store
+C02441,Regular,Western Cape,2024-10-29,Search
+C02442,Premium,Mpumalanga,2024-01-18,Referral
+C02443,Regular,KwaZulu-Natal,2024-03-29,Email
+C02444,Value,Gauteng,2021-05-03,In-store
+C02445,Regular,KwaZulu-Natal,2023-04-22,Email
+C02446,Value,KwaZulu-Natal,2022-08-31,Referral
+C02447,Value,KwaZulu-Natal,2021-05-04,Referral
+C02448,Regular,KwaZulu-Natal,2022-04-26,In-store
+C02449,Premium,Western Cape,2025-09-06,In-store
+C02450,Premium,Western Cape,2023-01-10,In-store
+C02451,Premium,Limpopo,2022-09-02,Email
+C02452,Premium,KwaZulu-Natal,2025-08-29,In-store
+C02453,Value,Western Cape,2021-02-17,Referral
+C02454,Value,KwaZulu-Natal,2024-05-08,Referral
+C02455,Premium,KwaZulu-Natal,2025-06-14,Social Media
+C02456,Regular,Gauteng,2021-04-23,In-store
+C02457,Value,Gauteng,2024-01-24,Social Media
+C02458,Regular,Western Cape,2023-06-01,Referral
+C02459,Value,Western Cape,2023-05-26,In-store
+C02460,Value,Gauteng,2022-07-02,In-store
+C02461,Value,Western Cape,2023-11-11,Email
+C02462,Premium,Mpumalanga,2022-01-28,In-store
+C02463,Premium,KwaZulu-Natal,2023-10-17,Email
+C02464,Regular,Gauteng,2024-06-23,Social Media
+C02465,Value,Limpopo,2025-02-01,Referral
+C02466,Regular,Eastern Cape,2022-12-22,In-store
+C02467,Value,KwaZulu-Natal,2022-03-02,Search
+C02468,Premium,KwaZulu-Natal,2024-10-02,Referral
+C02469,Value,Eastern Cape,2023-08-28,In-store
+C02470,Value,North West,2024-07-22,In-store
+C02471,Value,Gauteng,2021-01-13,In-store
+C02472,Value,Free State,2025-03-04,
+C02473,Value,Western Cape,2025-05-22,Search
+C02474,Regular,WESTERN CAPE,2022-02-01,In-store
+C02475,Regular,Eastern Cape,2022-06-07,In-store
+C02476,Value,Free State,2022-06-05,In-store
+C02477,Value,KwaZulu-Natal,2025-01-17,Search
+C02478,Regular,Gauteng,2023-07-25,In-store
+C02479,Regular,Eastern Cape,2023-03-02,Referral
+C02480,Regular,KwaZulu-Natal,2024-05-21,Referral
+C02481,Value,Gauteng,2021-07-19,In-store
+C02482,Value,Mpumalanga,2024-04-06,Email
+C02483,Regular,Gauteng,2022-01-28,Search
+C02484,Value,Gauteng,2024-11-19,In-store
+C02485,Premium,KwaZulu-Natal,2021-08-19,Social Media
+C02486,Value,WESTERN CAPE,2023-03-08,In-store
+C02487,Value,Western Cape,2023-12-20,In-store
+C02488,Value,Eastern Cape,2024-12-10,Referral
+C02489,Regular,Gauteng,2024-04-18,In-store
+C02490,Regular,Western Cape,2021-01-17,Referral
+C02491,Regular,KwaZulu-Natal,2021-08-28,Referral
+C02492,Value,KwaZulu-Natal,2025-01-23,Social Media
+C02493,Regular,Eastern Cape,2024-12-30,In-store
+C02494,Premium,Gauteng,2025-01-27,In-store
+C02495,Value,North West,2023-05-04,Search
+C02496,Value,Mpumalanga,2021-08-02,Social Media
+C02497,Value,Western Cape,2023-11-01,In-store
+C02498,Value,Western Cape,2025-11-13,Email
+C02499,Premium,KwaZulu-Natal,2021-07-26,In-store
+C02500,Value,Western Cape,2021-11-21,In-store
+C02501,Premium,Gauteng,2022-01-11,Social Media
+C02502,Value,KwaZulu-Natal,2024-11-15,Search
+C02503,Regular,Limpopo,2024-09-04,Referral
+C02504,Value,Limpopo,2024-07-18,Social Media
+C02505,Value,KwaZulu-Natal,2024-09-22,In-store
+C02506,Regular,Gauteng,2022-08-28,In-store
+C02507,Regular,KwaZulu-Natal,2024-05-24,In-store
+C02508,Premium,KwaZulu-Natal,2023-02-27,In-store
+C02509,Value,Gauteng,2021-07-24,In-store
+C02510,Premium,Free State,2022-11-18,Social Media
+C02511,Value,Free State,2023-05-14,Referral
+C02512,Regular,Gauteng,2023-08-03,Social Media
+C02513,Regular,Mpumalanga,2022-09-07,In-store
+C02514,Regular,Limpopo,2023-11-30,
+C02515,Value,Limpopo,2025-01-17,In-store
+C02516,Value,North West,2022-05-12,In-store
+C02517,Value,Gauteng,2025-06-15,Social Media
+C02518,Premium,Western Cape,2021-07-04,In-store
+C02519,Value,Gauteng,2024-06-24,In-store
+C02520,Regular,Gauteng,2024-11-23,Email
+C02521,Regular,Mpumalanga,2025-10-12,In-store
+C02522,Value,Western Cape,2021-05-14,Social Media
+C02523,Value,Eastern Cape,2022-06-14,Social Media
+C02524,Value,Gauteng,2022-05-04,In-store
+C02525,Regular,Western Cape,2025-08-10,In-store
+C02526,Regular,Free State,2025-05-29,In-store
+C02527,Value,Western Cape,2023-07-05,In-store
+C02528,Value,Eastern Cape,2024-01-18,Search
+C02529,Value,Western Cape,2025-07-23,In-store
+C02530,Value,North West,2021-08-10,In-store
+C02531,Value,Gauteng,2025-02-02,Social Media
+C02532,Regular,Limpopo,2025-05-25,Email
+C02533,Regular,Gauteng,2023-03-25,In-store
+C02534,Value,KwaZulu-Natal,2021-07-15,In-store
+C02535,Premium,Gauteng,2024-09-15,In-store
+C02536,Regular,Western Cape,2023-10-09,In-store
+C02537,Regular,Limpopo,2025-07-11,In-store
+C02538,Regular,Mpumalanga,2021-08-31,Referral
+C02539,Value,Limpopo,2023-12-30,Social Media
+C02540,Value,Limpopo,2025-05-17,Social Media
+C02541,Premium,Gauteng,2025-09-16,Referral
+C02542,Regular,Mpumalanga,2023-11-02,Search
+C02543,Value,Limpopo,2021-11-14,In-store
+C02544,Regular,Gauteng,2023-12-31,In-store
+C02545,Value,KwaZulu-Natal,2022-01-19,In-store
+C02546,Regular,Western Cape,2025-04-11,In-store
+C02547,Regular,KwaZulu-Natal,2021-10-12,
+C02548,Value,North West,2022-06-24,Referral
+C02549,Value,Limpopo,2024-09-09,In-store
+C02550,Regular,Limpopo,2022-01-30,In-store
+C02551,Value,KwaZulu-Natal,2024-12-13,Search
+C02552,Value,KwaZulu-Natal,2024-06-23,In-store
+C02553,Regular,Gauteng,2022-03-20,In-store
+C02554,Regular,Gauteng,2024-02-20,Social Media
+C02555,Premium,Gauteng,2025-04-21,In-store
+C02556,Regular,Gauteng,2021-03-10,In-store
+C02557,Value,North West,2024-02-25,Referral
+C02558,Regular,Free State,2024-05-30,Social Media
+C02559,Regular,KwaZulu-Natal,2024-05-31,In-store
+C02560,Value,Northern Cape,2022-11-28,In-store
+C02561,Value,Gauteng,2024-02-10,In-store
+C02562,Regular,Eastern Cape,2021-11-28,In-store
+C02563,Value,Gauteng,2023-12-18,In-store
+C02564,Regular,Western Cape,2021-08-03,Email
+C02565,Regular,Mpumalanga,2021-05-11,In-store
+C02566,Premium,Western Cape,2025-01-29,In-store
+C02567,Value,Free State,2025-07-25,In-store
+C02568,Regular,Northern Cape,2021-08-27,Email
+C02569,Regular,KwaZulu-Natal,2024-12-26,Referral
+C02570,Value,KwaZulu-Natal,2022-06-07,Search
+C02571,Value,Western Cape,2024-10-15,In-store
+C02572,Premium,Eastern Cape,2023-09-12,In-store
+C02573,Regular,Western Cape,2021-09-01,Referral
+C02574,Value,Gauteng,2022-08-25,Referral
+C02575,Regular,Northern Cape,2024-02-13,In-store
+C02576,Value,Free State,2021-12-25,Referral
+C02577,Value,Western Cape,2021-07-11,Social Media
+C02578,Regular,Eastern Cape,2022-04-18,Email
+C02579,Value,Limpopo,2021-10-02,In-store
+C02580,Regular,Free State,2023-05-21,Search
+C02581,Value,Eastern Cape,2023-11-07,Referral
+C02582,Value,Northern Cape,2023-01-08,Referral
+C02583,Premium,Free State,2021-12-31,Social Media
+C02584,Value,Eastern Cape,2025-01-20,In-store
+C02585,Value,Mpumalanga,2023-11-13,Search
+C02586,Regular,Gauteng,2021-06-17,Social Media
+C02587,Value,North West,2025-10-17,In-store
+C02588,Value,Eastern Cape,2021-09-04,Referral
+C02589,Premium,Western Cape,2022-08-04,In-store
+C02590,Regular,Gauteng,2024-07-20,In-store
+C02591,Value,North West,2021-04-29,In-store
+C02592,Regular,Gauteng,2021-07-02,Social Media
+C02593,Value,Western Cape,2023-08-25,In-store
+C02594,Value,North West,2024-09-07,Search
+C02595,Value,KwaZulu-Natal,2021-02-14,Social Media
+C02596,Premium,Eastern Cape,2021-03-19,In-store
+C02597,Regular,Eastern Cape,2022-12-06,Search
+C02598,Regular,Free State,2023-02-10,In-store
+C02599,Regular,Western Cape,2021-12-01,Referral
+C02600,Regular,Mpumalanga,2022-12-28,In-store
+C02601,Value,Gauteng,2025-10-01,In-store
+C02602,Premium,Gauteng,2024-11-28,In-store
+C02603,Regular,Free State,2023-07-27,In-store
+C02604,Regular,Limpopo,2025-06-17,Search
+C02605,Value,Western Cape,2023-06-25,In-store
+C02606,Premium,Gauteng,2024-03-01,In-store
+C02607,Regular,Western Cape,2024-11-25,Email
+C02608,Premium,Gauteng,2023-12-31,Referral
+C02609,Regular,Western Cape,2023-07-04,Social Media
+C02610,Premium,Western Cape,2021-12-02,Search
+C02611,Regular,Gauteng,2024-01-30,In-store
+C02612,Regular,Limpopo,2022-07-26,Email
+C02613,Regular,KwaZulu-Natal,2024-11-15,Referral
+C02614,Value,KwaZulu-Natal,2021-09-20,Social Media
+C02615,Regular,EASTERN CAPE,2024-02-19,Search
+C02616,Regular,KwaZulu-Natal,2024-09-11,In-store
+C02617,Value,Gauteng,2025-08-25,In-store
+C02618,Value,Mpumalanga,2021-01-08,Social Media
+C02619,Value,Gauteng,2022-08-17,In-store
+C02620,Value,Gauteng,2021-04-02,Referral
+C02621,Regular,North West,2022-07-01,In-store
+C02622,Regular,Eastern Cape,2022-06-11,Social Media
+C02623,Premium,FREE STATE,2022-11-20,Referral
+C02624,Regular,Gauteng,2021-02-19,In-store
+C02625,Regular,Eastern Cape,2022-09-11,Search
+C02626,Value,Western Cape,2024-06-07,Search
+C02627,Premium,Western Cape,2021-11-26,Referral
+C02628,Premium,Gauteng,2023-05-18,Search
+C02629,Regular,Gauteng,2024-01-25,Referral
+C02630,Value,KwaZulu-Natal,2025-08-08,
+C02631,Value,KwaZulu-Natal,2022-08-19,Social Media
+C02632,Regular,KWAZULU-NATAL,2023-12-07,
+C02633,Regular,Limpopo,2023-10-20,Search
+C02634,Regular,Mpumalanga,2023-08-29,Email
+C02635,Value,North West,2021-11-21,Search
+C02636,Regular,Gauteng,2021-10-23,Referral
+C02637,Premium,Western Cape,2024-07-25,In-store
+C02638,Premium,Western Cape,2021-12-05,Search
+C02639,Value,KwaZulu-Natal,2021-05-04,Email
+C02640,Regular,Gauteng,2023-05-12,In-store
+C02641,Value,Limpopo,2024-02-26,Email
+C02642,Premium,KwaZulu-Natal,2024-09-07,Search
+C02643,Regular,Gauteng,2022-11-24,Referral
+C02644,Value,Mpumalanga,2025-06-14,Referral
+C02645,Regular,Western Cape,2025-11-01,In-store
+C02646,Premium,Northern Cape,2024-10-06,In-store
+C02647,Value,Western Cape,2022-12-19,In-store
+C02648,Value,Limpopo,2025-11-01,In-store
+C02649,Value,Eastern Cape,2023-12-16,Referral
+C02650,Regular,KwaZulu-Natal,2021-08-01,In-store
+C02651,Value,Gauteng,2022-05-26,Social Media
+C02652,Premium,Gauteng,2021-01-15,Social Media
+C02653,Regular,Gauteng,2022-01-14,Social Media
+C02654,Regular,KwaZulu-Natal,2025-03-15,Search
+C02655,Premium,Limpopo,2023-08-28,In-store
+C02656,Premium,Mpumalanga,2021-12-10,Email
+C02657,Value,Mpumalanga,2021-08-19,Referral
+C02658,Value,Limpopo,2022-12-22,Referral
+C02659,Regular,Eastern Cape,2024-11-14,Social Media
+C02660,Premium,Gauteng,2024-07-12,Email
+C02661,Regular,KwaZulu-Natal,2021-11-20,Email
+C02662,Value,Eastern Cape,2024-11-25,In-store
+C02663,Value,Gauteng,2025-07-12,In-store
+C02664,Value,Northern Cape,2021-12-27,Referral
+C02665,Premium,KwaZulu-Natal,2022-12-07,In-store
+C02666,Premium,Eastern Cape,2025-02-09,Social Media
+C02667,Premium,Limpopo,2024-03-14,Referral
+C02668,Value,KwaZulu-Natal,2023-03-06,Referral
+C02669,Regular,Western Cape,2022-12-25,In-store
+C02670,Value,Western Cape,2023-04-11,Referral
+C02671,Premium,Western Cape,2025-10-27,Email
+C02672,Value,Gauteng,2021-03-09,Email
+C02673,Premium,Eastern Cape,2025-08-18,In-store
+C02674,Value,North West,2025-11-18,Referral
+C02675,Premium,Free State,2022-10-17,Referral
+C02676,Value,Northern Cape,2021-12-02,Email
+C02677,Value,Gauteng,2024-10-08,Search
+C02678,Value,Limpopo,2024-10-06,Email
+C02679,Value,Limpopo,2022-01-18,Search
+C02680,Value,Western Cape,2021-08-11,In-store
+C02681,Regular,Mpumalanga,2024-07-01,In-store
+C02682,Premium,Free State,2025-05-06,Email
+C02683,Regular,Gauteng,2024-02-08,Social Media
+C02684,Regular,KwaZulu-Natal,2024-07-02,Social Media
+C02685,Value,KwaZulu-Natal,2021-03-31,Email
+C02686,Value,Free State,2025-09-17,
+C02687,Regular,Mpumalanga,2024-09-10,In-store
+C02688,Value,KwaZulu-Natal,2023-09-28,Email
+C02689,Value,Gauteng,2023-11-04,In-store
+C02690,Regular,Western Cape,2025-02-27,
+C02691,Value,North West,2021-04-03,Email
+C02692,Premium,North West,2022-11-20,In-store
+C02693,Regular,Western Cape,2021-04-20,Referral
+C02694,Regular,Eastern Cape,2022-08-01,In-store
+C02695,Regular,KwaZulu-Natal,2025-06-17,Referral
+C02696,Premium,Northern Cape,2023-06-05,Referral
+C02697,Regular,Free State,2024-09-10,Referral
+C02698,Regular,Western Cape,2025-04-30,In-store
+C02699,Value,Limpopo,2022-03-12,Search
+C02700,Premium,Eastern Cape,2022-05-05,Search
+C02701,Premium,Limpopo,2023-09-25,Referral
+C02702,Premium,Eastern Cape,2023-12-24,Search
+C02703,Value,Gauteng,2022-07-08,Email
+C02704,Premium,Western Cape,2023-06-26,Referral
+C02705,Value,Eastern Cape,2021-07-05,Social Media
+C02706,Regular,Free State,2023-10-19,In-store
+C02707,Premium,KwaZulu-Natal,2023-09-06,In-store
+C02708,Regular,Limpopo,2025-09-22,Referral
+C02709,Regular,North West,2023-08-27,Search
+C02710,Value,Northern Cape,2023-12-29,Search
+C02711,Value,KwaZulu-Natal,2022-10-13,In-store
+C02712,Premium,Western Cape,2023-08-13,Referral
+C02713,Value,Gauteng,2022-05-05,In-store
+C02714,Value,Free State,2021-01-01,Referral
+C02715,Regular,KwaZulu-Natal,2022-01-25,Email
+C02716,Regular,KwaZulu-Natal,2025-05-11,Search
+C02717,Value,Gauteng,2023-01-27,Social Media
+C02718,Regular,Free State,2022-01-01,In-store
+C02719,Premium,North West,2022-02-07,In-store
+C02720,Value,KwaZulu-Natal,2025-05-31,In-store
+C02721,Regular,Gauteng,2024-10-10,Email
+C02722,Regular,KwaZulu-Natal,2022-11-17,Email
+C02723,Value,Free State,2022-08-30,In-store
+C02724,Premium,North West,2024-04-22,In-store
+C02725,Value,Limpopo,2023-01-26,In-store
+C02726,Premium,Eastern Cape,2023-01-16,Social Media
+C02727,Premium,Gauteng,2023-06-11,In-store
+C02728,Value,Western Cape,2025-01-26,In-store
+C02729,Regular,Gauteng,2021-02-06,Referral
+C02730,Value,Western Cape,2025-08-17,In-store
+C02731,Value,Limpopo,2023-10-29,Social Media
+C02732,Regular,Limpopo,2024-03-11,Referral
+C02733,Value,KwaZulu-Natal,2024-03-24,Email
+C02734,Regular,KwaZulu-Natal,2023-07-15,Search
+C02735,Regular,Western Cape,2024-07-18,In-store
+C02736,Premium,KwaZulu-Natal,2025-11-01,Social Media
+C02737,Regular,Western Cape,2021-10-21,In-store
+C02738,Value,Gauteng,2025-09-27,Search
+C02739,Value,KwaZulu-Natal,2025-05-02,In-store
+C02740,Regular,North West,2022-11-15,In-store
+C02741,Regular,Western Cape,2025-09-15,Social Media
+C02742,Premium,Gauteng,2023-03-12,Social Media
+C02743,Value,North West,2024-01-04,Social Media
+C02744,Premium,Eastern Cape,2022-11-17,Social Media
+C02745,Regular,Western Cape,2021-08-14,In-store
+C02746,Regular,Gauteng,2023-05-13,Search
+C02747,Regular,KwaZulu-Natal,2024-04-07,In-store
+C02748,Value,KwaZulu-Natal,2022-07-14,Social Media
+C02749,Regular,KwaZulu-Natal,2021-11-20,In-store
+C02750,Value,Gauteng,2023-01-25,In-store
+C02751,Regular,Northern Cape,2021-03-26,Referral
+C02752,Value,Gauteng,2024-10-03,In-store
+C02753,Regular,Gauteng,2022-10-22,Email
+C02754,Regular,Gauteng,2025-04-10,In-store
+C02755,Regular,Gauteng,2022-11-16,Referral
+C02756,Value,Gauteng,2024-09-25,In-store
+C02757,Value,KwaZulu-Natal,2023-05-30,Email
+C02758,Regular,Mpumalanga,2021-11-22,In-store
+C02759,Value,Western Cape,2024-04-12,Search
+C02760,Regular,Gauteng,2022-12-04,In-store
+C02761,Value,Limpopo,2022-01-12,Social Media
+C02762,Value,Mpumalanga,2021-05-23,Search
+C02763,Value,North West,2021-08-30,In-store
+C02764,Value,Gauteng,2025-01-06,In-store
+C02765,Regular,Gauteng,2025-11-01,Search
+C02766,Value,Gauteng,2021-07-07,Social Media
+C02767,Regular,Northern Cape,2021-05-09,Referral
+C02768,Regular,Gauteng,2024-10-18,In-store
+C02769,Value,Northern Cape,2022-11-09,Referral
+C02770,Regular,KwaZulu-Natal,2022-01-24,Social Media
+C02771,Value,Gauteng,2021-02-07,Social Media
+C02772,Regular,Gauteng,2022-06-19,
+C02773,Value,Gauteng,2023-03-14,
+C02774,Premium,Gauteng,2025-06-22,In-store
+C02775,Value,Free State,2021-03-05,In-store
+C02776,Value,North West,2023-12-11,Referral
+C02777,Regular,Mpumalanga,2021-02-02,Referral
+C02778,Regular,Western Cape,2021-05-12,In-store
+C02779,Premium,KwaZulu-Natal,2022-11-28,Social Media
+C02780,Value,Gauteng,2024-03-19,Email
+C02781,Value,Eastern Cape,2021-06-25,In-store
+C02782,Regular,Gauteng,2025-08-16,In-store
+C02783,Value,Gauteng,2024-03-10,In-store
+C02784,Value,Gauteng,2025-10-07,Email
+C02785,Value,Western Cape,2022-09-17,Search
+C02786,Value,Western Cape,2022-07-07,In-store
+C02787,Premium,KwaZulu-Natal,2024-11-10,Search
+C02788,Value,KwaZulu-Natal,2022-07-28,Email
+C02789,Regular,Gauteng,2025-07-28,Email
+C02790,Value,KwaZulu-Natal,2021-10-22,In-store
+C02791,Regular,Gauteng,2023-12-26,In-store
+C02792,Regular,Gauteng,2023-12-10,Social Media
+C02793,Regular,North West,2024-09-06,Social Media
+C02794,Regular,Western Cape,2023-08-05,In-store
+C02795,Value,Gauteng,2021-08-03,Referral
+C02796,Regular,Gauteng,2021-08-14,In-store
+C02797,Regular,Gauteng,2023-08-16,In-store
+C02798,Regular,KwaZulu-Natal,2021-01-23,In-store
+C02799,Regular,Gauteng,2023-02-10,In-store
+C02800,Value,Gauteng,2024-01-29,In-store
+C02801,Premium,KwaZulu-Natal,2024-01-02,Search
+C02802,Regular,Free State,2024-12-30,Search
+C02803,Premium,Gauteng,2022-02-24,In-store
+C02804,Value,Mpumalanga,2023-01-23,In-store
+C02805,Regular,Gauteng,2025-05-19,Referral
+C02806,Regular,Gauteng,2024-11-08,In-store
+C02807,Value,KwaZulu-Natal,2021-07-24,Social Media
+C02808,Value,North West,2024-05-20,In-store
+C02809,Value,Western Cape,2022-10-06,Social Media
+C02810,Regular,Gauteng,2023-10-04,In-store
+C02811,Value,KwaZulu-Natal,2025-08-12,In-store
+C02812,Value,KwaZulu-Natal,2021-11-14,In-store
+C02813,Regular,KwaZulu-Natal,2023-11-12,In-store
+C02814,Value,WESTERN CAPE,2022-09-27,In-store
+C02815,Value,Eastern Cape,2023-03-19,In-store
+C02816,Value,Gauteng,2024-10-09,In-store
+C02817,Value,North West,2023-09-13,Social Media
+C02818,Value,Gauteng,2023-03-13,Email
+C02819,Regular,Eastern Cape,2022-03-01,In-store
+C02820,Value,Gauteng,2024-01-09,Email
+C02821,Value,Western Cape,2021-01-07,Social Media
+C02822,Premium,Western Cape,2025-05-11,Referral
+C02823,Premium,KwaZulu-Natal,2025-05-11,Email
+C02824,Value,Western Cape,2024-09-24,Email
+C02825,Value,Western Cape,2025-05-05,In-store
+C02826,Value,Western Cape,2022-12-01,In-store
+C02827,Value,Gauteng,2022-08-20,In-store
+C02828,Premium,Eastern Cape,2022-10-25,In-store
+C02829,Value,Western Cape,2021-03-09,Email
+C02830,Premium,Northern Cape,2024-03-11,In-store
+C02831,Value,North West,2025-05-15,In-store
+C02832,Value,Gauteng,2023-09-26,In-store
+C02833,Regular,Free State,2024-04-26,
+C02834,Regular,Gauteng,2025-07-27,In-store
+C02835,Value,Mpumalanga,2025-02-13,Search
+C02836,Value,Gauteng,2025-08-25,Email
+C02837,Value,Northern Cape,2022-03-19,In-store
+C02838,Regular,Gauteng,2023-11-29,Email
+C02839,Premium,KwaZulu-Natal,2025-04-11,Referral
+C02840,Regular,Gauteng,2025-02-05,Email
+C02841,Value,Gauteng,2025-09-23,Social Media
+C02842,Value,Eastern Cape,2024-12-27,Search
+C02843,Value,Gauteng,2024-08-27,Email
+C02844,Value,Gauteng,2021-04-09,In-store
+C02845,Value,Mpumalanga,2024-08-08,In-store
+C02846,Regular,Gauteng,2021-02-11,Search
+C02847,Regular,Gauteng,2024-12-24,In-store
+C02848,Regular,Gauteng,2022-11-05,Email
+C02849,Premium,Gauteng,2023-10-27,In-store
+C02850,Premium,KwaZulu-Natal,2021-11-22,Social Media
+C02851,Premium,Western Cape,2023-10-22,In-store
+C02852,Regular,Gauteng,2021-04-29,Referral
+C02853,Premium,KwaZulu-Natal,2022-05-26,Social Media
+C02854,Regular,KwaZulu-Natal,2025-06-27,In-store
+C02855,Value,Gauteng,2022-09-03,Referral
+C02856,Value,Gauteng,2025-02-08,In-store
+C02857,Value,KwaZulu-Natal,2022-05-27,Social Media
+C02858,Value,Western Cape,2024-08-14,In-store
+C02859,Regular,Gauteng,2021-03-13,In-store
+C02860,Regular,Gauteng,2022-08-07,Search
+C02861,Regular,Western Cape,2023-05-15,Search
+C02862,Value,KwaZulu-Natal,2025-05-21,Email
+C02863,Value,KwaZulu-Natal,2024-02-27,Social Media
+C02864,Regular,Western Cape,2022-02-25,
+C02865,Regular,Mpumalanga,2022-05-24,Referral
+C02866,Value,Gauteng,2025-06-23,In-store
+C02867,Regular,KwaZulu-Natal,2024-12-13,Email
+C02868,Regular,Mpumalanga,2024-12-31,Referral
+C02869,Regular,Western Cape,2021-03-18,Search
+C02870,Premium,Gauteng,2024-07-07,Search
+C02871,Regular,GAUTENG,2021-05-16,Social Media
+C02872,Regular,Eastern Cape,2023-04-08,Email
+C02873,Value,Western Cape,2025-05-25,In-store
+C02874,Regular,Gauteng,2022-12-20,Referral
+C02875,Value,Eastern Cape,2022-04-05,In-store
+C02876,Value,Free State,2023-09-02,In-store
+C02877,Value,Gauteng,2023-11-11,In-store
+C02878,Regular,Mpumalanga,2022-11-26,Email
+C02879,Value,KwaZulu-Natal,2022-10-24,In-store
+C02880,Value,Free State,2024-06-03,Email
+C02881,Regular,Western Cape,2022-08-28,Referral
+C02882,Premium,KwaZulu-Natal,2024-02-05,In-store
+C02883,Value,KwaZulu-Natal,2023-10-02,Social Media
+C02884,Value,Western Cape,2025-11-07,In-store
+C02885,Regular,Limpopo,2021-08-12,In-store
+C02886,Regular,Eastern Cape,2023-09-05,Referral
+C02887,Premium,North West,2025-08-29,
+C02888,Regular,Gauteng,2023-06-25,Social Media
+C02889,Premium,Gauteng,2024-05-03,In-store
+C02890,Value,KwaZulu-Natal,2021-10-23,Email
+C02891,Regular,KwaZulu-Natal,2023-09-09,In-store
+C02892,Regular,Northern Cape,2025-11-01,Email
+C02893,Regular,Gauteng,2024-02-10,Referral
+C02894,Value,Eastern Cape,2023-03-26,Social Media
+C02895,Value,Western Cape,2021-01-16,In-store
+C02896,Value,Free State,2021-03-22,In-store
+C02897,Regular,Gauteng,2024-08-02,In-store
+C02898,Value,Mpumalanga,2023-07-14,Referral
+C02899,Regular,KwaZulu-Natal,2022-02-21,Referral
+C02900,Regular,Gauteng,2021-09-21,Referral
+C02901,Regular,Western Cape,2024-10-11,Email
+C02902,Value,Gauteng,2021-08-29,In-store
+C02903,Value,KwaZulu-Natal,2023-07-23,In-store
+C02904,Regular,Gauteng,2021-02-08,In-store
+C02905,Regular,Free State,2024-01-14,In-store
+C02906,Value,KwaZulu-Natal,2022-05-15,In-store
+C02907,Regular,KwaZulu-Natal,2025-01-31,Referral
+C02908,Regular,North West,2022-12-15,Referral
+C02909,Value,Northern Cape,2025-04-23,
+C02910,Value,Gauteng,2022-06-10,In-store
+C02911,Regular,Free State,2021-01-20,In-store
+C02912,Regular,Gauteng,2021-12-13,In-store
+C02913,Value,KwaZulu-Natal,2025-09-16,In-store
+C02914,Value,Limpopo,2021-06-30,Social Media
+C02915,Regular,Gauteng,2024-09-20,In-store
+C02916,Regular,KwaZulu-Natal,2023-03-18,In-store
+C02917,Value,KwaZulu-Natal,2024-02-28,Referral
+C02918,Regular,Eastern Cape,2021-09-02,Social Media
+C02919,Regular,Gauteng,2021-10-25,Email
+C02920,Value,Gauteng,2024-07-11,Referral
+C02921,Premium,KwaZulu-Natal,2022-07-19,In-store
+C02922,Regular,KwaZulu-Natal,2021-08-05,Email
+C02923,Premium,Gauteng,2024-01-23,
+C02924,Regular,KwaZulu-Natal,2024-07-28,Referral
+C02925,Value,KwaZulu-Natal,2024-12-13,Social Media
+C02926,Value,Limpopo,2023-01-23,In-store
+C02927,Regular,Free State,2025-09-30,In-store
+C02928,Value,Eastern Cape,2021-04-05,Referral
+C02929,Premium,North West,2021-04-18,In-store
+C02930,Premium,Western Cape,2024-11-22,Referral
+C02931,Regular,Western Cape,2023-08-10,Search
+C02932,Premium,Western Cape,2021-09-21,In-store
+C02933,Regular,Eastern Cape,2022-09-17,In-store
+C02934,Premium,Western Cape,2024-01-13,Social Media
+C02935,Value,Gauteng,2024-03-27,Social Media
+C02936,Regular,GAUTENG,2023-08-16,Referral
+C02937,Regular,Western Cape,2022-11-03,In-store
+C02938,Premium,Mpumalanga,2025-06-24,In-store
+C02939,Premium,Mpumalanga,2023-06-02,Referral
+C02940,Value,North West,2023-01-15,Referral
+C02941,Value,Gauteng,2023-01-24,In-store
+C02942,Regular,Gauteng,2021-03-11,Email
+C02943,Value,Mpumalanga,2023-07-13,In-store
+C02944,Premium,Gauteng,2024-09-06,Email
+C02945,Regular,Eastern Cape,2023-08-23,Social Media
+C02946,Premium,Western Cape,2023-11-26,In-store
+C02947,Value,Western Cape,2021-03-03,Social Media
+C02948,Value,Western Cape,2025-07-11,Referral
+C02949,Premium,Gauteng,2025-03-31,Social Media
+C02950,Premium,Western Cape,2022-08-06,In-store
+C02951,Regular,Gauteng,2025-02-07,Search
+C02952,Value,Western Cape,2025-04-17,In-store
+C02953,Value,North West,2023-04-07,In-store
+C02954,Regular,Western Cape,2025-03-01,Social Media
+C02955,Value,North West,2021-05-17,Referral
+C02956,Premium,Gauteng,2024-07-23,In-store
+C02957,Regular,Western Cape,2022-12-10,Email
+C02958,Value,Western Cape,2023-07-12,Social Media
+C02959,Regular,KwaZulu-Natal,2024-08-23,Referral
+C02960,Value,Gauteng,2022-02-28,In-store
+C02961,Value,Gauteng,2021-06-28,In-store
+C02962,Regular,Gauteng,2024-06-05,In-store
+C02963,Value,Gauteng,2021-06-15,In-store
+C02964,Regular,North West,2021-04-06,Social Media
+C02965,Regular,Gauteng,2025-06-04,In-store
+C02966,Regular,Northern Cape,2021-01-10,In-store
+C02967,Value,Western Cape,2022-12-26,Search
+C02968,Value,Gauteng,2021-12-30,In-store
+C02969,Premium,Gauteng,2024-02-14,Social Media
+C02970,Value,Limpopo,2025-02-24,Referral
+C02971,Value,Gauteng,2025-04-14,In-store
+C02972,Regular,LIMPOPO,2021-08-21,Referral
+C02973,Value,Northern Cape,2021-03-24,In-store
+C02974,Premium,Eastern Cape,2025-11-14,Referral
+C02975,Value,Gauteng,2025-05-23,Email
+C02976,Regular,Gauteng,2022-08-21,In-store
+C02977,Regular,EASTERN CAPE,2021-02-25,In-store
+C02978,Value,Free State,2023-12-06,Referral
+C02979,Regular,Gauteng,2021-02-16,Email
+C02980,Regular,Gauteng,2021-07-12,In-store
+C02981,Premium,Gauteng,2024-02-04,Referral
+C02982,Value,Gauteng,2022-12-06,In-store
+C02983,Regular,Gauteng,2022-10-25,In-store
+C02984,Value,Gauteng,2023-11-09,In-store
+C02985,Value,Eastern Cape,2023-10-04,In-store
+C02986,Regular,Gauteng,2022-01-13,Email
+C02987,Value,Gauteng,2023-03-06,In-store
+C02988,Premium,Limpopo,2024-01-27,Referral
+C02989,Value,Limpopo,2021-11-28,Social Media
+C02990,Regular,KwaZulu-Natal,2025-11-07,Referral
+C02991,Value,Gauteng,2025-06-10,In-store
+C02992,Regular,Western Cape,2022-12-13,In-store
+C02993,Value,Western Cape,2022-12-27,Referral
+C02994,Regular,Gauteng,2024-07-15,In-store
+C02995,Value,Western Cape,2022-12-22,Social Media
+C02996,Premium,North West,2025-02-13,In-store
+C02997,Regular,KwaZulu-Natal,2025-02-26,Email
+C02998,Value,Western Cape,2022-03-01,Referral
+C02999,Regular,KwaZulu-Natal,2024-01-24,Email
+C03000,Value,KwaZulu-Natal,2022-10-29,Search
+C03001,Premium,Gauteng,2023-10-02,Referral
+C03002,Value,Western Cape,2021-01-10,In-store
+C03003,Value,Limpopo,2023-06-04,Email
+C03004,Regular,Western Cape,2024-07-26,
+C03005,Regular,Gauteng,2022-03-14,Referral
+C03006,Regular,Western Cape,2024-06-02,Email
+C03007,Regular,KwaZulu-Natal,2022-12-30,In-store
+C03008,Value,Limpopo,2022-04-05,In-store
+C03009,Value,Gauteng,2024-04-29,Social Media
+C03010,Value,KwaZulu-Natal,2025-03-18,Referral
+C03011,Regular,Western Cape,2023-06-03,In-store
+C03012,Regular,Gauteng,2021-09-08,Search
+C03013,Regular,KwaZulu-Natal,2021-05-22,Email
+C03014,Regular,Gauteng,2025-07-08,Referral
+C03015,Regular,Gauteng,2021-10-21,
+C03016,Premium,Northern Cape,2025-05-28,Social Media
+C03017,Regular,Western Cape,2023-08-23,Email
+C03018,Regular,KwaZulu-Natal,2024-02-27,Email
+C03019,Regular,Gauteng,2022-09-29,Referral
+C03020,Value,Western Cape,2024-05-18,In-store
+C03021,Regular,Limpopo,2021-06-05,Social Media
+C03022,Value,Eastern Cape,2022-01-10,In-store
+C03023,Value,Gauteng,2024-06-15,In-store
+C03024,Value,Western Cape,2021-06-26,In-store
+C03025,Premium,Gauteng,2022-10-20,In-store
+C03026,Value,Gauteng,2022-05-19,In-store
+C03027,Value,Gauteng,2024-11-20,Email
+C03028,Value,Gauteng,2025-08-09,Search
+C03029,Regular,Limpopo,2024-12-14,Referral
+C03030,Value,Northern Cape,2022-02-22,In-store
+C03031,Value,Gauteng,2024-07-22,Social Media
+C03032,Value,EASTERN CAPE,2022-08-19,In-store
+C03033,Premium,Gauteng,2024-12-22,In-store
+C03034,Regular,KwaZulu-Natal,2025-03-23,Search
+C03035,Value,Western Cape,2022-06-19,In-store
+C03036,Value,Western Cape,2023-08-11,Social Media
+C03037,Value,Gauteng,2024-04-30,Referral
+C03038,Value,Gauteng,2022-07-16,Search
+C03039,Value,KwaZulu-Natal,2021-02-11,In-store
+C03040,Regular,KwaZulu-Natal,2025-05-04,In-store
+C03041,Regular,Gauteng,2023-04-03,In-store
+C03042,Regular,Northern Cape,2022-05-30,Email
+C03043,Value,Eastern Cape,2024-11-15,Email
+C03044,Value,Gauteng,2022-01-27,In-store
+C03045,Value,Eastern Cape,2022-02-20,Email
+C03046,Value,KwaZulu-Natal,2023-03-01,Social Media
+C03047,Value,KwaZulu-Natal,2025-09-26,In-store
+C03048,Value,Eastern Cape,2022-06-06,Referral
+C03049,Value,Mpumalanga,2021-09-17,Email
+C03050,Premium,Western Cape,2025-02-12,In-store
+C03051,Value,Western Cape,2021-05-03,In-store
+C03052,Regular,KwaZulu-Natal,2023-04-26,Social Media
+C03053,Regular,Gauteng,2025-05-24,Search
+C03054,Regular,Western Cape,2025-05-27,Social Media
+C03055,Regular,Eastern Cape,2025-01-04,Referral
+C03056,Value,Gauteng,2024-05-14,In-store
+C03057,Value,Gauteng,2023-12-25,Search
+C03058,Value,KwaZulu-Natal,2023-02-04,Social Media
+C03059,Value,Western Cape,2024-05-07,In-store
+C03060,Regular,Free State,2022-12-25,In-store
+C03061,Value,Eastern Cape,2024-04-07,Search
+C03062,Value,LIMPOPO,2022-08-10,In-store
+C03063,Regular,KwaZulu-Natal,2022-12-24,In-store
+C03064,Value,Gauteng,2022-01-31,In-store
+C03065,Value,Gauteng,2023-09-14,In-store
+C03066,Value,Western Cape,2025-11-30,Referral
+C03067,Regular,Gauteng,2025-06-16,In-store
+C03068,Premium,KwaZulu-Natal,2021-10-16,In-store
+C03069,Regular,Mpumalanga,2021-07-25,Referral
+C03070,Regular,Gauteng,2021-02-06,In-store
+C03071,Value,KwaZulu-Natal,2025-04-28,In-store
+C03072,Value,Eastern Cape,2024-07-11,Email
+C03073,Value,Western Cape,2022-08-16,In-store
+C03074,Value,Mpumalanga,2021-03-06,Search
+C03075,Regular,Gauteng,2024-03-24,In-store
+C03076,Value,Gauteng,2024-08-29,Search
+C03077,Regular,Western Cape,2024-06-12,Email
+C03078,Regular,Gauteng,2024-10-06,Referral
+C03079,Premium,Gauteng,2025-08-22,In-store
+C03080,Regular,KwaZulu-Natal,2023-11-25,Email
+C03081,Regular,KwaZulu-Natal,2021-02-24,In-store
+C03082,Value,Gauteng,2025-06-12,Email
+C03083,Value,KwaZulu-Natal,2021-12-01,Email
+C03084,Value,Western Cape,2023-02-05,Social Media
+C03085,Regular,Gauteng,2021-06-14,In-store
+C03086,Value,KwaZulu-Natal,2021-07-16,Social Media
+C03087,Value,KwaZulu-Natal,2024-04-01,In-store
+C03088,Regular,Free State,2021-01-16,Social Media
+C03089,Value,KwaZulu-Natal,2024-04-14,Search
+C03090,Value,Eastern Cape,2024-05-10,Search
+C03091,Value,North West,2021-08-22,In-store
+C03092,Regular,Western Cape,2021-11-29,Social Media
+C03093,Regular,Gauteng,2024-11-29,In-store
+C03094,Premium,Gauteng,2025-06-26,Email
+C03095,Regular,KwaZulu-Natal,2025-06-22,Referral
+C03096,Value,KwaZulu-Natal,2021-03-31,Referral
+C03097,Regular,Western Cape,2024-12-09,In-store
+C03098,Value,KwaZulu-Natal,2025-07-12,In-store
+C03099,Value,Limpopo,2025-02-22,In-store
+C03100,Value,Gauteng,2025-06-12,Referral
+C03101,Regular,Gauteng,2022-06-15,Referral
+C03102,Value,Gauteng,2022-08-26,Referral
+C03103,Value,Gauteng,2025-09-27,In-store
+C03104,Value,Eastern Cape,2023-07-04,Email
+C03105,Value,Eastern Cape,2022-03-13,In-store
+C03106,Value,Gauteng,2024-10-19,In-store
+C03107,Value,Northern Cape,2021-02-23,In-store
+C03108,Regular,KwaZulu-Natal,2024-05-25,Email
+C03109,Value,Free State,2024-04-01,Email
+C03110,Value,Western Cape,2024-04-25,In-store
+C03111,Value,Limpopo,2025-11-04,In-store
+C03112,Value,Western Cape,2024-05-09,Social Media
+C03113,Regular,Gauteng,2021-04-26,In-store
+C03114,Value,Gauteng,2025-02-11,Social Media
+C03115,Regular,Gauteng,2022-04-13,Search
+C03116,Value,Gauteng,2023-09-03,Social Media
+C03117,Regular,Northern Cape,2025-07-06,Social Media
+C03118,Regular,Limpopo,2024-01-08,Referral
+C03119,Value,Gauteng,2021-12-18,Referral
+C03120,Premium,Mpumalanga,2021-10-26,Social Media
+C03121,Value,Eastern Cape,2023-12-22,Social Media
+C03122,Regular,Limpopo,2021-08-02,Social Media
+C03123,Value,Western Cape,2021-08-14,Email
+C03124,Regular,KWAZULU-NATAL,2021-07-18,Email
+C03125,Value,Northern Cape,2024-06-09,In-store
+C03126,Regular,Western Cape,2022-01-22,In-store
+C03127,Value,North West,2021-10-18,Search
+C03128,Value,Gauteng,2024-05-15,Social Media
+C03129,Premium,KwaZulu-Natal,2023-11-23,In-store
+C03130,Regular,Western Cape,2021-05-24,Email
+C03131,Regular,Gauteng,2022-12-16,Email
+C03132,Value,EASTERN CAPE,2023-08-18,Referral
+C03133,Value,KwaZulu-Natal,2024-10-18,Email
+C03134,Value,Western Cape,2025-07-22,Referral
+C03135,Premium,KwaZulu-Natal,2021-03-25,Referral
+C03136,Value,Gauteng,2023-02-14,Email
+C03137,Regular,Western Cape,2022-02-24,In-store
+C03138,Value,Mpumalanga,2025-08-21,In-store
+C03139,Regular,KwaZulu-Natal,2021-02-07,In-store
+C03140,Premium,Gauteng,2023-08-16,In-store
+C03141,Premium,Gauteng,2024-10-28,In-store
+C03142,Value,Gauteng,2024-09-21,In-store
+C03143,Regular,Gauteng,2025-02-19,Search
+C03144,Regular,Gauteng,2022-07-24,Social Media
+C03145,Regular,Western Cape,2021-06-17,In-store
+C03146,Regular,KwaZulu-Natal,2024-12-04,Social Media
+C03147,Regular,GAUTENG,2022-12-02,Referral
+C03148,Regular,Western Cape,2025-09-17,In-store
+C03149,Regular,Limpopo,2023-01-04,Social Media
+C03150,Regular,Gauteng,2024-05-16,Search
+C03151,Value,KwaZulu-Natal,2024-10-21,In-store
+C03152,Regular,KwaZulu-Natal,2021-06-08,In-store
+C03153,Value,Gauteng,2024-04-26,In-store
+C03154,Premium,Eastern Cape,2024-05-03,Social Media
+C03155,Value,Western Cape,2025-03-31,Search
+C03156,Value,Western Cape,2025-08-06,In-store
+C03157,Value,Gauteng,2023-12-23,Referral
+C03158,Premium,Eastern Cape,2021-03-24,Social Media
+C03159,Value,Eastern Cape,2024-05-11,Referral
+C03160,Value,Gauteng,2022-01-02,Referral
+C03161,Value,Gauteng,2023-03-31,Search
+C03162,Value,KwaZulu-Natal,2025-02-25,Search
+C03163,Value,Gauteng,2025-02-18,Email
+C03164,Regular,KwaZulu-Natal,2022-10-13,Search
+C03165,Value,Gauteng,2023-11-08,Email
+C03166,Value,KwaZulu-Natal,2024-09-16,In-store
+C03167,Value,Gauteng,2021-09-18,In-store
+C03168,Regular,Gauteng,2025-02-01,Email
+C03169,Value,KWAZULU-NATAL,2023-06-21,Email
+C03170,Value,KwaZulu-Natal,2022-06-20,In-store
+C03171,Premium,Western Cape,2021-06-05,Email
+C03172,Regular,Gauteng,2022-08-09,In-store
+C03173,Value,Limpopo,2022-06-25,In-store
+C03174,Value,KwaZulu-Natal,2021-08-29,Social Media
+C03175,Value,KwaZulu-Natal,2022-02-04,In-store
+C03176,Regular,Limpopo,2024-07-01,Search
+C03177,Regular,Gauteng,2024-05-24,In-store
+C03178,Value,Gauteng,2022-04-03,In-store
+C03179,Regular,KwaZulu-Natal,2021-09-05,In-store
+C03180,Value,Gauteng,2023-12-03,Social Media
+C03181,Premium,Western Cape,2022-04-22,In-store
+C03182,Regular,Gauteng,2024-12-01,Referral
+C03183,Regular,Limpopo,2021-02-14,Search
+C03184,Value,Western Cape,2021-06-02,Email
+C03185,Value,KwaZulu-Natal,2022-10-04,Search
+C03186,Regular,Gauteng,2023-02-22,Email
+C03187,Premium,Gauteng,2023-04-11,In-store
+C03188,Regular,Gauteng,2024-11-13,Referral
+C03189,Premium,KwaZulu-Natal,2025-11-17,Referral
+C03190,Regular,Gauteng,2024-07-01,Referral
+C03191,Regular,Gauteng,2024-03-28,Search
+C03192,Value,Western Cape,2023-03-15,In-store
+C03193,Value,KwaZulu-Natal,2023-08-30,In-store
+C03194,Regular,North West,2021-01-23,In-store
+C03195,Value,Northern Cape,2022-03-30,Referral
+C03196,Value,Gauteng,2024-11-12,In-store
+C03197,Value,Gauteng,2025-10-22,Social Media
+C03198,Premium,Mpumalanga,2024-10-14,Search
+C03199,Premium,Eastern Cape,2024-07-13,Search
+C03200,Value,Gauteng,2025-06-01,Social Media

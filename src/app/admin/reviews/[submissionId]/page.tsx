@@ -36,6 +36,7 @@ export default async function ReviewSubmissionPage({ params, searchParams }: Pro
           <span className="tag">Submission #{s.submissionNumber}</span>
           <span className="tag">{d.learnerName}{d.learnerEmail ? ` · ${d.learnerEmail}` : ""}</span>
           <span className="tag">Pass mark {d.project.passMark}%</span>
+          {s.datasetVersion && <span className="tag">Dataset {s.datasetVersion}</span>}
         </div>
       </div>
 
@@ -57,16 +58,41 @@ export default async function ReviewSubmissionPage({ params, searchParams }: Pro
         <p className="m-0 text-xs text-subtle">Files are learner uploads and aren’t malware-scanned. Open them in a protected environment (for example Excel Protected View).</p>
       </section>
 
+      {[...d.textPreviews.entries()].map(([fileId, preview]) => {
+        const f = s.files.find((x) => x.id === fileId);
+        return (
+          <section key={fileId} aria-label={`Preview of ${f?.name ?? "SQL file"}`} className="card grid gap-3">
+            <h2 className="m-0 text-lg">SQL preview: <span className="break-all font-code text-base">{f?.name}</span></h2>
+            <p className="m-0 text-xs text-subtle">Shown as plain text. The platform never runs uploaded SQL.</p>
+            {"error" in preview ? (
+              <p className="m-0 text-sm" style={{ color: "var(--error)" }}>{preview.error}</p>
+            ) : (
+              <>
+                <pre className="code m-0 max-h-[32rem] overflow-auto whitespace-pre p-4 font-code text-xs" tabIndex={0}>{preview.text}</pre>
+                {preview.truncated && <p className="m-0 text-xs text-subtle">Preview truncated. Download the file to see all of it.</p>}
+              </>
+            )}
+          </section>
+        );
+      })}
+
       <section aria-labelledby="answers-heading" className="card grid gap-4">
         <h2 id="answers-heading" className="m-0 text-lg">Written answers</h2>
         <div>
           <h3 className="m-0 text-sm">Insight summary</h3>
           <p className="mt-1 mb-0 whitespace-pre-line text-sm">{s.insightSummary ?? <span className="text-muted">None provided.</span>}</p>
         </div>
+        {(s.recommendations || d.criticalRequirements.length > 0) && (
+          <div>
+            <h3 className="m-0 text-sm">Recommendations</h3>
+            <p className="mt-1 mb-0 whitespace-pre-line text-sm">{s.recommendations ?? <span className="text-muted">None provided.</span>}</p>
+          </div>
+        )}
         <div>
           <h3 className="m-0 text-sm">Notes for the reviewer</h3>
           <p className="mt-1 mb-0 whitespace-pre-line text-sm">{s.notes ?? <span className="text-muted">None.</span>}</p>
         </div>
+        {s.declarationAcceptedAt && <p className="m-0 text-xs text-subtle">The learner confirmed the declaration when submitting.</p>}
       </section>
 
       {d.guide && (
@@ -97,7 +123,7 @@ export default async function ReviewSubmissionPage({ params, searchParams }: Pro
             {s.reviewStartedBy && s.reviewStartedBy !== viewer.id && (
               <Callout variant="hint" title="Another reviewer started this review." role="status">If you both save, only the first review counts; the second is rejected.</Callout>
             )}
-            <ReviewForm submissionId={s.id} expectedUpdatedAt={s.updatedAt} rubric={d.rubric} passMark={d.project.passMark} />
+            <ReviewForm submissionId={s.id} expectedUpdatedAt={s.updatedAt} rubric={d.rubric} passMark={d.project.passMark} criticalRequirements={d.criticalRequirements} />
           </>
         )}
       </section>

@@ -24,6 +24,10 @@ type Props = {
   notes: string;
   insightSummary: string;
   insight: { prompt: string | null; required: boolean; minChars: number };
+  /** Recommendations field (null = the project doesn't ask for them). */
+  recommendations: { value: string; prompt: string | null; required: boolean; minChars: number } | null;
+  /** The project's declaration; null = the generic confirmation. */
+  declarationText: string | null;
 };
 
 type Upload = { name: string; percent: number; xhr: XMLHttpRequest | null; fileId: string | null };
@@ -53,13 +57,14 @@ export function ProjectWorkspace(props: Props) {
   const [busyFile, setBusyFile] = useState<string | null>(null);
   const [notes, setNotes] = useState(props.notes);
   const [summary, setSummary] = useState(props.insightSummary);
+  const [recs, setRecs] = useState(props.recommendations?.value ?? "");
   const [saveState, setSaveState] = useState<{ kind: "idle" | "saving" | "saved" | "error"; message?: string }>({ kind: "idle" });
   const [submitState, submitAction] = useActionState<FormState, FormData>(submitProjectAction, { status: "idle" });
-  const [lastSaved, setLastSaved] = useState({ notes: props.notes, summary: props.insightSummary });
+  const [lastSaved, setLastSaved] = useState({ notes: props.notes, summary: props.insightSummary, recs: props.recommendations?.value ?? "" });
   const uploading = Object.values(uploads).some(Boolean);
 
   // Warn before leaving while a file is uploading or text is unsaved.
-  const dirty = notes !== lastSaved.notes || summary !== lastSaved.summary;
+  const dirty = notes !== lastSaved.notes || summary !== lastSaved.summary || recs !== lastSaved.recs;
   useEffect(() => {
     if (!uploading && !dirty) return;
     const warn = (e: BeforeUnloadEvent) => e.preventDefault();
@@ -68,14 +73,14 @@ export function ProjectWorkspace(props: Props) {
   }, [uploading, dirty]);
 
   const save = useCallback(async () => {
-    if (notes === lastSaved.notes && summary === lastSaved.summary) return;
+    if (notes === lastSaved.notes && summary === lastSaved.summary && recs === lastSaved.recs) return;
     setSaveState({ kind: "saving" });
-    const res = await saveDraftAction({ submissionId, notes: notes || null, insightSummary: summary || null });
+    const res = await saveDraftAction({ submissionId, notes: notes || null, insightSummary: summary || null, recommendations: recs || null });
     if (res.ok) {
-      setLastSaved({ notes, summary });
+      setLastSaved({ notes, summary, recs });
       setSaveState({ kind: "saved" });
     } else setSaveState({ kind: "error", message: res.message });
-  }, [notes, summary, submissionId, lastSaved]);
+  }, [notes, summary, recs, submissionId, lastSaved]);
 
   // Autosave text a moment after typing stops.
   useEffect(() => {
@@ -131,7 +136,10 @@ export function ProjectWorkspace(props: Props) {
   const pending = files.filter((f) => !f.uploaded);
   const minChars = insight.required ? Math.max(insight.minChars, 1) : 0;
   const insightShort = summary.trim().length < minChars;
-  const ready = !missing.length && !pending.length && !insightShort && !uploading;
+  const recCfg = props.recommendations;
+  const recMin = recCfg?.required ? Math.max(recCfg.minChars, 1) : 0;
+  const recsShort = recs.trim().length < recMin;
+  const ready = !missing.length && !pending.length && !insightShort && !recsShort && !uploading;
 
   return (
     <div className="grid gap-8">
@@ -234,6 +242,26 @@ export function ProjectWorkspace(props: Props) {
             {summary.trim().length} characters{minChars > 1 ? ` · at least ${minChars} needed` : ""} · max 5,000
           </span>
         </div>
+        {recCfg && (
+          <div className="field">
+            <label htmlFor="recommendations">Recommendations {recCfg.required ? "(required)" : "(optional)"}</label>
+            {recCfg.prompt && <span className="hint" id="recs-hint">{recCfg.prompt}</span>}
+            <textarea
+              id="recommendations"
+              className="input"
+              rows={6}
+              maxLength={5000}
+              value={recs}
+              aria-describedby={recCfg.prompt ? "recs-hint recs-count" : "recs-count"}
+              aria-invalid={recCfg.required && recsShort && recs.length > 0 ? true : undefined}
+              onChange={(e) => setRecs(e.target.value)}
+              onBlur={save}
+            />
+            <span className="hint" id="recs-count">
+              {recs.trim().length} characters{recMin > 1 ? ` · at least ${recMin} needed` : ""} · max 5,000
+            </span>
+          </div>
+        )}
         <div className="field">
           <label htmlFor="notes">Notes for the reviewer (optional)</label>
           <span className="hint" id="notes-hint">Anything the reviewer should know: where to find things in your file, assumptions you made.</span>
@@ -251,6 +279,7 @@ export function ProjectWorkspace(props: Props) {
             { done: !missing.length, text: missing.length ? `Upload: ${missing.join(", ")}` : "Required files uploaded" },
             ...(pending.length ? [{ done: false, text: "Remove or re-upload unfinished files" }] : []),
             ...(insight.required ? [{ done: !insightShort, text: insightShort ? `Write your insight summary (at least ${minChars} characters)` : "Insight summary written" }] : []),
+            ...(recCfg?.required ? [{ done: !recsShort, text: recsShort ? `Write your recommendations (at least ${recMin} characters)` : "Recommendations written" }] : []),
           ].map((c) => (
             <li key={c.text}>
               <span aria-hidden="true" style={{ color: c.done ? "var(--success)" : "var(--text-subtle)" }}>{c.done ? "✓" : "○"}</span>{" "}
@@ -259,14 +288,17 @@ export function ProjectWorkspace(props: Props) {
             </li>
           ))}
         </ul>
-        <form action={submitAction} className="grid gap-3" onSubmit={() => setLastSaved({ notes, summary })}>
+        <form action={submitAction} className="grid gap-3" onSubmit={() => setLastSaved({ notes, summary, recs })}>
           <input type="hidden" name="submissionId" value={submissionId} />
           <input type="hidden" name="projectSlug" value={projectSlug} />
           <input type="hidden" name="notes" value={notes} />
           <input type="hidden" name="insightSummary" value={summary} />
+          {recCfg && <input type="hidden" name="recommendations" value={recs} />}
           <label className="flex items-start gap-2 text-sm">
             <input type="checkbox" name="confirm" value="yes" required className="mt-1" />
-            <span>This is my own work, and I understand I can’t change this version after submitting.</span>
+            <span>
+              {props.declarationText ?? "This is my own work."} I understand I can’t change this version after submitting.
+            </span>
           </label>
           <div>
             <SubmitButton pendingLabel="Submitting…" disabled={!ready}>Submit project</SubmitButton>

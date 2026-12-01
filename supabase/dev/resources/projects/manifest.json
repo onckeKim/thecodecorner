@@ -26,5 +26,47 @@
   "type": "text/csv",
   "size": 446,
   "sha256": "31191043a2521a2f5a813550b359c47b954fe3bf7fc8fbdec388ebb6fa78911a"
+ },
+ {
+  "local": "supabase/dev/resources/projects/mzansi-commerce/sales.csv",
+  "path": "data-analyst/capstone/mzansi-commerce-capstone-v1/sales.csv",
+  "type": "text/csv",
+  "size": 1306620,
+  "sha256": "e7182db6ea5b0faf09336bcbac27b7fd7d54e4d899fc340d0761ca7541089075"
+ },
+ {
+  "local": "supabase/dev/resources/projects/mzansi-commerce/customers.csv",
+  "path": "data-analyst/capstone/mzansi-commerce-capstone-v1/customers.csv",
+  "type": "text/csv",
+  "size": 147037,
+  "sha256": "0bdce65654f5d6900b618cc62dfc22ff5675ae7e9fa6b6d7cf5870ad2d3ec922"
+ },
+ {
+  "local": "supabase/dev/resources/projects/mzansi-commerce/products.csv",
+  "path": "data-analyst/capstone/mzansi-commerce-capstone-v1/products.csv",
+  "type": "text/csv",
+  "size": 2900,
+  "sha256": "9efc241fbf7e84977335ea132650834744ce2b9c829bec550a07a3738d7d7d03"
+ },
+ {
+  "local": "supabase/dev/resources/projects/mzansi-commerce/branches.csv",
+  "path": "data-analyst/capstone/mzansi-commerce-capstone-v1/branches.csv",
+  "type": "text/csv",
+  "size": 1031,
+  "sha256": "c9a74a72aa6170aa2a5a991969d113b1babefbb69614b4ec62fe452dca21e657"
+ },
+ {
+  "local": "supabase/dev/resources/projects/mzansi-commerce/returns.csv",
+  "path": "data-analyst/capstone/mzansi-commerce-capstone-v1/returns.csv",
+  "type": "text/csv",
+  "size": 49509,
+  "sha256": "8f3c4822040f9da4ca70aee4d9df3d3d2784f83f71c517561da0b0df5aaa1ad3"
+ },
+ {
+  "local": "supabase/dev/resources/projects/mzansi-commerce/mzansi-commerce-v1.sqlite",
+  "path": "data-analyst/capstone/mzansi-commerce-capstone-v1/mzansi-commerce-v1.sqlite",
+  "type": "application/vnd.sqlite3",
+  "size": 1363968,
+  "sha256": "c7933d0862d1443f9b7910ab69925bdea737bc7c54f3c761b9f0539c8b199be1"
  }
 ]

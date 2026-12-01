@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import { matchesSignature } from "@/lib/projects/files";
+import { isPlainText, matchesSignature } from "@/lib/projects/files";
 import { routes } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/server/auth/session";
@@ -25,7 +25,7 @@ const slug = z.string().regex(/^[a-z0-9-]+$/).max(100);
 const KNOWN = [
   "not enrolled", "locked", "not found", "used all", "isn't available yet", "already been submitted", "already passed", "waiting for review",
   "isn't accepted", "too large", "is empty", "needs a name", "at most", "Upload the required", "still uploading", "insight summary",
-  "didn't finish", "Unknown deliverable", "reflection once",
+  "didn't finish", "Unknown deliverable", "reflection once", "recommendations", "declaration",
 ];
 function friendly(message: string | undefined, fallback: string): string {
   if (!message) return fallback;
@@ -59,17 +59,19 @@ const draftText = z.object({
   submissionId: z.uuid(),
   notes: z.string().max(5000).nullable(),
   insightSummary: z.string().max(5000).nullable(),
+  recommendations: z.string().max(5000).nullable().optional(),
 });
 
 export async function saveDraftAction(input: z.input<typeof draftText>): Promise<ActionResult<{ savedAt: string }>> {
   if (!(await getViewer())) return sessionExpired;
   const parsed = draftText.safeParse(input);
-  if (!parsed.success) return { ok: false, message: "Notes and the insight summary can be at most 5,000 characters." };
+  if (!parsed.success) return { ok: false, message: "Each text field can be at most 5,000 characters." };
   const supabase = await createClient();
   const { error } = await supabase.rpc("save_project_draft", {
     p_submission_id: parsed.data.submissionId,
     p_notes: parsed.data.notes,
     p_insight_summary: parsed.data.insightSummary,
+    p_recommendations: parsed.data.recommendations ?? null,
   });
   if (error) return { ok: false, message: friendly(error.message, "Your draft couldn’t be saved. Check your connection and try again.") };
   return { ok: true, savedAt: new Date().toISOString() };
@@ -109,13 +111,13 @@ export async function requestUploadAction(
 }
 
 /** Reads the first bytes of the stored object through a short-lived signed URL. */
-async function firstBytes(supabase: Awaited<ReturnType<typeof createClient>>, path: string): Promise<Uint8Array | null> {
+async function firstBytes(supabase: Awaited<ReturnType<typeof createClient>>, path: string, count = 16): Promise<Uint8Array | null> {
   const { data } = await supabase.storage.from(BUCKET).createSignedUrl(path, 60);
   if (!data?.signedUrl) return null;
   try {
-    const res = await fetch(data.signedUrl, { headers: { Range: "bytes=0-15" }, cache: "no-store" });
+    const res = await fetch(data.signedUrl, { headers: { Range: `bytes=0-${count - 1}` }, cache: "no-store" });
     if (!res.ok) return null;
-    return new Uint8Array(await res.arrayBuffer()).slice(0, 16);
+    return new Uint8Array(await res.arrayBuffer()).slice(0, count);
   } catch {
     return null;
   }
@@ -141,14 +143,15 @@ export async function confirmUploadAction(input: { fileId: string; projectSlug: 
   const supabase = await createClient();
   const { data: file } = await supabase
     .from("project_submission_files")
-    .select("id, storage_path, extension, upload_status, project_file_types(magic_hex)")
+    .select("id, storage_path, extension, upload_status, project_file_types(magic_hex, content_kind)")
     .eq("id", parsed.data.fileId)
     .maybeSingle();
   if (!file) return { ok: false, message: "File not found." };
-  const magic = (file.project_file_types as unknown as { magic_hex: string } | null)?.magic_hex;
-  const bytes = await firstBytes(supabase, file.storage_path);
+  const type = file.project_file_types as unknown as { magic_hex: string | null; content_kind: "binary" | "text" } | null;
+  const text = type?.content_kind === "text";
+  const bytes = await firstBytes(supabase, file.storage_path, text ? 64 * 1024 : 16);
   if (!bytes) return { ok: false, message: "The upload didn’t finish. Please try again." };
-  if (!magic || !matchesSignature(bytes, magic)) {
+  if (text ? !isPlainText(bytes) : !type?.magic_hex || !matchesSignature(bytes, type.magic_hex)) {
     await discard(supabase, file.id);
     refresh(parsed.data.projectSlug);
     return { ok: false, message: `This file isn’t a valid .${file.extension} file, so it was removed. Check you saved it in the right format and try again.` };
@@ -194,10 +197,13 @@ export async function removeFileAction(input: { fileId: string; projectSlug: str
 export async function submitProjectAction(_prev: FormState, formData: FormData): Promise<FormState> {
   if (!(await getViewer())) return { status: "error", message: sessionExpired.message };
   const parsed = z
-    .object({ submissionId: z.uuid(), projectSlug: slug, notes: z.string().max(5000).optional(), insightSummary: z.string().max(5000).optional(), confirm: z.literal("yes") })
+    .object({
+      submissionId: z.uuid(), projectSlug: slug, notes: z.string().max(5000).optional(), insightSummary: z.string().max(5000).optional(),
+      recommendations: z.string().max(5000).optional(), confirm: z.literal("yes"),
+    })
     .safeParse(Object.fromEntries(formData));
   if (!parsed.success) {
-    return { status: "error", message: parsed.error.issues.some((i) => i.path[0] === "confirm") ? "Confirm that this is your own work before submitting." : "Invalid request." };
+    return { status: "error", message: parsed.error.issues.some((i) => i.path[0] === "confirm") ? "Confirm the declaration before submitting." : "Invalid request." };
   }
   const supabase = await createClient();
   // Save the latest text first so what's submitted is exactly what's on screen.
@@ -205,11 +211,13 @@ export async function submitProjectAction(_prev: FormState, formData: FormData):
     p_submission_id: parsed.data.submissionId,
     p_notes: parsed.data.notes ?? null,
     p_insight_summary: parsed.data.insightSummary ?? null,
+    p_recommendations: parsed.data.recommendations ?? null,
   });
   if (saved.error && !saved.error.message.includes("already been submitted")) {
     return { status: "error", message: friendly(saved.error.message, "Your submission couldn’t be saved. Please try again.") };
   }
-  const { data, error } = await supabase.rpc("submit_project", { p_submission_id: parsed.data.submissionId });
+  // The confirmation checkbox is the declaration when the project defines one.
+  const { data, error } = await supabase.rpc("submit_project", { p_submission_id: parsed.data.submissionId, p_declaration: true });
   if (error || !data) return { status: "error", message: friendly(error?.message, "Your project couldn’t be submitted. Please try again.") };
   const result = data as { submission_number: number };
   refresh(parsed.data.projectSlug);

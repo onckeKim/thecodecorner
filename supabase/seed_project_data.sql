@@ -24,9 +24,40 @@ update public.lesson_resources set title = 'Ubuntu Logistics: branches.csv', des
 insert into public.lesson_resources (lesson_id, title, description, resource_type, resource_format, storage_path, mime_type, file_size_bytes, sort_order, created_by)
 select (select id from public.lessons where slug = 'ubuntu-logistics-operations-dashboard'), 'Ubuntu Logistics: branches.csv', '10 rows. Synthetic data.', 'file', 'csv', 'data-analyst/projects/ubuntu-logistics/branches.csv', 'text/csv', 446, 3, null
 where not exists (select 1 from public.lesson_resources where storage_path = 'data-analyst/projects/ubuntu-logistics/branches.csv');
+update public.lesson_resources set title = 'Mzansi Commerce: sales.csv', description = 'Sales transactions, Jan–Dec 2025. 15 036 rows. Synthetic data.', resource_format = 'csv', mime_type = 'text/csv', file_size_bytes = 1306620, sort_order = 1
+ where storage_path = 'data-analyst/capstone/mzansi-commerce-capstone-v1/sales.csv';
+insert into public.lesson_resources (lesson_id, title, description, resource_type, resource_format, storage_path, mime_type, file_size_bytes, sort_order, created_by)
+select (select id from public.lessons where slug = 'mzansi-commerce-capstone'), 'Mzansi Commerce: sales.csv', 'Sales transactions, Jan–Dec 2025. 15 036 rows. Synthetic data.', 'file', 'csv', 'data-analyst/capstone/mzansi-commerce-capstone-v1/sales.csv', 'text/csv', 1306620, 1, null
+where not exists (select 1 from public.lesson_resources where storage_path = 'data-analyst/capstone/mzansi-commerce-capstone-v1/sales.csv');
+update public.lesson_resources set title = 'Mzansi Commerce: customers.csv', description = 'Customers (anonymised, no personal details). 3 200 rows. Synthetic data.', resource_format = 'csv', mime_type = 'text/csv', file_size_bytes = 147037, sort_order = 2
+ where storage_path = 'data-analyst/capstone/mzansi-commerce-capstone-v1/customers.csv';
+insert into public.lesson_resources (lesson_id, title, description, resource_type, resource_format, storage_path, mime_type, file_size_bytes, sort_order, created_by)
+select (select id from public.lessons where slug = 'mzansi-commerce-capstone'), 'Mzansi Commerce: customers.csv', 'Customers (anonymised, no personal details). 3 200 rows. Synthetic data.', 'file', 'csv', 'data-analyst/capstone/mzansi-commerce-capstone-v1/customers.csv', 'text/csv', 147037, 2, null
+where not exists (select 1 from public.lesson_resources where storage_path = 'data-analyst/capstone/mzansi-commerce-capstone-v1/customers.csv');
+update public.lesson_resources set title = 'Mzansi Commerce: products.csv', description = 'Product catalogue. 40 rows. Synthetic data.', resource_format = 'csv', mime_type = 'text/csv', file_size_bytes = 2900, sort_order = 3
+ where storage_path = 'data-analyst/capstone/mzansi-commerce-capstone-v1/products.csv';
+insert into public.lesson_resources (lesson_id, title, description, resource_type, resource_format, storage_path, mime_type, file_size_bytes, sort_order, created_by)
+select (select id from public.lessons where slug = 'mzansi-commerce-capstone'), 'Mzansi Commerce: products.csv', 'Product catalogue. 40 rows. Synthetic data.', 'file', 'csv', 'data-analyst/capstone/mzansi-commerce-capstone-v1/products.csv', 'text/csv', 2900, 3, null
+where not exists (select 1 from public.lesson_resources where storage_path = 'data-analyst/capstone/mzansi-commerce-capstone-v1/products.csv');
+update public.lesson_resources set title = 'Mzansi Commerce: branches.csv', description = 'Branches and the online fulfilment centre. 14 rows. Synthetic data.', resource_format = 'csv', mime_type = 'text/csv', file_size_bytes = 1031, sort_order = 4
+ where storage_path = 'data-analyst/capstone/mzansi-commerce-capstone-v1/branches.csv';
+insert into public.lesson_resources (lesson_id, title, description, resource_type, resource_format, storage_path, mime_type, file_size_bytes, sort_order, created_by)
+select (select id from public.lessons where slug = 'mzansi-commerce-capstone'), 'Mzansi Commerce: branches.csv', 'Branches and the online fulfilment centre. 14 rows. Synthetic data.', 'file', 'csv', 'data-analyst/capstone/mzansi-commerce-capstone-v1/branches.csv', 'text/csv', 1031, 4, null
+where not exists (select 1 from public.lesson_resources where storage_path = 'data-analyst/capstone/mzansi-commerce-capstone-v1/branches.csv');
+update public.lesson_resources set title = 'Mzansi Commerce: returns.csv', description = 'Product returns. 1 015 rows. Synthetic data.', resource_format = 'csv', mime_type = 'text/csv', file_size_bytes = 49509, sort_order = 5
+ where storage_path = 'data-analyst/capstone/mzansi-commerce-capstone-v1/returns.csv';
+insert into public.lesson_resources (lesson_id, title, description, resource_type, resource_format, storage_path, mime_type, file_size_bytes, sort_order, created_by)
+select (select id from public.lessons where slug = 'mzansi-commerce-capstone'), 'Mzansi Commerce: returns.csv', 'Product returns. 1 015 rows. Synthetic data.', 'file', 'csv', 'data-analyst/capstone/mzansi-commerce-capstone-v1/returns.csv', 'text/csv', 49509, 5, null
+where not exists (select 1 from public.lesson_resources where storage_path = 'data-analyst/capstone/mzansi-commerce-capstone-v1/returns.csv');
+update public.lesson_resources set title = 'Mzansi Commerce: SQLite database', description = 'The same five tables as a SQLite database for your SQL analysis. Open it in a SQLite tool such as DB Browser for SQLite. Raw data: not cleaned.', resource_format = 'dataset', mime_type = 'application/vnd.sqlite3', file_size_bytes = 1363968, sort_order = 6
+ where storage_path = 'data-analyst/capstone/mzansi-commerce-capstone-v1/mzansi-commerce-v1.sqlite';
+insert into public.lesson_resources (lesson_id, title, description, resource_type, resource_format, storage_path, mime_type, file_size_bytes, sort_order, created_by)
+select (select id from public.lessons where slug = 'mzansi-commerce-capstone'), 'Mzansi Commerce: SQLite database', 'The same five tables as a SQLite database for your SQL analysis. Open it in a SQLite tool such as DB Browser for SQLite. Raw data: not cleaned.', 'file', 'dataset', 'data-analyst/capstone/mzansi-commerce-capstone-v1/mzansi-commerce-v1.sqlite', 'application/vnd.sqlite3', 1363968, 6, null
+where not exists (select 1 from public.lesson_resources where storage_path = 'data-analyst/capstone/mzansi-commerce-capstone-v1/mzansi-commerce-v1.sqlite');
 
 update public.projects set data_dictionary = '[{"file":"mzansi-retail-sales-2025.xlsx","column":"transaction_id","type":"Text","description":"Unique ID of the sale (one row per transaction line)."},{"file":"mzansi-retail-sales-2025.xlsx","column":"transaction_date","type":"Date","description":"Date of the sale (1 Jan – 31 Dec 2025)."},{"file":"mzansi-retail-sales-2025.xlsx","column":"branch_id","type":"Text","description":"Branch code, e.g. BR01."},{"file":"mzansi-retail-sales-2025.xlsx","column":"branch_name","type":"Text","description":"Branch name as captured at the till."},{"file":"mzansi-retail-sales-2025.xlsx","column":"province","type":"Text","description":"Province the branch is in."},{"file":"mzansi-retail-sales-2025.xlsx","column":"customer_id","type":"Text","description":"Anonymised customer reference (no personal details)."},{"file":"mzansi-retail-sales-2025.xlsx","column":"customer_segment","type":"Text","description":"Walk-in, Loyalty Member or Business."},{"file":"mzansi-retail-sales-2025.xlsx","column":"product_id","type":"Text","description":"Product code."},{"file":"mzansi-retail-sales-2025.xlsx","column":"product_name","type":"Text","description":"Product description."},{"file":"mzansi-retail-sales-2025.xlsx","column":"category","type":"Text","description":"Product category."},{"file":"mzansi-retail-sales-2025.xlsx","column":"quantity","type":"Whole number","description":"Units sold."},{"file":"mzansi-retail-sales-2025.xlsx","column":"unit_price","type":"Currency (ZAR)","description":"List price per unit, VAT inclusive."},{"file":"mzansi-retail-sales-2025.xlsx","column":"discount","type":"Percentage (0–1)","description":"Discount applied to the line, e.g. 0.1 = 10%."},{"file":"mzansi-retail-sales-2025.xlsx","column":"revenue","type":"Currency (ZAR)","description":"quantity × unit_price × (1 − discount), rounded to cents."},{"file":"mzansi-retail-sales-2025.xlsx","column":"payment_method","type":"Text","description":"Card, Cash, EFT or Mobile Wallet."}]'::jsonb where slug = 'mzansi-retail-sales-analysis';
 update public.projects set data_dictionary = '[{"file":"shipments.csv","column":"shipment_id","type":"Text","description":"Unique shipment reference (fact table key)."},{"file":"shipments.csv","column":"customer_id","type":"Text","description":"Customer who booked the shipment (relates to customers.csv)."},{"file":"shipments.csv","column":"branch_id","type":"Text","description":"Branch that dispatched the shipment (relates to branches.csv)."},{"file":"shipments.csv","column":"origin_province","type":"Text","description":"Province the shipment left from."},{"file":"shipments.csv","column":"destination_province","type":"Text","description":"Province the shipment was delivered to."},{"file":"shipments.csv","column":"shipment_date","type":"Date (yyyy-mm-dd)","description":"Date the shipment was collected."},{"file":"shipments.csv","column":"expected_delivery_date","type":"Date (yyyy-mm-dd)","description":"Delivery date promised for the service type."},{"file":"shipments.csv","column":"actual_delivery_date","type":"Date (yyyy-mm-dd)","description":"Date it was delivered. Blank while in transit or if cancelled."},{"file":"shipments.csv","column":"status","type":"Text","description":"Delivered, In Transit, Cancelled or Returned."},{"file":"shipments.csv","column":"revenue","type":"Decimal (ZAR)","description":"Amount billed for the shipment, excluding VAT."},{"file":"shipments.csv","column":"weight_kg","type":"Decimal","description":"Billable weight in kilograms."},{"file":"shipments.csv","column":"service_type","type":"Text","description":"Express, Standard or Economy."},{"file":"customers.csv","column":"customer_id","type":"Text","description":"Unique customer reference (dimension key)."},{"file":"customers.csv","column":"customer_name","type":"Text","description":"Fictional company name."},{"file":"customers.csv","column":"industry","type":"Text","description":"Customer''s industry."},{"file":"customers.csv","column":"province","type":"Text","description":"Province of the customer''s head office."},{"file":"customers.csv","column":"customer_segment","type":"Text","description":"SME, Enterprise or Key Account."},{"file":"branches.csv","column":"branch_id","type":"Text","description":"Unique branch reference (dimension key)."},{"file":"branches.csv","column":"branch_name","type":"Text","description":"Branch name."},{"file":"branches.csv","column":"province","type":"Text","description":"Province the branch is in."},{"file":"branches.csv","column":"region","type":"Text","description":"Inland or Coastal operations region."}]'::jsonb where slug = 'ubuntu-logistics-operations-dashboard';
+update public.projects set data_dictionary = '[{"file":"sales.csv","column":"sale_id","type":"Text","description":"Identifier of a sales line.","key":"Primary key"},{"file":"sales.csv","column":"transaction_date","type":"Date (yyyy-mm-dd)","description":"Date of the sale (1 Jan – 31 Dec 2025)."},{"file":"sales.csv","column":"customer_id","type":"Text","description":"Customer who bought, if known.","key":"→ customers.customer_id"},{"file":"sales.csv","column":"product_id","type":"Text","description":"Product sold.","key":"→ products.product_id"},{"file":"sales.csv","column":"branch_id","type":"Text","description":"Branch that made the sale (online orders: the online fulfilment centre).","key":"→ branches.branch_id"},{"file":"sales.csv","column":"sales_channel","type":"Text","description":"Branch or Online."},{"file":"sales.csv","column":"quantity","type":"Whole number","description":"Units sold."},{"file":"sales.csv","column":"unit_price","type":"Decimal (ZAR)","description":"Selling price per unit, VAT inclusive."},{"file":"sales.csv","column":"discount_amount","type":"Decimal (ZAR)","description":"Total discount on the line."},{"file":"sales.csv","column":"gross_sales","type":"Decimal (ZAR)","description":"quantity × unit_price."},{"file":"sales.csv","column":"net_sales","type":"Decimal (ZAR)","description":"gross_sales − discount_amount."},{"file":"sales.csv","column":"cost_amount","type":"Decimal (ZAR)","description":"quantity × the product''s unit cost."},{"file":"sales.csv","column":"payment_method","type":"Text","description":"How the customer paid."},{"file":"customers.csv","column":"customer_id","type":"Text","description":"Anonymised customer identifier (no personal details).","key":"Primary key"},{"file":"customers.csv","column":"customer_segment","type":"Text","description":"Value, Regular or Premium."},{"file":"customers.csv","column":"province","type":"Text","description":"Customer''s home province."},{"file":"customers.csv","column":"signup_date","type":"Date (yyyy-mm-dd)","description":"When the customer joined the loyalty programme."},{"file":"customers.csv","column":"acquisition_channel","type":"Text","description":"How the customer first found Mzansi Commerce."},{"file":"products.csv","column":"product_id","type":"Text","description":"Product identifier.","key":"Primary key"},{"file":"products.csv","column":"product_name","type":"Text","description":"Product description."},{"file":"products.csv","column":"category","type":"Text","description":"Product category."},{"file":"products.csv","column":"subcategory","type":"Text","description":"Product subcategory."},{"file":"products.csv","column":"supplier_category","type":"Text","description":"Local or Imported supply."},{"file":"products.csv","column":"unit_cost","type":"Decimal (ZAR)","description":"Cost to Mzansi Commerce per unit."},{"file":"products.csv","column":"standard_price","type":"Decimal (ZAR)","description":"Standard selling price per unit."},{"file":"branches.csv","column":"branch_id","type":"Text","description":"Branch identifier.","key":"Primary key"},{"file":"branches.csv","column":"branch_name","type":"Text","description":"Branch name."},{"file":"branches.csv","column":"province","type":"Text","description":"Province the branch is in."},{"file":"branches.csv","column":"region","type":"Text","description":"Management region."},{"file":"branches.csv","column":"opening_date","type":"Date (yyyy-mm-dd)","description":"Date the branch opened."},{"file":"branches.csv","column":"branch_type","type":"Text","description":"Flagship, Standard, Express or Online."},{"file":"returns.csv","column":"return_id","type":"Text","description":"Return identifier.","key":"Primary key"},{"file":"returns.csv","column":"sale_id","type":"Text","description":"The sales line being returned.","key":"→ sales.sale_id"},{"file":"returns.csv","column":"return_date","type":"Date (yyyy-mm-dd)","description":"Date the return was processed."},{"file":"returns.csv","column":"quantity_returned","type":"Whole number","description":"Units returned."},{"file":"returns.csv","column":"return_reason","type":"Text","description":"Reason captured at the return desk."},{"file":"returns.csv","column":"refund_amount","type":"Decimal (ZAR)","description":"Amount refunded to the customer."}]'::jsonb where slug = 'mzansi-commerce-capstone';
 
 insert into public.project_review_guides (project_id, notes) select (select id from public.projects where slug = 'mzansi-retail-sales-analysis'), 'REVIEWER GUIDE: Mzansi Retail Sales Analysis (admin only, never shown to learners)
 
@@ -136,4 +167,75 @@ Patterns a strong submission may surface:
 - A small number of Key Account customers generate a large share of revenue.
 
 Accept reasonable alternative definitions if the learner states them (e.g. counting Returned as delivered). Treating blank delivery dates as late, or as 0 days, is an error.'
+on conflict (project_id) do update set notes = excluded.notes;
+insert into public.project_review_guides (project_id, notes) select (select id from public.projects where slug = 'mzansi-commerce-capstone'), 'REVIEWER GUIDE: Data Analyst Capstone, Mzansi Commerce (mzansi-commerce-capstone-v1). Admin only; never shown to learners.
+
+There is no single correct dashboard or answer. Reward accurate, evidence-based analysis, sound method and clear communication. Learners may surface other valid findings; the patterns below are what the data was designed to contain.
+
+FILES: sales.csv (15036 rows incl. 36 duplicates), customers.csv (3200), products.csv (40), branches.csv (14), returns.csv (1015); also mzansi-commerce-v1.sqlite (same raw data). Period: 1 Jan – 31 Dec 2025. Financials reconcile: gross = qty × unit_price, net = gross − discount, cost = qty × unit_cost, refund = net / qty × qty returned.
+
+INTENTIONAL DATA-QUALITY ISSUES
+- 36 exact duplicate sales rows (double-loaded batch): S000812, S001183, S002255, S002432, S002437, S004317, S004626, S004946, S005022, S005539, S005585, S005722, …
+- sales_channel label variants (online, ONLINE, Web, "Online ", branch, In-store, BRANCH): 757 rows. Map to Online / Branch.
+- Blank customer_id on 490 branch cash sales (walk-in customers). Valid sales: keep them for revenue, exclude only from customer-level analysis.
+- Blank payment_method: 140 rows.
+- Product category variants: P205 "home & living", P304 "FASHION", P405 "Beauty and Health".
+- Trailing spaces in branch_name for 2 branches (BR04, BR11).
+- customers.csv: province in capitals for 50 rows; blank acquisition_channel for 82.
+- returns.csv needs validation against sales: 9 returns point to sale_ids that don''t exist; 6 return more units than were sold; 5 are dated before their sale.
+
+REFERENCE FIGURES (clean data: duplicates removed, labels standardised)
+- Net sales R 22 590 309 (gross R 23 136 307); cost R 16 080 393; gross profit R 6 509 916 (28.8% margin); 15000 transactions; average transaction value R 1 506.
+- Returns: 1015 returns, refunds R 1 405 912; unit return rate 5.3%.
+- Net sales by month:
+- 2025-01: R 1 247 825
+- 2025-02: R 1 385 773
+- 2025-03: R 1 675 927
+- 2025-04: R 1 713 330
+- 2025-05: R 1 613 627
+- 2025-06: R 1 561 660
+- 2025-07: R 1 682 757
+- 2025-08: R 1 792 813
+- 2025-09: R 1 632 278
+- 2025-10: R 1 856 405
+- 2025-11: R 3 227 541
+- 2025-12: R 3 200 374
+- Net sales by region:
+- Coastal: R 8 212 192
+- Online: R 6 874 616
+- Gauteng & North: R 6 530 845
+- Central: R 972 656
+- Category net sales / gross margin / unit return rate:
+- Electronics: R 13 321 012 / 14.6% / 8.5%
+- Fashion: R 3 277 053 / 53.9% / 12.3%
+- Home & Living: R 2 984 566 / 52.8% / 2.0%
+- Sports & Outdoor: R 1 319 009 / 39.4% / 2.9%
+- Beauty & Health: R 1 214 001 / 51.2% / 2.4%
+- Groceries: R 474 669 / 16.6% / 0.7%
+- Online share of net sales by quarter: Q1 17.7%, Q2 23.9%, Q3 29.8%, Q4 41.2%.
+- Customer segments (net sales / average sale / customers): Value R 10 627 791 / R 1 434 / 1584; Regular R 7 256 150 / R 1 405 / 1111; Premium R 4 706 369 / R 1 942 / 505.
+- Top 5 products by net sales:
+- Volta X5 Smartphone: R 2 655 719
+- Kopano 14" Laptop: R 2 610 160
+- Vista 55" Smart TV: R 1 690 012
+- Volta Lite Smartphone: R 1 592 537
+- Vista 43" Smart TV: R 1 559 740
+- Weakest products: Biltong Snack Pack (R 107 427), Mzansi Rooibos Tea (80) (R 77 110), Chakalaka Gift Hamper (R 59 993).
+
+DESIGNED PATTERNS (broad themes a strong submission may surface)
+- Seasonality: weak January, Black Friday spike (24–30 Nov) and a December peak.
+- Online grows steadily all year and dominates Black Friday (deeper online discounts).
+- Western Cape branches grow through the year (H1 R 1 677 061 → H2 R 2 564 348); Eastern Cape branches fall away in H2 (H1 R 885 219 → H2 R 570 099).
+- Mbombela (BR13) opened on 2 May 2025: no sales before then. Fair comparisons should account for it.
+- Electronics brings the most revenue at the thinnest margin; Home & Living has the best margins.
+- Fashion has the highest return rate (mostly "Wrong size"); online orders are returned more often than branch sales.
+- Pulse Wireless Earbuds (P103): 22.9% (345 of 1508) of units returned, mostly "Defective": a product-quality issue.
+- Premium customers are a minority but have much larger baskets; online customers come mainly from Social Media and Search.
+
+COMMON ERRORS TO WATCH FOR
+- Totals that include the duplicates (about 36 transactions too many).
+- Counting Online and online/Web as different channels.
+- Return rates computed from returns that don''t match a sale, or above 100% for a product.
+- Comparing Mbombela''s full-year total with branches open all year without noting it.
+- Recommendations with no link to a finding.'
 on conflict (project_id) do update set notes = excluded.notes;

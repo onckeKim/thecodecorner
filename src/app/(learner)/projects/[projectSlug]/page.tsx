@@ -53,7 +53,8 @@ export default async function ProjectPage({ params, searchParams }: Props) {
   const facts = [
     PROJECT_TYPE_LABELS[p.type],
     p.level && LEVEL[p.level],
-    p.estimatedHours && `≈ ${pluralise(p.estimatedHours, "hour")} (estimate)`,
+    p.estimatedHours && (p.estimatedHoursMax ? `≈ ${p.estimatedHours}–${p.estimatedHoursMax} hours (estimate)` : `≈ ${pluralise(p.estimatedHours, "hour")} (estimate)`),
+    p.datasetVersion && `Dataset ${p.datasetVersion}`,
   ].filter(Boolean) as string[];
 
   return (
@@ -172,9 +173,21 @@ export default async function ProjectPage({ params, searchParams }: Props) {
               </li>
             ))}
             <li className="card p-4">
-              <span className="font-medium text-ink">Insight summary</span> <span className="tag ml-1">{p.insightRequired ? "Required" : "Optional"}</span>
+              <span className="font-medium text-ink">{p.recommendations ? "Management findings" : "Insight summary"}</span> <span className="tag ml-1">{p.insightRequired ? "Required" : "Optional"}</span>
               {p.insightPrompt && <span className="mt-1 block text-sm text-muted">{p.insightPrompt}</span>}
             </li>
+            {p.recommendations && (
+              <li className="card p-4">
+                <span className="font-medium text-ink">Recommendations</span> <span className="tag ml-1">{p.recommendations.required ? "Required" : "Optional"}</span>
+                {p.recommendations.prompt && <span className="mt-1 block text-sm text-muted">{p.recommendations.prompt}</span>}
+              </li>
+            )}
+            {p.declarationText && (
+              <li className="card p-4">
+                <span className="font-medium text-ink">Declaration</span> <span className="tag ml-1">Required</span>
+                <span className="mt-1 block text-sm text-muted">When you submit, you confirm: “{p.declarationText}”</span>
+              </li>
+            )}
           </ul>
         </section>
 
@@ -199,6 +212,22 @@ export default async function ProjectPage({ params, searchParams }: Props) {
               </tbody>
             </table>
           </div>
+          {p.criticalRequirements.length > 0 && (
+            <div className="grid gap-2">
+              <h3 className="m-0 text-lg">Critical requirements</h3>
+              <p className="m-0 text-sm text-muted">
+                A submission can only pass if the reviewer confirms every one of these, whatever the total score.
+              </p>
+              <ul className="m-0 grid list-none gap-2 p-0">
+                {p.criticalRequirements.map((c) => (
+                  <li key={c.id} className="card p-4">
+                    <span className="font-medium text-ink">{c.title}</span>
+                    {c.description && <span className="mt-1 block text-sm text-muted">{c.description}</span>}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </section>
 
         {draft && (
@@ -213,6 +242,8 @@ export default async function ProjectPage({ params, searchParams }: Props) {
               notes={draft.notes ?? ""}
               insightSummary={draft.insightSummary ?? ""}
               insight={{ prompt: p.insightPrompt, required: p.insightRequired, minChars: p.insightMinChars }}
+              recommendations={p.recommendations ? { ...p.recommendations, value: draft.recommendations ?? "" } : null}
+              declarationText={p.declarationText}
             />
           </section>
         )}

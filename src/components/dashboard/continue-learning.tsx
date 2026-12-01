@@ -15,12 +15,14 @@ export function ContinueLearning({ path, progress }: { path: PathOutline; progre
     return (
       <section aria-labelledby="continue-heading" className="card grid content-start gap-4 border-t-[3px] border-t-success">
         <span className="eyebrow">Path complete</span>
-        <h2 id="continue-heading" className="text-2xl">You’ve finished every course in {path.title} 🎉</h2>
+        <h2 id="continue-heading" className="text-2xl">You’ve completed the {path.title} path 🎉</h2>
         <p className="text-muted">
-          You can revisit any course or lesson at any time from the roadmap.
+          Every course, both practical projects and the capstone are done. You can revisit any lesson, or look back at your project feedback, at any time.
         </p>
-        <div>
+        <div className="flex flex-wrap gap-3">
+          <Link className="btn btn--primary" href={routes.projects}>View your projects</Link>
           <Link className="btn btn--ghost" href={routes.learnPath(path.slug)}>Review the roadmap</Link>
+          <Link className="btn btn--ghost" href={routes.paths}>Browse learning paths</Link>
         </div>
       </section>
     );

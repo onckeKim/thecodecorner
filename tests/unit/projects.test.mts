@@ -139,3 +139,25 @@ test("project events appear in recent activity once, and a pass replaces the les
   assert.deepEqual(items.map((i) => i.kind), ["project_passed", "project_changes_requested", "project_started"]);
   assert.equal(items.filter((i) => i.kind === "lesson_completed").length, 0);
 });
+
+test("plain-text check accepts SQL text and rejects binaries", async () => {
+  const { isPlainText } = await import("../../src/lib/projects/files.ts");
+  const enc = (t: string) => new TextEncoder().encode(t);
+  assert.equal(isPlainText(enc("-- Question 1: Monthly revenue\nSELECT strftime('%Y-%m', transaction_date) AS month,\n\tSUM(net_sales)\nFROM sales GROUP BY 1;\r\n")), true);
+  assert.equal(isPlainText(enc("-- Café “quotes” ✓\nSELECT 1;")), true);
+  assert.equal(isPlainText(enc("SELECT 'é'").subarray(0, 9)), true); // sample cut mid-character
+  assert.equal(isPlainText(new Uint8Array([0x4d, 0x5a, 0x90, 0x00, 0x03])), false); // executable header
+  assert.equal(isPlainText(new Uint8Array([0x50, 0x4b, 0x03, 0x04, 0x14, 0x00])), false); // zip (xlsx/pbix)
+  assert.equal(isPlainText(new Uint8Array([0xff, 0xfe, 0x41, 0x00])), false); // UTF-16
+  assert.equal(isPlainText(new Uint8Array([])), false);
+});
+
+test("path completion appears once in recent activity, ahead of other events at the same time", async () => {
+  const { recentActivity } = await import("../../src/server/progress/insights.ts");
+  const path = { id: "P", slug: "da", title: "Data Analyst", courses: [] };
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const items = recentActivity(path as any, new Map() as any, { enrolledAt: "2026-01-01T00:00:00Z", pathCompletedAt: "2026-03-01T00:00:00Z", limit: 5 });
+  assert.deepEqual(items.map((i) => i.kind), ["path_completed", "enrolled"]);
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  assert.equal(recentActivity(path as any, new Map() as any, { pathCompletedAt: null }).length, 0);
+});

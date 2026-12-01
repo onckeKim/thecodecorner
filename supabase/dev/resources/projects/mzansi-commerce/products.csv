@@ -1,0 +1,41 @@
+product_id,product_name,category,subcategory,supplier_category,unit_cost,standard_price
+P101,Volta X5 Smartphone,Electronics,Mobile,Imported,4320.00,4999.00
+P102,Volta Lite Smartphone,Electronics,Mobile,Imported,2210.00,2599.00
+P103,Pulse Wireless Earbuds,Electronics,Audio,Imported,640.00,899.00
+P104,Boomer Bluetooth Speaker,Electronics,Audio,Imported,980.00,1199.00
+P105,"Kopano 14"" Laptop",Electronics,Computing,Imported,7650.00,8999.00
+P106,Kopano Wireless Mouse,Electronics,Computing,Imported,210.00,299.00
+P107,"Vista 43"" Smart TV",Electronics,Television,Imported,5240.00,5999.00
+P108,"Vista 55"" Smart TV",Electronics,Television,Imported,7830.00,8999.00
+P109,ChargeUp Power Bank,Electronics,Mobile,Imported,330.00,449.00
+P201,Karoo Cast-Iron Pot,Home & Living,Kitchen,Local,380.00,799.00
+P202,Protea Dinner Set (16),Home & Living,Kitchen,Local,420.00,899.00
+P203,Umoya Coffee Maker,Home & Living,Kitchen,Imported,690.00,1299.00
+P204,Fynbos Scented Candle Set,Home & Living,Decor,Local,95.00,249.00
+P205,Baobab Throw Blanket,home & living,Bedding,Local,230.00,549.00
+P206,Kalahari Cotton Duvet Set,Home & Living,Bedding,Local,560.00,1199.00
+P207,Ndebele Print Cushion,Home & Living,Decor,Local,85.00,229.00
+P208,Marula Wall Mirror,Home & Living,Decor,Local,410.00,899.00
+P301,Ubuntu Denim Jeans,Fashion,Women,Local,260.00,599.00
+P302,Sisi Summer Dress,Fashion,Women,Local,220.00,549.00
+P303,Madiba Print Shirt,Fashion,Men,Local,190.00,449.00
+P304,Highveld Puffer Jacket,FASHION,Men,Imported,520.00,1099.00
+P305,Stride Running Shoes,Fashion,Footwear,Imported,610.00,1199.00
+P306,Kasi Canvas Sneakers,Fashion,Footwear,Local,240.00,549.00
+P307,Lowveld Leather Belt,Fashion,Accessories,Local,90.00,249.00
+P401,Rooibos Glow Face Serum,Beauty & Health,Skincare,Local,110.00,249.00
+P402,Aloe Ferox Body Lotion,Beauty & Health,Skincare,Local,48.00,119.00
+P403,Shea Hair Food,Beauty & Health,Haircare,Local,35.00,89.00
+P404,Ignite Electric Shaver,Beauty & Health,Grooming,Imported,470.00,799.00
+P405,Vitality Multivitamin (60),Beauty and Health,Wellness,Imported,95.00,189.00
+P406,SunSafe SPF50 Lotion,Beauty & Health,Skincare,Local,82.00,179.00
+P501,Drakensberg Hiking Backpack,Sports & Outdoor,Outdoor,Imported,520.00,899.00
+P502,Comrades Running Watch,Sports & Outdoor,Fitness,Imported,1650.00,2299.00
+P503,Kruger Camping Chair,Sports & Outdoor,Outdoor,Imported,260.00,449.00
+P504,Flex Yoga Mat,Sports & Outdoor,Fitness,Imported,150.00,299.00
+P505,Braai Master Grill Set,Sports & Outdoor,Outdoor,Local,330.00,599.00
+P506,Proteas Replica Cricket Bat,Sports & Outdoor,Team Sports,Local,610.00,999.00
+P601,Mzansi Rooibos Tea (80),Groceries,Beverages,Local,48.00,59.00
+P602,Kasi Coffee Beans 1kg,Groceries,Beverages,Local,205.00,249.00
+P603,Biltong Snack Pack,Groceries,Snacks,Local,68.00,85.00
+P604,Chakalaka Gift Hamper,Groceries,Gifting,Local,290.00,349.00

@@ -38,10 +38,12 @@ cross join (values
   ('excel-for-data-analysis',  'Excel for Data Analysis',  'Formulas, lookups, cleaning and pivot tables: the everyday toolkit of an analyst.',       'beginner',     16, 'XL', 'excel',   2),
   ('sql-for-data-analysis',    'SQL for Data Analysis',    'Query relational databases: filter, join, aggregate and summarise data with SQL.',     'intermediate', 20, 'SQL', 'sql',    3),
   ('power-bi',                 'Power BI',                 'Model data, write DAX measures and build clear, interactive dashboards.',              'intermediate', 20, 'BI', 'powerbi', 4),
-  ('data-analyst-capstone',    'Data Analyst Capstone',    'Apply everything in an end-to-end analysis project you can add to your portfolio.',    'advanced',     18, '★',  'dax',     5)
+  ('data-analyst-capstone',    'Data Analyst Capstone',    'Apply everything in an end-to-end analysis project you can add to your portfolio.',    'intermediate', 18, '★',  'dax',     5)
 ) as c(slug, title, summary, level, hours, icon, theme, sort_order)
 where p.slug = 'data-analyst'
 on conflict (path_id, slug) do nothing;
+-- Phase 8: the capstone is an entry-level (intermediate) capstone.
+update public.courses set level = 'intermediate' where slug = 'data-analyst-capstone';
 
 insert into public.course_prerequisites (course_id, required_course_id)
 select c.id, prev.id
@@ -270,10 +272,10 @@ join (values
 ]$json$),
 -- Capstone ---------------------------------------------------------------------------
 ('capstone-project', 'capstone-overview', 'Capstone Overview',
- 'What you will build and how it will be assessed.', 'reading', 10, 10, 1, true, $json$[
-  {"type":"paragraph","text":"In the capstone you will take a raw retail dataset through the full analysis process: clean it in Excel or Power Query, query it with SQL, build a Power BI dashboard and present three recommendations."},
-  {"type":"list","style":"bullet","items":["A cleaned dataset","A set of documented SQL queries","A Power BI report","A short written summary of findings"]},
-  {"type":"callout","variant":"success","text":"Your finished project is designed to be portfolio-ready."}
+ 'What the capstone asks of you and how it is assessed.', 'reading', 10, 10, 1, false, $json$[
+  {"type":"paragraph","text":"The capstone is the final requirement of the Data Analyst path. You'll investigate a realistic business problem for a (fictional) South African retailer using everything you've learned: preparing data in Excel, querying it with SQL, modelling and visualising it in Power BI, and presenting evidence-based findings and recommendations."},
+  {"type":"list","style":"bullet","items":["Less step-by-step guidance than earlier projects: you decide how to analyse the data","A human reviewer scores your work against a published rubric","You can resubmit if the reviewer requests changes","Passing completes the Data Analyst path"]},
+  {"type":"callout","variant":"hint","title":"Unlocking the capstone","text":"The capstone opens once you've completed Data Fundamentals, Excel for Data Analysis (including its practical project), SQL for Data Analysis and Power BI (including its practical project)."}
 ]$json$)
 ) as l(module_slug, slug, title, summary, ltype, minutes, xp, sort_order, required, content) on l.module_slug = m.slug
 on conflict (module_id, slug) do update set
@@ -539,7 +541,7 @@ update public.exercises set status = 'archived' where title = 'Customers in Amst
 -- its required project passes manual review. Project content lives in seed_projects.sql.
 -- -----------------------------------------------------------------------------
 insert into public.lessons (module_id, slug, title, summary, lesson_type, completion_type, estimated_minutes, xp_reward, sort_order, is_required, status, created_by, content)
-select m.id, v.slug, v.title, v.summary, 'project', 'project', v.minutes, 0, 1, true, 'published', null, v.content::jsonb
+select m.id, v.slug, v.title, v.summary, 'project', 'project', v.minutes, 0, case when v.slug = 'mzansi-commerce-capstone' then 2 else 1 end, true, 'published', null, v.content::jsonb
 from public.modules m
 join (values
   ('excel-practical-project', 'mzansi-retail-sales-analysis', 'Project: Mzansi Retail Sales Analysis',
@@ -551,6 +553,11 @@ join (values
    'Prepare and model shipment data, write DAX measures and build an operations report in Power BI.', 600, $json$[
     {"type":"paragraph","text":"This practical project brings together the Power BI workflow: loading and cleaning data, modelling it, writing measures and designing a report people can use."},
     {"type":"callout","variant":"hint","title":"How it works","text":"Read the brief, download the data files, build your report in Power BI Desktop and submit the .pbix file here. A reviewer scores it against the published rubric. Passing completes this lesson."}
+  ]$json$),
+  ('capstone-project', 'mzansi-commerce-capstone', 'Capstone: Mzansi Commerce Performance Analysis',
+   'Investigate a multi-channel retailer’s performance with Excel, SQL and Power BI, and present your findings to management.', 960, $json$[
+    {"type":"paragraph","text":"This is the Data Analyst capstone. You'll receive a business problem, five related datasets and management's objectives, and decide for yourself how to prepare, query, model and present the data."},
+    {"type":"callout","variant":"hint","title":"How it works","text":"Read the brief and the rubric, download the data, do the work in Excel, a SQL tool and Power BI Desktop, then submit your files with your findings and recommendations. A reviewer scores it. Passing completes this lesson and the Data Analyst path."}
   ]$json$)
 ) as v(module_slug, slug, title, summary, minutes, content) on v.module_slug = m.slug
 on conflict (module_id, slug) do update set
@@ -566,8 +573,17 @@ join public.modules m on m.slug = v.module_slug
 join public.modules r on r.slug = v.required_slug
 on conflict do nothing;
 
+-- The capstone opens only when every earlier course is complete, which includes passing both
+-- practical projects (they are required lessons of the Excel and Power BI courses).
+insert into public.course_prerequisites (course_id, required_course_id)
+select cap.id, c.id
+from public.courses cap
+join public.courses c on c.path_id = cap.path_id and c.sort_order < cap.sort_order and c.status = 'published'
+where cap.slug = 'data-analyst-capstone'
+on conflict do nothing;
+
 -- The Phase 1 placeholder project (no lesson, no rubric) is superseded by the Phase 7 projects
--- and archived rather than deleted. The capstone itself is a later phase.
+-- and archived rather than deleted.
 update public.projects set status = 'archived' where slug = 'retail-sales-analysis';
 
 -- -----------------------------------------------------------------------------

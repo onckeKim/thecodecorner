@@ -18,6 +18,7 @@ export type ActivityKind =
   | "assessment_passed"
   | "assessment_attempted"
   | "challenge_passed"
+  | "path_completed"
   | "project_started"
   | "project_submitted"
   | "project_changes_requested"
@@ -43,6 +44,7 @@ export const ACTIVITY_LABELS: Record<ActivityKind, string> = {
   assessment_passed: "Passed",
   assessment_attempted: "Attempted",
   challenge_passed: "Solved SQL challenge",
+  path_completed: "Completed the path",
   project_started: "Started project",
   project_submitted: "Submitted project",
   project_changes_requested: "Changes requested on",
@@ -74,6 +76,8 @@ export function recentActivity(
   records: ReadonlyMap<string, LessonRecord>,
   options: {
     enrolledAt?: string | null;
+    /** Set when the learner has completed every required part of the path. */
+    pathCompletedAt?: string | null;
     courseCompletedAt?: ReadonlyMap<string, string | null>;
     assessments?: readonly AssessmentEvent[];
     challenges?: readonly ChallengeEvent[];
@@ -85,6 +89,7 @@ export function recentActivity(
   const assessmentLessons = new Set((options.assessments ?? []).map((a) => a.lessonId).filter(Boolean));
   const passedProjectLessons = new Set((options.projects ?? []).filter((p) => p.status === "passed").map((p) => p.lessonId).filter(Boolean));
   if (options.enrolledAt) items.push({ id: `enrolled:${path.id}`, kind: "enrolled", title: path.title, at: options.enrolledAt });
+  if (options.pathCompletedAt) items.push({ id: `path-done:${path.id}`, kind: "path_completed", title: path.title, at: options.pathCompletedAt });
 
   for (const course of path.courses) {
     const courseDoneAt = options.courseCompletedAt?.get(course.id);
@@ -143,7 +148,7 @@ export function recentActivity(
   }
 
   const order: Record<ActivityKind, number> = {
-    course_completed: 0, module_completed: 1, project_passed: 2, assessment_passed: 3, lesson_completed: 4, challenge_passed: 5, project_changes_requested: 6,
+    path_completed: -1, course_completed: 0, module_completed: 1, project_passed: 2, assessment_passed: 3, lesson_completed: 4, challenge_passed: 5, project_changes_requested: 6,
     project_not_passed: 7, project_submitted: 8, assessment_attempted: 9, project_started: 10, lesson_started: 11, enrolled: 12,
   };
   return items

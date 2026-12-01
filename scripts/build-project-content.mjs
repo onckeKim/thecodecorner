@@ -15,11 +15,14 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 
 import { MZANSI_DICTIONARY, mzansiRetail, mzansiReviewGuide, UBUNTU_DICTIONARY, ubuntuLogistics, ubuntuReviewGuide } from "./project-content/datasets.mjs";
+import { CAPSTONE_DICTIONARY, CAPSTONE_VERSION, capstoneReviewGuide, mzansiCommerce, toSqlite } from "./project-content/capstone.mjs";
 import { xlsx } from "./project-content/xlsx.mjs";
+import { createRequire } from "node:module";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
 const outDir = `${root}supabase/dev/resources/projects`;
 await mkdir(`${outDir}/ubuntu-logistics`, { recursive: true });
+await mkdir(`${outDir}/mzansi-commerce`, { recursive: true });
 const q = (v) => (v === null || v === undefined ? "null" : `'${String(v).replace(/'/g, "''")}'`);
 const csv = ({ header, rows }) =>
   [header, ...rows].map((r) => r.map((v) => (/[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v))).join(",")).join("\r\n") + "\r\n";
@@ -66,6 +69,35 @@ for (const [name, table] of Object.entries(ul.files)) {
   console.log(`ubuntu logistics ${name}: ${table.rows.length} rows, ${data.length} bytes`);
 }
 
+// Mzansi Commerce capstone --------------------------------------------------------------------------
+const cap = mzansiCommerce();
+const CAP_DESC = {
+  "sales.csv": "Sales transactions, Jan–Dec 2025", "customers.csv": "Customers (anonymised, no personal details)", "products.csv": "Product catalogue",
+  "branches.csv": "Branches and the online fulfilment centre", "returns.csv": "Product returns",
+};
+let capSort = 1;
+for (const [name, table] of Object.entries(cap.files)) {
+  const data = Buffer.from(csv(table), "utf8");
+  await emit(`mzansi-commerce/${name}`, `data-analyst/capstone/${CAPSTONE_VERSION}/${name}`, data, {
+    lesson: "mzansi-commerce-capstone", title: `Mzansi Commerce: ${name}`, format: "csv", mime: "text/csv",
+    description: `${CAP_DESC[name]}. ${table.rows.length.toLocaleString("en-ZA")} rows. Synthetic data.`, sort: capSort++,
+  });
+  console.log(`mzansi commerce ${name}: ${table.rows.length} rows, ${data.length} bytes`);
+}
+{
+  const initSqlJs = createRequire(import.meta.url)("sql.js/dist/sql-wasm-inline.js");
+  const SQL = await initSqlJs();
+  const db = new SQL.Database();
+  db.exec(toSqlite(cap.files));
+  const bytes = Buffer.from(db.export());
+  db.close();
+  await emit("mzansi-commerce/mzansi-commerce-v1.sqlite", `data-analyst/capstone/${CAPSTONE_VERSION}/mzansi-commerce-v1.sqlite`, bytes, {
+    lesson: "mzansi-commerce-capstone", title: "Mzansi Commerce: SQLite database", format: "dataset", mime: "application/vnd.sqlite3",
+    description: "The same five tables as a SQLite database for your SQL analysis. Open it in a SQLite tool such as DB Browser for SQLite. Raw data: not cleaned.", sort: capSort++,
+  });
+  console.log(`mzansi commerce sqlite: ${bytes.length} bytes`);
+}
+
 // Manifest for the uploader ---------------------------------------------------------------------
 await writeFile(`${outDir}/manifest.json`, JSON.stringify(resources.map(({ local, path, mime, size, sha256 }) => ({ local, path, type: mime, size, sha256 })), null, 1) + "\n");
 
@@ -92,8 +124,9 @@ where not exists (select 1 from public.lesson_resources where storage_path = ${q
 out.push("");
 out.push(`update public.projects set data_dictionary = ${q(JSON.stringify(MZANSI_DICTIONARY))}::jsonb where slug = 'mzansi-retail-sales-analysis';`);
 out.push(`update public.projects set data_dictionary = ${q(JSON.stringify(UBUNTU_DICTIONARY))}::jsonb where slug = 'ubuntu-logistics-operations-dashboard';`);
+out.push(`update public.projects set data_dictionary = ${q(JSON.stringify(CAPSTONE_DICTIONARY))}::jsonb where slug = 'mzansi-commerce-capstone';`);
 out.push("");
-for (const [slug, notes] of [["mzansi-retail-sales-analysis", mzansiReviewGuide(mz)], ["ubuntu-logistics-operations-dashboard", ubuntuReviewGuide(ul)]]) {
+for (const [slug, notes] of [["mzansi-retail-sales-analysis", mzansiReviewGuide(mz)], ["ubuntu-logistics-operations-dashboard", ubuntuReviewGuide(ul)], ["mzansi-commerce-capstone", capstoneReviewGuide(cap)]]) {
   out.push(`insert into public.project_review_guides (project_id, notes) select ${projectSel(slug)}, ${q(notes)}
 on conflict (project_id) do update set notes = excluded.notes;`);
 }
@@ -105,11 +138,11 @@ await writeFile(
   JSON.stringify(
     {
       resources: resources.map(({ local, path, size, sha256, lesson, title, description, format, mime, sort }) => ({ local, path, size, sha256, lesson, title, description, format, mime, sort })),
-      dictionaries: { "mzansi-retail-sales-analysis": MZANSI_DICTIONARY, "ubuntu-logistics-operations-dashboard": UBUNTU_DICTIONARY },
-      guides: { "mzansi-retail-sales-analysis": mzansiReviewGuide(mz), "ubuntu-logistics-operations-dashboard": ubuntuReviewGuide(ul) },
+      dictionaries: { "mzansi-retail-sales-analysis": MZANSI_DICTIONARY, "ubuntu-logistics-operations-dashboard": UBUNTU_DICTIONARY, "mzansi-commerce-capstone": CAPSTONE_DICTIONARY },
+      guides: { "mzansi-retail-sales-analysis": mzansiReviewGuide(mz), "ubuntu-logistics-operations-dashboard": ubuntuReviewGuide(ul), "mzansi-commerce-capstone": capstoneReviewGuide(cap) },
     },
     null,
     1,
   ) + "\n",
 );
-console.log(`wrote ${resources.length} resources and 2 reviewer guides to supabase/seed_project_data.sql`);
+console.log(`wrote ${resources.length} resources and 3 reviewer guides to supabase/seed_project_data.sql`);

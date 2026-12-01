@@ -68,7 +68,7 @@ begin;
 set local role anon;
 select tests.ok((select count(*) = 1 from public.learning_paths), 'anon sees the published path');
 select tests.ok((select count(*) = 5 from public.courses), 'anon sees published courses');
-select tests.ok((select count(*) = 26 from public.lessons), 'anon sees the 26 published lessons');
+select tests.ok((select count(*) = 27 from public.lessons), 'anon sees the 27 published lessons');
 select tests.ok((select count(*) = 0 from public.lessons where status = 'draft'), 'anon cannot see draft lessons');
 select tests.ok((select count(*) = 0 from public.profiles), 'anon cannot read profiles');
 select tests.ok((select count(*) = 0 from public.assessment_question_keys), 'anon cannot read assessment answer keys');
@@ -169,7 +169,7 @@ begin;
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000ad","role":"authenticated"}';
 select tests.ok(public.is_admin(), 'admin is recognised');
-select tests.ok((select count(*) = 27 from public.lessons), 'admin sees draft lessons too');
+select tests.ok((select count(*) = 28 from public.lessons), 'admin sees draft lessons too');
 select tests.ok((select count(*) = 20 from public.assessment_question_keys), 'admin can read answer keys');
 select tests.ok((select count(*) = 3 from public.profiles), 'admin can list all profiles');
 update public.lessons set status = 'published' where slug = 'grouping-and-aggregation';
@@ -647,7 +647,7 @@ create or replace function tests.stored(p_path text) returns boolean language sq
 grant execute on all functions in schema tests to anon, authenticated;
 
 -- Content and access -----------------------------------------------------------------------------
-select tests.ok((select count(*) = 2 from public.projects where status = 'published' and lesson_id is not null), 'two published projects, each attached to a lesson');
+select tests.ok((select count(*) = 3 from public.projects where status = 'published' and lesson_id is not null), 'three published projects (two practical + capstone), each attached to a lesson');
 select tests.ok(not exists (select 1 from public.projects where slug = 'retail-sales-analysis' and status = 'published'), 'the Phase 1 placeholder project is not published');
 select tests.ok((select sum(max_points) = 100 from public.project_rubric_criteria where project_id = tests.project('mzansi-retail-sales-analysis')), 'Excel rubric totals 100 points');
 select tests.ok((select sum(max_points) = 100 from public.project_rubric_criteria where project_id = tests.project('ubuntu-logistics-operations-dashboard')), 'Power BI rubric totals 100 points');
@@ -737,7 +737,7 @@ commit;
 begin;
 set local role authenticated;
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000ad","role":"authenticated"}';
-select tests.ok((select count(*) = 2 from public.project_review_guides), 'admins can read reviewer guides');
+select tests.ok((select count(*) = 3 from public.project_review_guides), 'admins can read reviewer guides');
 select tests.ok((select count(*) = 1 from storage.objects where bucket_id = 'project-submissions'), 'admins can read submitted files');
 select tests.denied($$select public.submit_project_review(tests.sub('00000000-0000-0000-0000-0000000000b7', 'submitted'), 'passed', tests.scores('mzansi-retail-sales-analysis', 80), 'x', null, null, null, now())$$, 'a review must be started before it is recorded');
 select tests.ok((select public.start_project_review(tests.sub('00000000-0000-0000-0000-0000000000b7', 'submitted')) ->> 'status' = 'under_review'), 'starting a review moves the submission to under review');
@@ -823,5 +823,153 @@ update public.projects set required_for_completion = false where slug = 'ubuntu-
 select tests.ok(not public.lesson_projects_satisfied('00000000-0000-0000-0000-0000000000b7', (select lesson_id from public.projects where slug = 'ubuntu-logistics-operations-dashboard')), 'an optional project lesson still needs a pass to complete');
 update public.projects set required_for_completion = true where slug = 'ubuntu-logistics-operations-dashboard';
 select tests.ok(public.lesson_projects_satisfied('00000000-0000-0000-0000-0000000000b7', (select lesson_id from public.projects where slug = 'mzansi-retail-sales-analysis')), 'a passed required project satisfies its lesson');
+
+-- =============================================================================================
+-- Phase 8: Data Analyst capstone (prerequisites, declaration, critical requirements, path completion)
+-- =============================================================================================
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-0000000000ca', 'cass@example.test', '{"first_name":"Cass"}'),
+  ('00000000-0000-0000-0000-0000000000cb', 'lee@example.test', '{"first_name":"Lee"}');
+update public.profiles set onboarding_completed = true, onboarding_completed_at = now() where id in ('00000000-0000-0000-0000-0000000000ca', '00000000-0000-0000-0000-0000000000cb');
+insert into public.enrolments (user_id, path_id) select u, p.id from public.learning_paths p, unnest(array['00000000-0000-0000-0000-0000000000ca', '00000000-0000-0000-0000-0000000000cb']::uuid[]) u where p.slug = 'data-analyst';
+-- Cass has finished everything before the capstone (both practical projects included);
+-- Lee has everything except the Power BI practical project.
+insert into public.lesson_progress (user_id, lesson_id, status, completed_at)
+select u, l.id, 'completed', now() - interval '1 day'
+from public.lessons l join public.modules m on m.id = l.module_id join public.courses c on c.id = m.course_id,
+     unnest(array['00000000-0000-0000-0000-0000000000ca', '00000000-0000-0000-0000-0000000000cb']::uuid[]) u
+where l.status = 'published' and l.is_required and c.slug <> 'data-analyst-capstone'
+  and not (u = '00000000-0000-0000-0000-0000000000cb' and l.slug = 'ubuntu-logistics-operations-dashboard');
+select public.recalculate_course_progress(u, c.id) from public.courses c, unnest(array['00000000-0000-0000-0000-0000000000ca', '00000000-0000-0000-0000-0000000000cb']::uuid[]) u;
+create or replace function tests.checks(p_slug text, p_met boolean, p_skip int default 0) returns jsonb language sql stable security definer set search_path = '' as $$
+  select coalesce(jsonb_agg(jsonb_build_object('requirement_id', id, 'met', p_met) order by sort_order), '[]') from public.project_critical_requirements
+  where project_id = (select id from public.projects where slug = p_slug) and sort_order > p_skip $$;
+create or replace function tests.points(p_slug text, p_points int[]) returns jsonb language sql stable security definer set search_path = '' as $$
+  select jsonb_agg(jsonb_build_object('criterion_id', c.id, 'points', p_points[c.sort_order]) order by c.sort_order) from public.project_rubric_criteria c
+  where c.project_id = (select id from public.projects where slug = p_slug) $$;
+create or replace function tests.capstone_lesson() returns uuid language sql stable security definer set search_path = '' as $$
+  select lesson_id from public.projects where slug = 'mzansi-commerce-capstone' $$;
+create or replace function tests.path_status(p_user uuid) returns text language sql stable security definer set search_path = '' as $$
+  select status::text from public.enrolments where user_id = p_user $$;
+grant execute on all functions in schema tests to anon, authenticated;
+
+select tests.ok((select sum(max_points) = 100 and count(*) = 6 from public.project_rubric_criteria where project_id = tests.project('mzansi-commerce-capstone')), 'capstone rubric: 6 criteria, 100 points');
+select tests.ok((select pass_mark_percent = 70 and dataset_version = 'mzansi-commerce-capstone-v1' and declaration_text is not null and recommendations_required and level = 'intermediate'
+                 from public.projects where slug = 'mzansi-commerce-capstone'), 'capstone configuration (pass mark, dataset version, declaration, level) is stored as data');
+select tests.ok((select count(*) = 3 from public.project_deliverables where project_id = tests.project('mzansi-commerce-capstone') and is_required), 'capstone requires .xlsx, .sql and .pbix');
+select tests.ok((select count(*) = 4 from public.course_prerequisites cp join public.courses c on c.id = cp.course_id where c.slug = 'data-analyst-capstone'), 'the capstone course requires all four earlier courses');
+select tests.ok((select not is_required from public.lessons where slug = 'capstone-overview'), 'the capstone overview is optional; the capstone project is the requirement');
+
+-- Locked learner (Power BI practical project not passed)
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000cb","role":"authenticated"}';
+select tests.ok(not public.can_access_lesson(auth.uid(), tests.capstone_lesson()), 'the capstone is locked until the Power BI project is passed');
+select tests.denied($$select public.start_project_draft(tests.project('mzansi-commerce-capstone'))$$, 'a locked learner cannot start the capstone through the API');
+select tests.ok((select count(*) = 5 from public.project_critical_requirements where project_id = tests.project('mzansi-commerce-capstone')), 'learners can read the critical requirements before submitting');
+select tests.ok((select count(*) = 0 from public.project_review_guides), 'learners cannot read the capstone reviewer guide');
+select tests.denied($$insert into public.project_critical_requirements (project_id, title) values (tests.project('mzansi-commerce-capstone'), 'none')$$, 'learners cannot add critical requirements');
+select tests.denied($$update public.projects set pass_mark_percent = 0 where slug = 'mzansi-commerce-capstone'$$, 'learners cannot change the pass mark', true);
+commit;
+
+-- Cass: draft, deliverables, declaration ---------------------------------------------------------------
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000ca","role":"authenticated"}';
+select tests.ok(public.can_access_lesson(auth.uid(), tests.capstone_lesson()), 'the capstone unlocks once every earlier course (and both practical projects) is complete');
+select public.start_project_draft(tests.project('mzansi-commerce-capstone'));
+select tests.ok((select dataset_version = 'mzansi-commerce-capstone-v1' from public.project_submissions where status = 'draft'), 'the draft records the dataset version');
+select tests.ok(public.start_project_draft(tests.project('mzansi-commerce-capstone')) = tests.sub(auth.uid(), 'draft'), 'opening the capstone again doesn''t create another draft');
+select tests.denied($$select public.submit_project(tests.sub(auth.uid(), 'draft'), true)$$, 'submission is blocked until the required files are uploaded');
+select tests.denied($$select public.request_project_upload(tests.sub(auth.uid(), 'draft'), tests.deliverable('mzansi-commerce-capstone', 'sql'), 'analysis.exe', 100)$$, 'only .sql is accepted for the SQL deliverable');
+select tests.denied($$select public.request_project_upload(tests.sub(auth.uid(), 'draft'), tests.deliverable('mzansi-commerce-capstone', 'sql'), 'analysis.sql', 1048577)$$, 'SQL files over 1 MB are rejected');
+select tests.ok((select public.request_project_upload(tests.sub(auth.uid(), 'draft'), tests.deliverable('mzansi-commerce-capstone', 'sql'), 'analysis.sql', 2000) ->> 'mime_type' = 'text/plain'), 'a .sql file is accepted and stored as plain text');
+select public.remove_project_file((select id from public.project_submission_files where extension = 'sql'));
+select tests.upload(tests.sub(auth.uid(), 'draft'), tests.deliverable('mzansi-commerce-capstone', 'workbook'), 'prep.xlsx', 50000);
+select tests.upload(tests.sub(auth.uid(), 'draft'), tests.deliverable('mzansi-commerce-capstone', 'sql'), 'analysis.sql', 4000);
+select tests.denied($$select public.submit_project(tests.sub(auth.uid(), 'draft'), true)$$, 'the Power BI file is required');
+select tests.upload(tests.sub(auth.uid(), 'draft'), tests.deliverable('mzansi-commerce-capstone', 'report'), 'commerce.pbix', 900000);
+select tests.denied($$select public.submit_project(tests.sub(auth.uid(), 'draft'), true)$$, 'the management findings are required');
+select public.save_project_draft(tests.sub(auth.uid(), 'draft'), null, repeat('Finding with evidence. ', 25), null);
+select tests.denied($$select public.submit_project(tests.sub(auth.uid(), 'draft'), true)$$, 'recommendations are required');
+select public.save_project_draft(tests.sub(auth.uid(), 'draft'), null, repeat('Finding with evidence. ', 25), repeat('Recommendation linked to a finding. ', 6));
+select tests.denied($$select public.submit_project(tests.sub(auth.uid(), 'draft'))$$, 'the declaration is required');
+select tests.denied($$select public.submit_project(tests.sub(auth.uid(), 'draft'), false)$$, 'a declined declaration blocks submission');
+select tests.ok((select (public.submit_project(tests.sub(auth.uid(), 'draft'), true) ->> 'submission_number')::int = 1), 'the capstone is submitted with the declaration');
+select tests.ok((select declaration_accepted_at is not null and declaration_text like 'I confirm%' from public.project_submissions where status = 'submitted'), 'the declaration text and time are stored with the submission');
+select tests.ok((select (public.submit_project(tests.sub(auth.uid(), 'submitted'), true) ->> 'already_submitted')::boolean), 'repeating the submission is idempotent');
+commit;
+select tests.ok(tests.path_status('00000000-0000-0000-0000-0000000000ca') = 'active', 'a submitted capstone doesn''t complete the path');
+
+-- Review 1: changes requested -------------------------------------------------------------------------------
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000ad","role":"authenticated"}';
+select public.start_project_review(tests.sub('00000000-0000-0000-0000-0000000000ca', 'submitted'));
+commit;
+select tests.ok(tests.path_status('00000000-0000-0000-0000-0000000000ca') = 'active', 'an under-review capstone doesn''t complete the path');
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000ad","role":"authenticated"}';
+select tests.denied($$select public.submit_project_review(id, 'passed', tests.scores('mzansi-commerce-capstone', 60), 'x', null, null, null, updated_at, tests.checks('mzansi-commerce-capstone', true)) from public.project_submissions where status = 'under_review'$$, 'a capstone below the pass mark cannot pass');
+select tests.denied($$select public.submit_project_review(id, 'changes_requested', tests.scores('mzansi-commerce-capstone', 60), '', null, null, '', updated_at, '[]') from public.project_submissions where status = 'under_review'$$, 'changes requested needs feedback or required changes');
+select tests.ok((select (public.submit_project_review(id, 'changes_requested', tests.scores('mzansi-commerce-capstone', 60), null, 'Clean model.', 'Returns analysis', 'Validate returns against sales and redo the return rate.', updated_at, tests.checks('mzansi-commerce-capstone', true, 3)) ->> 'score_percent')::numeric = 60 from public.project_submissions where status = 'under_review'), 'changes requested with required changes only (no overall feedback) is accepted');
+commit;
+select tests.ok(tests.path_status('00000000-0000-0000-0000-0000000000ca') = 'active'
+  and coalesce((select status::text from public.lesson_progress where user_id = '00000000-0000-0000-0000-0000000000ca' and lesson_id = tests.capstone_lesson()), 'none') <> 'completed',
+  'changes requested leaves the capstone and the path incomplete');
+select tests.ok((select count(*) = 5 and count(*) filter (where met) = 2 from public.project_review_checks), 'every critical requirement check is recorded with the review');
+
+-- Resubmission ------------------------------------------------------------------------------------------------
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000ca","role":"authenticated"}';
+select tests.ok((select count(*) = 5 from public.project_review_checks), 'the learner can see the critical requirement results');
+select public.start_project_draft(tests.project('mzansi-commerce-capstone'));
+select tests.ok((select recommendations like 'Recommendation%' and dataset_version = 'mzansi-commerce-capstone-v1' from public.project_submissions where status = 'draft'), 'the resubmission carries over findings, recommendations and the dataset version');
+select tests.upload(tests.sub(auth.uid(), 'draft'), tests.deliverable('mzansi-commerce-capstone', 'workbook'), 'prep-v2.xlsx', 51000);
+select tests.upload(tests.sub(auth.uid(), 'draft'), tests.deliverable('mzansi-commerce-capstone', 'sql'), 'analysis-v2.sql', 4100);
+select tests.upload(tests.sub(auth.uid(), 'draft'), tests.deliverable('mzansi-commerce-capstone', 'report'), 'commerce-v2.pbix', 910000);
+select tests.ok((select (public.submit_project(tests.sub(auth.uid(), 'draft'), true) ->> 'submission_number')::int = 2), 'the resubmission is #2');
+commit;
+
+-- Review 2: critical requirements, exact pass mark, path completion ------------------------------------------
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000ad","role":"authenticated"}';
+select public.start_project_review(tests.sub('00000000-0000-0000-0000-0000000000ca', 'submitted'));
+select tests.denied($$select public.submit_project_review(id, 'passed', tests.scores('mzansi-commerce-capstone', 90), 'x', null, null, null, updated_at) from public.project_submissions where status = 'under_review'$$, 'a pass needs every critical requirement confirmed, whatever the score');
+select tests.denied($$select public.submit_project_review(id, 'passed', tests.scores('mzansi-commerce-capstone', 90), 'x', null, null, null, updated_at, tests.checks('mzansi-commerce-capstone', true, 1)) from public.project_submissions where status = 'under_review'$$, 'a missing critical requirement (no SQL analysis) blocks a pass at 90%');
+select tests.denied($$select public.submit_project_review(id, 'passed', tests.scores('mzansi-commerce-capstone', 90), 'x', null, null, null, updated_at, tests.checks('mzansi-commerce-capstone', false)) from public.project_submissions where status = 'under_review'$$, 'critical requirements marked not met block a pass');
+select tests.denied($$select public.submit_project_review(id, 'passed', tests.scores('mzansi-commerce-capstone', 90), 'x', null, null, null, updated_at, '[{"requirement_id":"00000000-0000-0000-0000-000000000001","met":true}]') from public.project_submissions where status = 'under_review'$$, 'checks for another project''s requirements are rejected');
+select tests.ok((select public.submit_project_review(id, 'passed', tests.points('mzansi-commerce-capstone', array[11, 14, 14, 10, 14, 7]), 'Well done.', 'Strong SQL.', null, null, updated_at, tests.checks('mzansi-commerce-capstone', true)) ->> 'path_completed' = 'true' from public.project_submissions where status = 'under_review'), 'exactly 70% with every critical requirement met passes and completes the path');
+commit;
+select tests.ok((select status = 'completed' from public.lesson_progress where user_id = '00000000-0000-0000-0000-0000000000ca' and lesson_id = tests.capstone_lesson()), 'passing completes the capstone lesson');
+select tests.ok((select cp.status = 'completed' from public.course_progress cp join public.courses c on c.id = cp.course_id where cp.user_id = '00000000-0000-0000-0000-0000000000ca' and c.slug = 'data-analyst-capstone'), 'the capstone course is complete (the optional overview doesn''t block it)');
+select tests.ok((select status = 'completed' and completed_at is not null from public.enrolments where user_id = '00000000-0000-0000-0000-0000000000ca'), 'the Data Analyst path is completed with a completion time');
+create temporary table t_path_done as select completed_at from public.enrolments where user_id = '00000000-0000-0000-0000-0000000000ca';
+select public.recalculate_course_progress('00000000-0000-0000-0000-0000000000ca', id) from public.courses;
+select tests.ok((select e.completed_at = t.completed_at from public.enrolments e, t_path_done t where e.user_id = '00000000-0000-0000-0000-0000000000ca'), 'recalculating again keeps the original path completion (idempotent)');
+select tests.ok((select status = 'changes_requested' and score_percent = 60 from public.project_submissions where user_id = '00000000-0000-0000-0000-0000000000ca' and submission_number = 1), 'submission #1 keeps its own outcome and score');
+select tests.ok((select count(*) = 5 from public.project_review_checks c join public.project_submissions s on s.id = c.submission_id where s.submission_number = 1 and s.user_id = '00000000-0000-0000-0000-0000000000ca'), 'submission #1 keeps its own critical requirement checks');
+select tests.denied($$insert into public.project_submissions (project_id, user_id, status, submission_number) values (tests.project('mzansi-commerce-capstone'), '00000000-0000-0000-0000-0000000000ca', 'passed', 9)$$, 'a learner can never hold two passed capstone submissions');
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000ad","role":"authenticated"}';
+select tests.denied($$select public.submit_project_review(tests.sub('00000000-0000-0000-0000-0000000000ca', 'passed'), 'passed', tests.scores('mzansi-commerce-capstone', 100), 'x', null, null, null, now(), tests.checks('mzansi-commerce-capstone', true))$$, 'a repeated pass is refused (no duplicate completion)');
+commit;
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000cb","role":"authenticated"}';
+select tests.ok((select count(*) = 0 from public.project_review_checks), 'other learners cannot read capstone review checks');
+select tests.denied($$insert into public.project_review_checks (submission_id, requirement_title, met) values (tests.sub('00000000-0000-0000-0000-0000000000ca', 'passed'), 'x', true)$$, 'learners cannot write review checks');
+commit;
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000ca","role":"authenticated"}';
+select tests.denied($$select public.start_project_draft(tests.project('mzansi-commerce-capstone'))$$, 'a passed capstone cannot be reopened');
+select public.save_project_reflection(tests.sub(auth.uid(), 'passed'), 'Validating returns taught me the most.');
+select tests.ok((select reflection like 'Validating%' from public.project_submissions where status = 'passed'), 'learners can reflect on the passed capstone');
+commit;
 
 \echo 'ALL RLS & PROGRESS TESTS PASSED'

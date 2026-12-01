@@ -1,0 +1,15 @@
+branch_id,branch_name,province,region,opening_date,branch_type
+BR01,Mzansi Sandton City,Gauteng,Gauteng & North,2018-03-01,Flagship
+BR02,Mzansi Menlyn,Gauteng,Gauteng & North,2019-08-15,Standard
+BR03,Mzansi Soweto Maponya,Gauteng,Gauteng & North,2020-02-01,Standard
+BR04,Mzansi Gateway Umhlanga  ,KwaZulu-Natal,Coastal,2018-11-01,Flagship
+BR05,Mzansi Pietermaritzburg,KwaZulu-Natal,Coastal,2021-04-01,Express
+BR06,Mzansi V&A Waterfront,Western Cape,Coastal,2019-05-01,Flagship
+BR07,Mzansi Canal Walk,Western Cape,Coastal,2020-09-01,Standard
+BR08,Mzansi Stellenbosch,Western Cape,Coastal,2022-03-01,Express
+BR09,Mzansi Gqeberha Boardwalk,Eastern Cape,Coastal,2019-10-01,Standard
+BR10,Mzansi East London,Eastern Cape,Coastal,2021-07-01,Express
+BR11,Mzansi Bloemfontein  ,Free State,Central,2020-06-01,Standard
+BR12,Mzansi Polokwane Mall,Limpopo,Gauteng & North,2021-11-01,Standard
+BR13,Mzansi Mbombela,Mpumalanga,Gauteng & North,2025-05-02,Express
+WEB1,Mzansi Online Fulfilment Centre,Gauteng,Online,2020-01-15,Online

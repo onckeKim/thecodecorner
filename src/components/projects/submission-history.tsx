@@ -33,6 +33,19 @@ function Feedback({ s }: { s: Submission }) {
           <p className="mt-1 mb-0 whitespace-pre-line text-sm text-muted">{text}</p>
         </div>
       ))}
+      {s.checks.length > 0 && (
+        <div>
+          <h5 className="m-0 text-sm">Critical requirements</h5>
+          <ul className="mt-1 mb-0 grid list-none gap-1 p-0 text-sm">
+            {s.checks.map((c) => (
+              <li key={c.title}>
+                <span aria-hidden="true" style={{ color: c.met ? "var(--success)" : "var(--error)" }}>{c.met ? "✓" : "✗"}</span>{" "}
+                {c.title} <span className="text-subtle">({c.met ? "met" : "not met"})</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
       {s.scores.length > 0 && (
         <div className="table-wrap">
           <table className="data">
@@ -91,6 +104,13 @@ export function SubmissionVersion({ s, open = false }: { s: Submission; open?: b
             <p className="mt-1 mb-0 whitespace-pre-line text-sm text-muted">{s.insightSummary}</p>
           </div>
         )}
+        {s.recommendations && (
+          <div>
+            <h5 className="m-0 text-sm">Your recommendations</h5>
+            <p className="mt-1 mb-0 whitespace-pre-line text-sm text-muted">{s.recommendations}</p>
+          </div>
+        )}
+        {s.declarationAcceptedAt && <p className="m-0 text-xs text-subtle">Declaration confirmed {fmt(s.declarationAcceptedAt)}.</p>}
         {s.notes && (
           <div>
             <h5 className="m-0 text-sm">Your notes for the reviewer</h5>

@@ -289,8 +289,34 @@ export type ProjectRow = Timestamps &
     pass_mark_percent: number;
     max_submissions: number | null;
     portfolio_eligible: boolean;
+    estimated_hours_max: number | null;
+    dataset_version: string | null;
+    declaration_text: string | null;
+    recommendations_prompt: string | null;
+    recommendations_required: boolean;
+    recommendations_min_chars: number;
     created_by: string | null;
   };
+
+export type ProjectCriticalRequirementRow = {
+  id: string;
+  project_id: string;
+  title: string;
+  description: string | null;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+};
+
+export type ProjectReviewCheckRow = {
+  id: string;
+  submission_id: string;
+  requirement_id: string | null;
+  requirement_title: string;
+  met: boolean;
+  sort_order: number;
+  created_at: string;
+};
 
 export type ProjectRequirementRow = {
   id: string;
@@ -334,7 +360,7 @@ export type ProjectRubricCriterionRow = {
 
 export type ProjectReviewGuideRow = { project_id: string; notes: string; updated_at: string };
 
-export type ProjectFileTypeRow = { extension: string; mime_type: string; magic_hex: string; description: string };
+export type ProjectFileTypeRow = { extension: string; mime_type: string; magic_hex: string | null; description: string; content_kind: "binary" | "text" };
 
 export type ProjectSubmissionRow = Timestamps & {
   id: string;
@@ -345,6 +371,10 @@ export type ProjectSubmissionRow = Timestamps & {
   notes: string | null;
   insight_summary: string | null;
   reflection: string | null;
+  recommendations: string | null;
+  dataset_version: string | null;
+  declaration_text: string | null;
+  declaration_accepted_at: string | null;
   feedback: string | null;
   strengths: string | null;
   improvements: string | null;
@@ -526,7 +556,9 @@ export type Database = {
       project_deliverables: TableDef<ProjectDeliverableRow, "project_id" | "key" | "title" | "allowed_extensions" | "max_size_bytes">;
       project_rubric_criteria: TableDef<ProjectRubricCriterionRow, "project_id" | "title" | "max_points">;
       project_review_guides: TableDef<ProjectReviewGuideRow, "project_id" | "notes">;
-      project_file_types: TableDef<ProjectFileTypeRow, "extension" | "mime_type" | "magic_hex" | "description">;
+      project_file_types: TableDef<ProjectFileTypeRow, "extension" | "mime_type" | "description">;
+      project_critical_requirements: TableDef<ProjectCriticalRequirementRow, "project_id" | "title">;
+      project_review_checks: TableDef<ProjectReviewCheckRow, "submission_id" | "requirement_title" | "met">;
       project_submission_files: TableDef<ProjectSubmissionFileRow, "submission_id" | "deliverable_id" | "original_filename" | "extension" | "mime_type" | "declared_size" | "storage_path">;
       project_review_scores: TableDef<ProjectReviewScoreRow, "submission_id" | "criterion_title" | "max_points" | "points">;
       enrolments: TableDef<EnrolmentRow, "path_id">;
@@ -563,18 +595,18 @@ export type Database = {
       };
       get_sql_challenge_solution: { Args: { p_exercise_id: string }; Returns: string };
       start_project_draft: { Args: { p_project_id: string }; Returns: string };
-      save_project_draft: { Args: { p_submission_id: string; p_notes: string | null; p_insight_summary: string | null }; Returns: undefined };
+      save_project_draft: { Args: { p_submission_id: string; p_notes: string | null; p_insight_summary: string | null; p_recommendations?: string | null }; Returns: undefined };
       request_project_upload: { Args: { p_submission_id: string; p_deliverable_id: string; p_filename: string; p_size: number }; Returns: Json };
       confirm_project_upload: { Args: { p_file_id: string; p_issued_at: number; p_signature: string }; Returns: Json };
       remove_project_file: { Args: { p_file_id: string }; Returns: string };
-      submit_project: { Args: { p_submission_id: string }; Returns: Json };
+      submit_project: { Args: { p_submission_id: string; p_declaration?: boolean }; Returns: Json };
       save_project_reflection: { Args: { p_submission_id: string; p_reflection: string | null }; Returns: undefined };
       can_review_projects: { Args: Record<PropertyKey, never>; Returns: boolean };
       start_project_review: { Args: { p_submission_id: string }; Returns: Json };
       submit_project_review: {
         Args: {
           p_submission_id: string; p_outcome: string; p_scores: Json; p_feedback: string | null; p_strengths: string | null;
-          p_improvements: string | null; p_next_steps: string | null; p_expected_updated_at: string;
+          p_improvements: string | null; p_next_steps: string | null; p_expected_updated_at: string; p_checks?: Json;
         };
         Returns: Json;
       };

@@ -1,6 +1,6 @@
 -- =============================================================================
 -- The Code Corner — practical projects (Phase 7). DEVELOPMENT CONTENT.
--- Run after seed.sql (which creates the project lessons). Then run seed_project_data.sql
+-- Run after seed.sql (which creates the project lessons, including the capstone lesson). Then run seed_project_data.sql
 -- (generated: dataset downloads, data dictionaries, reviewer guides).
 -- Safe to re-run: projects, rubric criteria and deliverables are upserted (rows that
 -- submissions reference keep their ids); requirements are replaced.
@@ -52,6 +52,47 @@ on conflict (path_id, slug) do update set
   required_for_completion = excluded.required_for_completion, pass_mark_percent = excluded.pass_mark_percent,
   max_submissions = excluded.max_submissions, portfolio_eligible = excluded.portfolio_eligible, status = excluded.status;
 
+-- Data Analyst capstone (Phase 8): same project engine, with recommendations, a declaration,
+-- a dataset version and reviewer-confirmed critical requirements.
+insert into public.projects (path_id, course_id, lesson_id, slug, title, summary, project_type, level, estimated_hours, estimated_hours_max, xp_reward, sort_order,
+  brief, learning_objectives, insight_prompt, insight_required, insight_min_chars, recommendations_prompt, recommendations_required, recommendations_min_chars,
+  declaration_text, dataset_version, required_for_completion, pass_mark_percent, max_submissions, portfolio_eligible, status, created_by)
+select p.id, c.id, l.id, 'mzansi-commerce-capstone', 'Mzansi Commerce Performance Analysis',
+  'The Data Analyst capstone: investigate a multi-channel retailer’s performance and give management a reporting solution and evidence-based recommendations.',
+  'power_bi', 'intermediate', 12, 20, 0, 3,
+  $json$[
+    {"type":"heading","level":2,"text":"Business scenario"},
+    {"type":"paragraph","text":"**Mzansi Commerce** is a (fictional) South African retailer selling through 13 branches in seven provinces and an online store. The business has grown substantially, but management doesn't have a clear view of which products, branches, customer groups and sales channels are driving performance, or where profit is being lost."},
+    {"type":"paragraph","text":"Management has given you a year of data covering transactions, customers, products, branches and product returns. You are joining the team as a **Junior Data Analyst**."},
+    {"type":"heading","level":2,"text":"Your task"},
+    {"type":"paragraph","text":"Investigate business performance and provide management with a reporting solution. Your analysis should identify important trends, performance differences and areas that management should look into further."},
+    {"type":"paragraph","text":"Your submission should show that you can prepare data, query it with SQL, build appropriate analytical measures, create a Power BI report and communicate useful business insights. How you approach each part is up to you."},
+    {"type":"callout","variant":"hint","title":"This isn’t a tutorial","text":"Unlike the earlier projects, the capstone doesn’t tell you which steps to take. Inspect the data, decide what needs fixing, choose the analyses that answer management’s questions, and explain your reasoning. There is no single correct dashboard or answer: reviewers look for accurate, well-evidenced work."},
+    {"type":"heading","level":2,"text":"Working with the data"},
+    {"type":"list","style":"bullet","items":["Five CSV files are provided, plus a SQLite database containing the same raw data for your SQL work (open it in any SQLite tool, such as DB Browser for SQLite).","The data comes straight from the company’s systems and hasn’t been cleaned.","All data is synthetic: the company, branches, customers and products are fictional and there is no personal information."]}
+  ]$json$::jsonb,
+  $json$["Inspect, validate and clean a multi-table dataset","Answer business questions with SQL joins, filters and aggregations","Build a data model with sensible relationships and DAX measures","Design a multi-page Power BI report for management","Turn analysis into evidence-based findings and recommendations"]$json$::jsonb,
+  'Write 5–8 key findings for management. For each: what happened, the evidence (a figure from your analysis) and why it matters. Include at least three findings you discovered beyond the stated objectives.',
+  true, 400,
+  'Give 3–5 recommendations, each linked to one of your findings.',
+  true, 150,
+  'I confirm that the work submitted is my own and represents my analysis of the supplied capstone dataset.',
+  'mzansi-commerce-capstone-v1', true, 70, null, true, 'published', null
+from public.learning_paths p
+join public.courses c on c.path_id = p.id and c.slug = 'data-analyst-capstone'
+join public.lessons l on l.slug = 'mzansi-commerce-capstone'
+where p.slug = 'data-analyst'
+on conflict (path_id, slug) do update set
+  course_id = excluded.course_id, lesson_id = excluded.lesson_id, title = excluded.title, summary = excluded.summary,
+  project_type = excluded.project_type, level = excluded.level, estimated_hours = excluded.estimated_hours, estimated_hours_max = excluded.estimated_hours_max,
+  sort_order = excluded.sort_order, brief = excluded.brief, learning_objectives = excluded.learning_objectives,
+  insight_prompt = excluded.insight_prompt, insight_required = excluded.insight_required, insight_min_chars = excluded.insight_min_chars,
+  recommendations_prompt = excluded.recommendations_prompt, recommendations_required = excluded.recommendations_required,
+  recommendations_min_chars = excluded.recommendations_min_chars, declaration_text = excluded.declaration_text,
+  dataset_version = excluded.dataset_version, required_for_completion = excluded.required_for_completion,
+  pass_mark_percent = excluded.pass_mark_percent, max_submissions = excluded.max_submissions,
+  portfolio_eligible = excluded.portfolio_eligible, status = excluded.status;
+
 -- Rubrics (matched on title so existing review scores keep their criterion) ------------------
 drop table if exists pg_temp.tmp_rubric;
 create temporary table tmp_rubric (project_slug text, title text, description text, max_points int, ord int);
@@ -66,7 +107,13 @@ insert into tmp_rubric values
   ('ubuntu-logistics-operations-dashboard', 'DAX measures', 'Required measures exist as measures (not calculated columns), return correct values and are named clearly.', 20, 3),
   ('ubuntu-logistics-operations-dashboard', 'Report analysis', 'Pages cover the overview, branch and customer questions with suitable visuals and interactions.', 20, 4),
   ('ubuntu-logistics-operations-dashboard', 'Business insights', 'Findings are relevant, specific and supported by the report.', 15, 5),
-  ('ubuntu-logistics-operations-dashboard', 'Report usability', 'Clear titles and labels, consistent formatting, slicers or filters that help, nothing misleading.', 10, 6);
+  ('ubuntu-logistics-operations-dashboard', 'Report usability', 'Clear titles and labels, consistent formatting, slicers or filters that help, nothing misleading.', 10, 6),
+  ('mzansi-commerce-capstone', 'Data preparation', 'Appropriate cleaning and validation across all five files: duplicates, inconsistent labels, missing values and returns that don’t match a sale handled thoughtfully and documented.', 15, 1),
+  ('mzansi-commerce-capstone', 'SQL analysis', 'Correct, relevant queries that use joins, aggregation and filtering to answer real business questions, with each query labelled by the question it answers.', 20, 2),
+  ('mzansi-commerce-capstone', 'Data model & DAX', 'Sensible star-schema model with correct relationships; useful, correct measures (for example net sales, gross profit, margin %, return rate %).', 20, 3),
+  ('mzansi-commerce-capstone', 'Data visualisation', 'Visuals suit their questions; pages are clear, usable and present information effectively.', 15, 4),
+  ('mzansi-commerce-capstone', 'Business analysis', 'Strong, accurate findings supported by evidence, sound reasoning, and recommendations that follow from the findings.', 20, 5),
+  ('mzansi-commerce-capstone', 'Overall quality', 'Organised, consistent, complete and professional submission.', 10, 6);
 update public.project_rubric_criteria c set description = t.description, max_points = t.max_points, sort_order = t.ord
 from tmp_rubric t join public.projects p on p.slug = t.project_slug
 where c.project_id = p.id and c.title = t.title;
@@ -82,7 +129,12 @@ from (values
   ('mzansi-retail-sales-analysis', 'workbook', 'Excel workbook', 'Your completed workbook with cleaned data, analysis, charts and summary. Save as .xlsx (macro-enabled .xlsm files are not accepted).', true, array['xlsx'], 20971520::bigint, 1, 1),
   ('ubuntu-logistics-operations-dashboard', 'report', 'Power BI report (.pbix)', 'Your Power BI Desktop file. This is the main evidence reviewers assess.', true, array['pbix'], 52428800::bigint, 1, 1),
   ('ubuntu-logistics-operations-dashboard', 'pdf_export', 'PDF export (optional)', 'A PDF export of your report pages, useful if the .pbix is large.', false, array['pdf'], 20971520::bigint, 1, 2),
-  ('ubuntu-logistics-operations-dashboard', 'screenshots', 'Screenshots (optional)', 'Up to five PNG or JPG screenshots of your report pages.', false, array['png', 'jpg', 'jpeg'], 10485760::bigint, 5, 3)
+  ('ubuntu-logistics-operations-dashboard', 'screenshots', 'Screenshots (optional)', 'Up to five PNG or JPG screenshots of your report pages.', false, array['png', 'jpg', 'jpeg'], 10485760::bigint, 5, 3),
+  ('mzansi-commerce-capstone', 'workbook', 'Excel preparation workbook', 'Your initial data review, cleaning notes and validation checks, with any exploratory analysis. You don’t need to rebuild the Power BI report in Excel. Save as .xlsx.', true, array['xlsx'], 20971520::bigint, 1, 1),
+  ('mzansi-commerce-capstone', 'sql', 'SQL analysis file', 'One .sql file with 5–8 queries. Start each with a comment naming the business question it answers, e.g. -- Question 1: Monthly revenue trend. It is reviewed as text and never run by the platform.', true, array['sql'], 1048576::bigint, 1, 2),
+  ('mzansi-commerce-capstone', 'report', 'Power BI report (.pbix)', 'Your Power BI Desktop file with 3–4 report pages. This is the main reporting evidence.', true, array['pbix'], 52428800::bigint, 1, 3),
+  ('mzansi-commerce-capstone', 'pdf_export', 'PDF export (optional)', 'A PDF export of your report pages for a quick read.', false, array['pdf'], 20971520::bigint, 1, 4),
+  ('mzansi-commerce-capstone', 'screenshots', 'Screenshots (optional)', 'Up to five PNG or JPG screenshots of your report.', false, array['png', 'jpg', 'jpeg'], 10485760::bigint, 5, 5)
 ) as v(project_slug, key, title, description, required, exts, max_bytes, max_files, ord)
 join public.projects p on p.slug = v.project_slug
 on conflict (project_id, key) do update set
@@ -91,7 +143,7 @@ on conflict (project_id, key) do update set
   max_files = excluded.max_files, sort_order = excluded.sort_order;
 
 -- Requirements (replaced; linked to rubric criteria by title) ---------------------------------
-delete from public.project_requirements where project_id in (select id from public.projects where slug in ('mzansi-retail-sales-analysis', 'ubuntu-logistics-operations-dashboard'));
+delete from public.project_requirements where project_id in (select id from public.projects where slug in ('mzansi-retail-sales-analysis', 'ubuntu-logistics-operations-dashboard', 'mzansi-commerce-capstone'));
 insert into public.project_requirements (project_id, section, title, description, is_required, criterion_id, sort_order)
 select p.id, v.section, v.title, v.description, v.required,
        (select c.id from public.project_rubric_criteria c where c.project_id = p.id and c.title = v.criterion), v.ord
@@ -127,6 +179,33 @@ from (values
   ('ubuntu-logistics-operations-dashboard', 'Report pages', 'Branch performance', 'Shipment volume, revenue and delivery performance by branch.', true, 'Report analysis', 31),
   ('ubuntu-logistics-operations-dashboard', 'Report pages', 'Customer analysis', 'Top customers, customer revenue, shipment volumes and segments.', true, 'Report analysis', 32),
   ('ubuntu-logistics-operations-dashboard', 'Report pages', 'Service types', 'Compare service types where it adds insight.', false, 'Report analysis', 33),
-  ('ubuntu-logistics-operations-dashboard', 'Insights', 'Findings for management', 'Summarise 3–5 findings management should pay attention to.', true, 'Business insights', 40)
+  ('ubuntu-logistics-operations-dashboard', 'Insights', 'Findings for management', 'Summarise 3–5 findings management should pay attention to.', true, 'Business insights', 40),
+  -- Capstone: objectives, not steps
+  ('mzansi-commerce-capstone', 'Management objectives', 'Overall performance', 'Revenue, net sales, profitability, transaction volume, average transaction value and how performance changes over the year.', true, 'Business analysis', 1),
+  ('mzansi-commerce-capstone', 'Management objectives', 'Product performance', 'Strongest and weakest categories and products by revenue and profitability, and how returns affect them.', true, 'Business analysis', 2),
+  ('mzansi-commerce-capstone', 'Management objectives', 'Branch and regional performance', 'Branch revenue and profitability, regional contribution and locations that underperform.', true, 'Business analysis', 3),
+  ('mzansi-commerce-capstone', 'Management objectives', 'Customer analysis', 'Customer segments, acquisition channels, purchasing patterns and each segment’s contribution.', true, 'Business analysis', 4),
+  ('mzansi-commerce-capstone', 'Management objectives', 'Sales channels', 'Online versus branch performance, channel trends and revenue contribution.', true, 'Business analysis', 5),
+  ('mzansi-commerce-capstone', 'Management objectives', 'Returns', 'Return rate, refund values, return reasons and the categories or products associated with high returns.', true, 'Business analysis', 6),
+  ('mzansi-commerce-capstone', 'Management objectives', 'Beyond the brief', 'Identify at least three additional insights that management should investigate, based on the data.', true, 'Business analysis', 7),
+  ('mzansi-commerce-capstone', 'Data preparation (Excel)', 'Review and prepare the data', 'Inspect all five files, document the data-quality problems you find and how you handled them, and validate the data (for example, that returns match real sales). Use Excel where it helps.', true, 'Data preparation', 10),
+  ('mzansi-commerce-capstone', 'SQL analysis', '5–8 SQL queries answering business questions', 'For example: monthly revenue, revenue by branch, profit by category, top customers or segments, return rates, channel performance, provincial comparison, plus at least one question you choose. Any valid approach is accepted.', true, 'SQL analysis', 20),
+  ('mzansi-commerce-capstone', 'Power BI report', 'Data model and measures', 'Model the tables with appropriate relationships and create the measures your report needs, such as Net Sales, Total Cost, Gross Profit, Gross Margin %, Transactions, Average Transaction Value and Return Rate %. Names may differ if they are clear.', true, 'Data model & DAX', 30),
+  ('mzansi-commerce-capstone', 'Power BI report', '3–4 report pages', 'For example an executive overview, product and customer analysis, branch and regional performance, and returns or another detailed focus. Layout and visual choices are yours.', true, 'Data visualisation', 31),
+  ('mzansi-commerce-capstone', 'Communicating results', 'Management findings', '5–8 findings, each with what happened, the evidence and why it matters. The figures must come from your analysis.', true, 'Business analysis', 40),
+  ('mzansi-commerce-capstone', 'Communicating results', 'Recommendations', '3–5 recommendations that follow from your findings. Unsupported recommendations don’t earn credit, however sophisticated they sound.', true, 'Business analysis', 41)
 ) as v(project_slug, section, title, description, required, criterion, ord)
 join public.projects p on p.slug = v.project_slug;
+
+-- Critical requirements (reviewer must confirm each to pass, whatever the score) ------------------
+insert into public.project_critical_requirements (project_id, title, description, sort_order)
+select p.id, v.title, v.description, v.ord
+from (values
+  ('SQL analysis is provided', 'The .sql file contains genuine queries that address the business questions.', 1),
+  ('The Power BI report is provided and opens', 'The .pbix file opens in Power BI Desktop and contains a working report.', 2),
+  ('The Excel workbook is provided and opens', 'The .xlsx file opens and shows the data review and preparation.', 3),
+  ('Findings and recommendations are provided', 'The management findings and recommendations are present and based on the analysis.', 4),
+  ('The work addresses the Mzansi Commerce brief', 'The submission analyses the supplied capstone dataset and responds to management’s objectives.', 5)
+) as v(title, description, ord)
+join public.projects p on p.slug = 'mzansi-commerce-capstone'
+on conflict (project_id, title) do update set description = excluded.description, sort_order = excluded.sort_order;
