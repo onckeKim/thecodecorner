@@ -471,7 +471,20 @@ export type AchievementRow = Timestamps & {
   badge_reference: string | null;
 };
 
-export type UserAchievementRow = { user_id: string; achievement_id: string; awarded_at: string; qualifying_event_id: string | null };
+export type UserAchievementRow = {
+  user_id: string; achievement_id: string; awarded_at: string; qualifying_event_id: string | null;
+  awarded_by: string | null; revoked_at: string | null; revoked_by: string | null; revoke_reason: string | null;
+};
+
+export type ExerciseSolutionRow = {
+  exercise_id: string; solution: string; checker: Json; updated_at: string; expected_columns: Json | null; expected_rows: Json | null; dataset_checksum: string | null;
+  order_matters: boolean; column_match: "names" | "position"; allow_extra_columns: boolean; numeric_tolerance: number; case_sensitive: boolean; ignore_duplicates: boolean; explanation: string | null;
+};
+
+export type AdminAuditRow = {
+  id: string; actor_id: string | null; actor_label: string | null; action: string; entity_type: string; entity_id: string | null;
+  entity_label: string | null; reason: string | null; metadata: Json; created_at: string;
+};
 
 export type XpTransactionRow = {
   id: string;
@@ -617,6 +630,7 @@ export type Database = {
       exercises: TableDef<ExerciseRow, "title">;
       sql_datasets: TableDef<SqlDatasetRow, "slug" | "version" | "name" | "asset_path" | "checksum">;
       exercise_hints: TableDef<ExerciseHintRow, "exercise_id" | "hint_text">;
+      exercise_solutions: TableDef<ExerciseSolutionRow, "exercise_id" | "solution">;
       exercise_hint_reveals: TableDef<ExerciseHintRevealRow, "user_id" | "hint_id">;
       exercise_attempts: TableDef<ExerciseAttemptRow, "user_id" | "exercise_id">;
       projects: TableDef<ProjectRow, "path_id" | "slug" | "title">;
@@ -643,6 +657,7 @@ export type Database = {
       reward_events: TableDef<RewardEventRow, "user_id" | "event_type" | "reference_id" | "occurred_at">;
       learning_days: TableDef<LearningDayRow, "user_id" | "activity_date" | "first_at">;
       reward_notifications: TableDef<RewardNotificationRow, "user_id" | "kind" | "title">;
+      admin_audit_log: TableDef<AdminAuditRow, "action" | "entity_type">;
       learning_goals: TableDef<OptionRow, "id" | "label">;
       experience_levels: TableDef<OptionRow, "id" | "label">;
       weekly_learning_targets: TableDef<WeeklyTargetRow, "id" | "label" | "min_hours">;
@@ -697,6 +712,19 @@ export type Database = {
       admin_adjust_xp: { Args: { p_user_id: string; p_amount: number; p_reason: string; p_reverses?: string | null }; Returns: string };
       revoke_certificate: { Args: { p_certificate_id: string; p_reason: string }; Returns: undefined };
       reissue_certificate: { Args: { p_certificate_id: string; p_holder_name: string; p_reason: string }; Returns: string };
+      entity_publish_problems: { Args: { p_type: string; p_id: string }; Returns: string[] };
+      curriculum_issues: { Args: Record<PropertyKey, never>; Returns: { entity_type: string; entity_id: string; title: string; status: string; problem: string }[] };
+      admin_report: { Args: Record<PropertyKey, never>; Returns: Json };
+      admin_save_levels: { Args: { p_levels: Json }; Returns: undefined };
+      admin_reorder: { Args: { p_table: string; p_ids: string[] }; Returns: undefined };
+      admin_log_action: { Args: { p_action: string; p_entity_type: string; p_entity_id: string; p_entity_label: string; p_reason?: string | null; p_metadata?: Json }; Returns: string };
+      admin_correct_lesson_progress: { Args: { p_user_id: string; p_lesson_id: string; p_action: string; p_reason: string }; Returns: Json };
+      admin_set_enrolment: { Args: { p_user_id: string; p_path_id: string; p_status: string; p_reason: string }; Returns: string };
+      admin_set_user_role: { Args: { p_user_id: string; p_role: string; p_grant: boolean; p_reason: string }; Returns: undefined };
+      admin_award_achievement: { Args: { p_user_id: string; p_achievement_id: string; p_reason: string }; Returns: undefined };
+      admin_revoke_achievement: { Args: { p_user_id: string; p_achievement_id: string; p_reason: string }; Returns: undefined };
+      assessment_problems: { Args: { p_assessment_id: string }; Returns: string[] };
+      exercise_problems: { Args: { p_exercise_id: string }; Returns: string[] };
     };
     Enums: {
       content_status: ContentStatus;

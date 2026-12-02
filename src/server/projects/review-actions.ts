@@ -5,10 +5,10 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 
 import { createClient } from "@/lib/supabase/server";
-import { assertAdmin, AuthorizationError } from "@/server/auth/session";
+import { assertReviewer, AuthorizationError } from "@/server/auth/session";
 
 /**
- * Review actions. assertAdmin() checks the role on the server; the database functions check
+ * Review actions. assertReviewer() checks the role on the server; the database functions check
  * it again (can_review_projects), validate the state transition, the rubric scores and the
  * pass mark, calculate the score and apply lesson completion in one transaction.
  */
@@ -20,7 +20,7 @@ const friendly = (m: string | undefined, fallback: string) => (m && KNOWN.some((
 
 async function guard(): Promise<string | null> {
   try {
-    await assertAdmin();
+    await assertReviewer();
     return null;
   } catch (e) {
     return e instanceof AuthorizationError ? "Only reviewers can do this." : "Your session has expired. Please sign in again.";

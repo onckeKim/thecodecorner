@@ -9,7 +9,7 @@ import { StartReviewForm } from "@/components/projects/start-review-form";
 import { SubmissionVersion, submissionFileHref } from "@/components/projects/submission-history";
 import { Callout } from "@/components/ui/callout";
 import { formatBytes } from "@/lib/projects/files";
-import { assertAdmin } from "@/server/auth/session";
+import { assertReviewer } from "@/server/auth/session";
 import { getReviewDetail } from "@/server/projects/review";
 
 export const metadata: Metadata = { title: "Review submission" };
@@ -17,7 +17,7 @@ export const metadata: Metadata = { title: "Review submission" };
 type Props = { params: Promise<{ submissionId: string }>; searchParams: Promise<{ saved?: string }> };
 
 export default async function ReviewSubmissionPage({ params, searchParams }: Props) {
-  const viewer = await assertAdmin();
+  const viewer = await assertReviewer();
   const [{ submissionId }, { saved }] = await Promise.all([params, searchParams]);
   if (!z.uuid().safeParse(submissionId).success) notFound();
   const d = await getReviewDetail(submissionId);
@@ -34,7 +34,7 @@ export default async function ReviewSubmissionPage({ params, searchParams }: Pro
         <div className="flex flex-wrap items-center gap-2">
           <ProjectStatusBadge state={s.status === "draft" || s.status === "withdrawn" ? "draft" : s.status} />
           <span className="tag">Submission #{s.submissionNumber}</span>
-          <span className="tag">{d.learnerName}{d.learnerEmail ? ` · ${d.learnerEmail}` : ""}</span>
+          <span className="tag">{d.learnerName}{viewer.isAdmin && d.learnerEmail ? ` · ${d.learnerEmail}` : ""}</span>
           <span className="tag">Pass mark {d.project.passMark}%</span>
           {s.datasetVersion && <span className="tag">Dataset {s.datasetVersion}</span>}
         </div>
@@ -97,7 +97,7 @@ export default async function ReviewSubmissionPage({ params, searchParams }: Pro
 
       {d.guide && (
         <details className="card p-4">
-          <summary className="cursor-pointer font-medium">Reviewer guide (admin only)</summary>
+          <summary className="cursor-pointer font-medium">Reviewer guide (reviewers only)</summary>
           <pre className="mt-4 whitespace-pre-wrap font-body text-sm text-muted">{d.guide}</pre>
         </details>
       )}

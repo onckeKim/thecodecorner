@@ -1204,4 +1204,290 @@ select tests.ok((select count(*) > 0 and bool_and(is_backfill) from public.rewar
 select tests.ok((select bool_and(x.awarded_at = e.occurred_at) from public.xp_transactions x join public.reward_events e on e.id = x.reward_event_id where x.user_id = '00000000-0000-0000-0000-0000000000a1'),
   'backfilled XP keeps the historical completion time');
 
+-- =============================================================================================
+-- Phase 10: administration (roles, audit, publish validation, corrections, configuration)
+-- =============================================================================================
+insert into auth.users (id, email, raw_user_meta_data) values
+  ('00000000-0000-0000-0000-0000000000f2', 'lou10@example.test', '{"first_name":"Lou","last_name":"Learner"}'),
+  ('00000000-0000-0000-0000-0000000000f3', 'rae10@example.test', '{"first_name":"Rae","last_name":"Reviewer"}');
+update public.profiles set onboarding_completed = true, onboarding_completed_at = now() where id in ('00000000-0000-0000-0000-0000000000f2', '00000000-0000-0000-0000-0000000000f3');
+insert into public.enrolments (user_id, path_id) select '00000000-0000-0000-0000-0000000000f2', id from public.learning_paths where slug = 'data-analyst';
+create temp table p10 (k text primary key, id uuid);
+grant all on p10 to authenticated, anon;
+
+-- Learners: no administration at all -------------------------------------------------------------------
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000f2","role":"authenticated"}';
+select tests.ok((select count(*) = 0 from public.admin_audit_log), 'learners cannot read the audit log');
+select tests.denied($$select public.admin_report()$$, 'learners cannot read admin reports');
+select tests.ok((select count(*) = 0 from public.curriculum_issues()), 'learners get no curriculum diagnostics');
+select tests.denied($$select public.entity_publish_problems('lesson', (select id from public.lessons limit 1))$$, 'learners cannot run publish validation');
+select tests.denied($$insert into public.learning_paths (slug, title) values ('hacked', 'Hacked')$$, 'learners cannot create paths');
+select tests.denied($$update public.lessons set title = 'Hacked'$$, 'learners cannot edit lessons', true);
+select tests.denied($$select public.admin_set_user_role(auth.uid(), 'admin', true, 'I would like to be an admin please')$$, 'learners cannot grant themselves admin');
+select tests.denied($$insert into public.user_roles (user_id, role_id) values (auth.uid(), 'reviewer')$$, 'learners cannot make themselves reviewers');
+select tests.denied($$select public.admin_set_enrolment(auth.uid(), (select id from public.learning_paths limit 1), 'withdrawn', 'testing the function')$$, 'learners cannot change enrolments through the admin function');
+select tests.denied($$select public.admin_correct_lesson_progress(auth.uid(), (select id from public.lessons where slug = 'data-types'), 'complete', 'I finished it, honest')$$, 'learners cannot correct progress');
+select tests.denied($$select public.admin_award_achievement(auth.uid(), (select id from public.achievements where slug = 'data-analyst-graduate'), 'please award me this')$$, 'learners cannot award achievements');
+select tests.denied($$select public.admin_reorder('lessons', array(select id from public.lessons where module_id = (select module_id from public.lessons limit 1)))$$, 'learners cannot reorder curriculum');
+select tests.denied($$select public.admin_log_action('fake.entry', 'x', 'x', 'x')$$, 'learners cannot write audit entries');
+select tests.denied($$update public.platform_settings set value = 'false' where key = 'enforce_prerequisites'$$, 'learners cannot change settings', true);
+select tests.ok((select count(*) = 0 from public.project_submissions where user_id <> auth.uid()), 'learners cannot see the submission queue');
+select tests.ok((select count(*) = 0 from public.exercise_solutions) and (select count(*) = 0 from public.assessment_question_keys), 'learners still cannot read answer keys or expected SQL results');
+commit;
+
+-- Roles: audited, reasoned, reviewer is limited --------------------------------------------------------------
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000ad","role":"authenticated"}';
+select tests.denied($$insert into public.user_roles (user_id, role_id) values ('00000000-0000-0000-0000-0000000000f3', 'reviewer')$$, 'even admins change roles only through the audited function');
+select tests.denied($$select public.admin_set_user_role('00000000-0000-0000-0000-0000000000f3', 'reviewer', true, 'short')$$, 'role changes need a reason');
+select public.admin_set_user_role('00000000-0000-0000-0000-0000000000f3', 'reviewer', true, 'Joining the review team for capstones');
+select tests.ok((select actor_id = auth.uid() and action = 'role.granted' and entity_id = '00000000-0000-0000-0000-0000000000f3' and reason like 'Joining%'
+                 and metadata -> 'new_roles' ? 'reviewer' and created_at is not null from public.admin_audit_log order by created_at desc limit 1), 'a role grant is audited with actor, entity, reason, previous and new roles');
+select tests.denied($$select public.admin_set_user_role(auth.uid(), 'admin', false, 'Stepping down from admin role')$$, 'an admin cannot remove their own admin role');
+select tests.denied($$select public.admin_set_user_role('00000000-0000-0000-0000-0000000000f3', 'learner', true, 'Learner role is not managed here')$$, 'only admin and reviewer roles are managed');
+commit;
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000f3","role":"authenticated"}';
+select tests.ok(public.can_review_projects() and not public.is_admin(), 'a reviewer can review but is not an administrator');
+select tests.ok((select count(*) > 0 from public.project_submissions where status <> 'draft'), 'reviewers see submitted work');
+select tests.ok((select count(*) > 0 from public.profiles where id <> auth.uid()) and (select count(*) = 0 from public.profiles p where p.id <> auth.uid()
+                 and not exists (select 1 from public.project_submissions s where s.user_id = p.id and s.status <> 'draft')), 'reviewers see the names of submitters only');
+select tests.ok((select count(*) = 0 from public.admin_audit_log), 'reviewers cannot read the audit log');
+select tests.denied($$update public.courses set title = 'Reviewer edit'$$, 'reviewers cannot edit curriculum', true);
+select tests.denied($$select public.admin_report()$$, 'reviewers cannot read admin reports');
+select tests.denied($$select public.admin_adjust_xp('00000000-0000-0000-0000-0000000000f2', 100, 'reviewer bonus')$$, 'reviewers cannot adjust XP');
+select tests.denied($$select public.revoke_certificate((select id from public.certificates limit 1), 'reviewer revocation')$$, 'reviewers cannot revoke certificates');
+commit;
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000ad","role":"authenticated"}';
+select public.admin_set_user_role('00000000-0000-0000-0000-0000000000f3', 'reviewer', false, 'Review rota finished for this term');
+commit;
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000f3","role":"authenticated"}';
+select tests.ok(not public.can_review_projects() and (select count(*) = 0 from public.project_submissions), 'removing the role removes review access immediately');
+commit;
+
+-- Curriculum CRUD, prerequisites, publish validation ---------------------------------------------------------------
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000ad","role":"authenticated"}';
+with x as (insert into public.learning_paths (slug, title, summary) values ('test-admin-path', 'Admin Test Path', 'A draft path') returning id) insert into p10 select 'path', id from x;
+with x as (insert into public.courses (path_id, slug, title, sort_order) select id, 'admin-course-a', 'Admin Course A', 1 from p10 where k = 'path' returning id) insert into p10 select 'c1', id from x;
+with x as (insert into public.courses (path_id, slug, title, sort_order) select id, 'admin-course-b', 'Admin Course B', 2 from p10 where k = 'path' returning id) insert into p10 select 'c2', id from x;
+with x as (insert into public.modules (course_id, slug, title) select id, 'admin-module', 'Admin Module' from p10 where k = 'c1' returning id) insert into p10 select 'm1', id from x;
+with x as (insert into public.lessons (module_id, slug, title) select id, 'admin-lesson', 'Admin Lesson' from p10 where k = 'm1' returning id) insert into p10 select 'l1', id from x;
+with x as (insert into public.lessons (module_id, slug, title, sort_order) select id, 'admin-lesson-two', 'Admin Lesson Two', 2 from p10 where k = 'm1' returning id) insert into p10 select 'l2', id from x;
+select tests.ok((select count(*) >= 6 from public.admin_audit_log where action like '%.created' and actor_id = auth.uid() and entity_id in (select id::text from p10)), 'creating curriculum is audited');
+insert into public.course_prerequisites (course_id, required_course_id) select (select id from p10 where k = 'c2'), (select id from p10 where k = 'c1');
+select tests.denied($$insert into public.course_prerequisites (course_id, required_course_id) select (select id from p10 where k = 'c1'), (select id from p10 where k = 'c2')$$, 'a circular prerequisite is rejected');
+select tests.denied($$insert into public.course_prerequisites (course_id, required_course_id) select (select id from p10 where k = 'c1'), (select id from p10 where k = 'c1')$$, 'a course cannot require itself');
+select tests.denied($$insert into public.course_prerequisites (course_id, required_course_id) select (select id from p10 where k = 'c1'), (select id from public.courses where slug = 'data-fundamentals')$$, 'prerequisites must be in the same path');
+select tests.denied($$update public.lessons set status = 'published' where id = (select id from p10 where k = 'l1')$$, 'a lesson without content cannot be published');
+update public.lessons set content = '[{"type":"image","src":"http://example.com/x.png","alt":""}]' where id = (select id from p10 where k = 'l1');
+select tests.denied($$update public.lessons set status = 'published' where id = (select id from p10 where k = 'l1')$$, 'an invalid image block blocks publishing');
+update public.lessons set content = '[{"type":"resources"}]' where id = (select id from p10 where k = 'l1');
+select tests.denied($$update public.lessons set status = 'published' where id = (select id from p10 where k = 'l1')$$, 'a resources block without resources blocks publishing');
+update public.lessons set content = '[{"type":"heading","text":"Intro"},{"type":"paragraph","text":"Hello **learners**."}]', completion_type = 'assessment' where id = (select id from p10 where k = 'l1');
+select tests.denied($$update public.lessons set status = 'published' where id = (select id from p10 where k = 'l1')$$, 'assessment completion without a published assessment blocks publishing');
+select tests.ok(array_to_string(public.entity_publish_problems('lesson', (select id from p10 where k = 'l1')), ' ') like '%no published assessment%', 'validation explains the problem');
+update public.lessons set completion_type = 'manual' where id = (select id from p10 where k = 'l1');
+select tests.ok(cardinality(public.entity_publish_problems('lesson', (select id from p10 where k = 'l1'))) = 0, 'a valid lesson has no problems');
+update public.lessons set status = 'published' where id = (select id from p10 where k = 'l1');
+select tests.ok((select action = 'lessons.published' from public.admin_audit_log where entity_id = (select id::text from p10 where k = 'l1') order by created_at desc limit 1), 'publishing is audited');
+select tests.ok(exists (select 1 from public.curriculum_issues() where entity_id = (select id from p10 where k = 'l1') and problem like '%hidden from learners%'), 'a published lesson under a draft course is reported');
+update public.lessons set title = 'Admin Lesson (edited)' where id = (select id from p10 where k = 'l1');
+select tests.ok((select metadata -> 'changes' -> 'title' ->> 'to' = 'Admin Lesson (edited)' from public.admin_audit_log where action = 'lessons.updated' order by created_at desc limit 1), 'edits record what changed');
+update public.lessons set content = '[{"type":"paragraph","text":"Changed body text."}]' where id = (select id from p10 where k = 'l1');
+select tests.ok((select metadata -> 'changes' -> 'content' = '{"changed": true}' from public.admin_audit_log where action = 'lessons.updated' order by created_at desc limit 1), 'large content is logged as changed, not copied into the audit log');
+select public.admin_reorder('lessons', array[(select id from p10 where k = 'l2'), (select id from p10 where k = 'l1')]);
+select tests.ok((select sort_order from public.lessons where id = (select id from p10 where k = 'l2')) = 10 and (select sort_order from public.lessons where id = (select id from p10 where k = 'l1')) = 20, 'reordering renumbers siblings');
+select tests.ok((select count(*) = 1 from public.admin_audit_log where action = 'lessons.reordered') and not exists (select 1 from public.admin_audit_log where action = 'lessons.updated' and metadata -> 'changes' ? 'sort_order'), 'a reorder writes one audit entry, not one per row');
+select tests.denied($$select public.admin_reorder('lessons', array[(select id from p10 where k = 'l2')])$$, 'a partial reorder (stale list) is refused');
+select tests.denied($$select public.admin_reorder('user_roles', array[gen_random_uuid()])$$, 'only curriculum lists can be reordered');
+commit;
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000f2","role":"authenticated"}';
+select tests.ok((select count(*) = 0 from public.learning_paths where slug = 'test-admin-path') and (select count(*) = 0 from public.lessons where slug = 'admin-lesson-two'), 'draft curriculum is hidden from learners');
+commit;
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000ad","role":"authenticated"}';
+update public.learning_paths set status = 'published' where id = (select id from p10 where k = 'path');
+update public.courses set status = 'published' where id = (select id from p10 where k = 'c1');
+update public.modules set status = 'published' where id = (select id from p10 where k = 'm1');
+commit;
+insert into public.enrolments (user_id, path_id) select '00000000-0000-0000-0000-0000000000f2', id from p10 where k = 'path';
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000f2","role":"authenticated"}';
+select tests.ok((select count(*) = 1 from public.lessons where slug = 'admin-lesson') and (select count(*) = 0 from public.lessons where slug = 'admin-lesson-two'), 'published lessons become visible; drafts stay hidden');
+select public.complete_lesson((select id from public.lessons where slug = 'admin-lesson'));
+commit;
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000ad","role":"authenticated"}';
+select tests.denied($$delete from public.lessons where id = (select id from p10 where k = 'l1')$$, 'a published lesson cannot be deleted');
+update public.lessons set status = 'archived' where id = (select id from p10 where k = 'l1');
+select tests.denied($$delete from public.lessons where id = (select id from p10 where k = 'l1')$$, 'a lesson with learner history cannot be deleted, even archived');
+select tests.denied($$delete from public.modules where id = (select id from p10 where k = 'm1')$$, 'a module with learner history cannot be deleted');
+delete from public.lessons where id = (select id from p10 where k = 'l2');
+select tests.ok(not exists (select 1 from public.lessons where id = (select id from p10 where k = 'l2')) and exists (select 1 from public.admin_audit_log where action = 'lessons.deleted'), 'an unused draft can be deleted (audited)');
+commit;
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000f2","role":"authenticated"}';
+select tests.ok((select count(*) = 0 from public.lessons where slug = 'admin-lesson') and (select count(*) = 1 from public.lesson_progress where lesson_id = (select id from p10 where k = 'l1')), 'an archived lesson is hidden while the learner''s history is kept');
+commit;
+
+-- Assessments, SQL challenges, datasets, projects --------------------------------------------------------------------
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000ad","role":"authenticated"}';
+select tests.denied($$insert into public.assessments (lesson_id, title, pass_mark_percent) select id, 'Bad pass mark', 150 from p10 where k = 'l1'$$, 'an invalid pass mark is rejected');
+with x as (insert into public.assessments (lesson_id, title, pass_mark_percent) select id, 'Admin Quiz', 60 from p10 where k = 'l1' returning id) insert into p10 select 'a1', id from x;
+select tests.denied($$update public.assessments set status = 'published' where id = (select id from p10 where k = 'a1')$$, 'an assessment without questions cannot be published');
+with x as (insert into public.assessment_questions (assessment_id, question_type, prompt, points) select id, 'single_choice', 'Pick one', 1 from p10 where k = 'a1' returning id) insert into p10 select 'q1', id from x;
+insert into public.assessment_question_options (question_id, option_text, sort_order) select id, t, n from p10, unnest(array['A', 'B']) with ordinality u(t, n) where k = 'q1';
+insert into public.assessment_question_keys (question_id, correct_option_ids, accepted_answers) select id, array(select o.id from public.assessment_question_options o where o.question_id = p10.id), '{}' from p10 where k = 'q1';
+select tests.denied($$update public.assessments set status = 'published' where id = (select id from p10 where k = 'a1')$$, 'a single-choice question with two correct answers blocks publishing');
+update public.assessment_question_keys set correct_option_ids = array[(select o.id from public.assessment_question_options o where o.question_id = (select id from p10 where k = 'q1') and o.option_text = 'A')] where question_id = (select id from p10 where k = 'q1');
+update public.assessments set status = 'published' where id = (select id from p10 where k = 'a1');
+select tests.ok((select status = 'published' from public.assessments where id = (select id from p10 where k = 'a1')), 'a valid assessment publishes');
+select tests.ok(exists (select 1 from public.admin_audit_log where action = 'assessment_question_keys.updated' and metadata -> 'changes' -> 'correct_option_ids' = '{"changed": true}'), 'answer-key edits are audited without copying the key');
+-- Datasets in use
+select tests.denied($$update public.sql_datasets set checksum = 'x' where slug = 'ubuntu-logistics'$$, 'a dataset version used by published challenges cannot be changed');
+select tests.denied($$update public.sql_datasets set status = 'draft' where slug = 'ubuntu-logistics'$$, 'a dataset version used by published challenges cannot be withdrawn');
+with x as (insert into public.exercises (lesson_id, title, slug, exercise_type, instructions, dataset_id)
+  select (select id from public.lessons where slug = 'selecting-columns'), 'Admin challenge', 'admin-challenge', 'sql', '[{"type":"paragraph","text":"Do it"}]', (select id from public.sql_datasets where slug = 'ubuntu-logistics') returning id) insert into p10 select 'x1', id from x;
+select tests.denied($$update public.exercises set status = 'published' where id = (select id from p10 where k = 'x1')$$, 'a challenge without a tested expected result cannot be published');
+-- Projects
+with x as (insert into public.projects (path_id, slug, title) select id, 'admin-project', 'Admin Project' from p10 where k = 'path' returning id) insert into p10 select 'pr', id from x;
+select tests.denied($$update public.projects set status = 'published' where id = (select id from p10 where k = 'pr')$$, 'a project without brief, lesson, rubric or deliverables cannot be published');
+select tests.ok(cardinality(public.entity_publish_problems('project', (select id from p10 where k = 'pr'))) >= 4, 'project validation lists each missing piece');
+select tests.ok(cardinality(public.entity_publish_problems('project', (select id from public.projects where slug = 'mzansi-commerce-capstone'))) = 0, 'the seeded capstone passes validation');
+select tests.ok((select count(*) = 4 from public.curriculum_issues() where title in ('Empty lesson', 'KPI quiz', 'Broken quiz', 'Empty quiz'))
+  and exists (select 1 from public.curriculum_issues() where title = 'Empty lesson' and problem = 'The lesson has no content'), 'curriculum health reports the suite''s deliberately broken fixtures with specific messages');
+select tests.ok(not exists (select 1 from public.curriculum_issues() i join public.lessons l on l.id = i.entity_id where l.slug in ('what-is-data-analysis', 'understanding-kpis', 'selecting-columns', 'mzansi-commerce-capstone')),
+  'real seeded lessons have no issues');
+commit;
+
+-- Progress corrections, enrolments --------------------------------------------------------------------------------------
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000ad","role":"authenticated"}';
+select tests.denied($$insert into public.lesson_progress (user_id, lesson_id, status, completed_at) select '00000000-0000-0000-0000-0000000000f2', id, 'completed', now() from public.lessons where slug = 'data-types'$$, 'admins cannot write progress directly');
+select tests.denied($$update public.enrolments set status = 'completed' where user_id = '00000000-0000-0000-0000-0000000000f2'$$, 'admins cannot set enrolments to completed directly', true);
+select tests.denied($$select public.admin_correct_lesson_progress('00000000-0000-0000-0000-0000000000f2', (select id from public.lessons where slug = 'data-types'), 'complete', 'short')$$, 'a correction needs a reason');
+select tests.denied($$select public.admin_correct_lesson_progress('00000000-0000-0000-0000-0000000000f2', (select id from public.lessons where slug = 'data-fundamentals-knowledge-check'), 'complete', 'Imported from the previous platform')$$, 'assessment lessons cannot be marked complete by correction');
+create temp table t_corr as select public.admin_correct_lesson_progress('00000000-0000-0000-0000-0000000000f2', (select id from public.lessons where slug = 'data-types'), 'complete', 'Completed offline during the pilot workshop') as r;
+select tests.ok((select status = 'completed' from public.lesson_progress where user_id = '00000000-0000-0000-0000-0000000000f2' and lesson_id = (select id from public.lessons where slug = 'data-types'))
+  and (select (r ->> 'course_percent_after')::numeric > 0 from t_corr), 'a correction completes the lesson and recalculates the course');
+select tests.ok((select action = 'progress.lesson_completed' and reason like 'Completed offline%' and metadata ->> 'previous_status' = 'not_started' from public.admin_audit_log order by created_at desc limit 1), 'the correction is audited with its reason');
+select public.admin_correct_lesson_progress('00000000-0000-0000-0000-0000000000f2', (select id from public.lessons where slug = 'data-types'), 'reset', 'Completed by mistake in the pilot import');
+select public.admin_correct_lesson_progress('00000000-0000-0000-0000-0000000000f2', (select id from public.lessons where slug = 'data-types'), 'complete', 'Confirmed complete after checking the pilot records');
+select tests.ok((select count(*) = 1 from public.xp_transactions x join public.lessons l on l.id = x.source_id where x.user_id = '00000000-0000-0000-0000-0000000000f2' and l.slug = 'data-types'), 'correcting back and forth never awards XP twice');
+create temp table t_cass as select public.admin_correct_lesson_progress('00000000-0000-0000-0000-0000000000ca', (select id from public.lessons where slug = 'data-types'), 'reset', 'Lesson was marked complete by a sync error') as r;
+select tests.ok((select (r ->> 'enrolment_reopened')::boolean from t_cass) and (select e.status = 'active' and e.completed_at is null from public.enrolments e join public.learning_paths p on p.id = e.path_id where e.user_id = '00000000-0000-0000-0000-0000000000ca' and p.slug = 'data-analyst'),
+  'resetting a lesson of a completed path reopens the enrolment');
+select tests.denied($$select public.admin_set_enrolment('00000000-0000-0000-0000-0000000000f2', (select id from public.learning_paths where slug = 'data-analyst'), 'active', 'Enrol the learner again please')$$, 'a duplicate enrolment is refused');
+create temp table t_prog as select count(*) n from public.lesson_progress where user_id = '00000000-0000-0000-0000-0000000000f2';
+select public.admin_set_enrolment('00000000-0000-0000-0000-0000000000f2', (select id from public.learning_paths where slug = 'data-analyst'), 'withdrawn', 'Learner asked to pause their studies');
+select tests.ok((select n from t_prog) = (select count(*) from public.lesson_progress where user_id = '00000000-0000-0000-0000-0000000000f2'), 'withdrawing an enrolment keeps all progress');
+select public.admin_set_enrolment('00000000-0000-0000-0000-0000000000f2', (select id from public.learning_paths where slug = 'data-analyst'), 'active', 'Learner returned to their studies');
+select tests.ok((select count(*) = 2 from public.admin_audit_log where action in ('enrolment.withdrawn', 'enrolment.active') and reason is not null), 'enrolment changes are audited');
+select tests.denied($$select public.admin_set_enrolment('00000000-0000-0000-0000-0000000000f2', (select id from public.learning_paths where slug = 'data-analyst'), 'completed', 'Force completion of the path')$$, 'completion can only come from progress');
+commit;
+
+-- Rewards configuration --------------------------------------------------------------------------------------------------
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000ad","role":"authenticated"}';
+create temp table t_xp as select count(*) n, sum(amount) s from public.xp_transactions where activity_type = 'lesson_completed';
+update public.xp_rules set xp_amount = 25 where activity_type = 'lesson_completed' and path_id is null and course_id is null;
+select tests.ok((select n = (select count(*) from public.xp_transactions where activity_type = 'lesson_completed') and s = (select sum(amount) from public.xp_transactions where activity_type = 'lesson_completed') from t_xp),
+  'changing an XP rule leaves historical transactions unchanged');
+select tests.ok((select metadata -> 'changes' -> 'xp_amount' = '{"from": 20, "to": 25}' from public.admin_audit_log where action = 'xp_rules.updated' order by created_at desc limit 1), 'XP rule changes are audited with old and new values');
+update public.xp_rules set xp_amount = 20 where activity_type = 'lesson_completed' and path_id is null and course_id is null;
+select public.admin_adjust_xp('00000000-0000-0000-0000-0000000000f2', -15, 'Correcting a duplicated pilot award');
+select tests.ok((select action = 'xp.adjusted' and (metadata ->> 'amount')::int = -15 and reason like 'Correcting%' from public.admin_audit_log order by created_at desc limit 1), 'XP adjustments are audited');
+select tests.denied($$update public.xp_levels set min_xp = 100 where level = 3$$, 'level thresholds must increase');
+select tests.denied($$update public.xp_levels set min_xp = 10 where level = 1$$, 'level 1 must start at 0 XP');
+select tests.denied($$delete from public.xp_levels where level = 5$$, 'levels cannot have gaps');
+update public.xp_levels set title = 'Trailblazer' where level = 10;
+insert into public.xp_levels (level, title, min_xp) values (11, 'Legend', 10000);
+select tests.ok(public.level_for_xp(10000) = 11 and public.level_for_xp(9999) = 10, 'a valid new level works immediately');
+delete from public.xp_levels where level = 11;
+update public.xp_levels set title = 'Master Builder' where level = 10;
+select public.admin_save_levels('[{"level":1,"title":"Explorer","min_xp":0},{"level":2,"title":"Learner","min_xp":300},{"level":3,"title":"Discoverer","min_xp":600}]');
+select tests.ok((select count(*) = 3 from public.xp_levels) and public.level_for_xp(299) = 1 and public.level_for_xp(300) = 2, 'the level table can be replaced in one step');
+select tests.ok((select count(*) = 1 from public.admin_audit_log where action = 'xp_levels.updated' and metadata ? 'before'), 'a level-table change writes one audit entry with before and after');
+select tests.denied($$select public.admin_save_levels('[{"level":1,"title":"A","min_xp":0},{"level":2,"title":"B","min_xp":0}]')$$, 'a level table with equal thresholds is rejected');
+select public.admin_save_levels((select jsonb_agg(jsonb_build_object('level', l, 'title', t, 'min_xp', m) order by l) from (values (1,'Explorer',0),(2,'Learner',250),(3,'Discoverer',600),(4,'Problem Solver',1000),(5,'Builder',1500),(6,'Practitioner',2200),(7,'Analyst',3000),(8,'Specialist',4000),(9,'Advanced Practitioner',5500),(10,'Master Builder',7500)) v(l,t,m)));
+select tests.ok((select count(*) = 10 and max(min_xp) = 7500 from public.xp_levels), 'the original levels are restored');
+select tests.denied($$insert into public.achievements (slug, title, criteria, category) values ('bad-code', 'Bad', '{"type":"sql","code":"select 1","threshold":1}', 'Learning')$$, 'achievement criteria cannot contain code');
+select tests.denied($$insert into public.achievements (slug, title, criteria, category) values ('bad-event', 'Bad', '{"type":"event_count","event":"logged_in","threshold":1}', 'Learning')$$, 'only supported events can be counted');
+select tests.denied($$insert into public.achievements (slug, title, criteria, category) values ('bad-threshold', 'Bad', '{"type":"streak_days","threshold":0}', 'Consistency')$$, 'thresholds must be in range');
+insert into public.achievements (slug, title, description, criteria, category, status) values ('three-quizzes', 'Quiz Regular', 'Pass three quizzes.', '{"type":"event_count","event":"quiz_passed","threshold":3}', 'Assessments', 'draft');
+select tests.ok(exists (select 1 from public.admin_audit_log where action = 'achievements.created' and entity_label = 'Quiz Regular'), 'achievement changes are audited');
+select public.admin_revoke_achievement('00000000-0000-0000-0000-0000000000e9', (select id from public.achievements where slug = 'first-lesson'), 'Awarded during a test run in error');
+commit;
+select public.rewards_sync('00000000-0000-0000-0000-0000000000e9', false);
+select tests.ok((select revoked_at is not null from public.user_achievements ua join public.achievements a on a.id = ua.achievement_id where ua.user_id = '00000000-0000-0000-0000-0000000000e9' and a.slug = 'first-lesson'),
+  'a revoked achievement stays on record and is not re-awarded automatically');
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000e9","role":"authenticated"}';
+create temp table t_ach as select (public.get_reward_summary() ->> 'achievements_earned')::int n;
+commit;
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000ad","role":"authenticated"}';
+select public.admin_award_achievement('00000000-0000-0000-0000-0000000000e9', (select id from public.achievements where slug = 'first-lesson'), 'Restored after checking the records');
+select tests.denied($$select public.admin_award_achievement('00000000-0000-0000-0000-0000000000e9', (select id from public.achievements where slug = 'first-lesson'), 'Award it a second time')$$, 'an achievement cannot be awarded twice');
+commit;
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000e9","role":"authenticated"}';
+select tests.ok((public.get_reward_summary() ->> 'achievements_earned')::int = (select n from t_ach) + 1, 'revoked awards don''t count; restored ones do');
+commit;
+
+-- Certificates, settings, report, audit immutability ----------------------------------------------------------------------
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000ad","role":"authenticated"}';
+update public.platform_settings set value = '"The Code Corner Academy"' where key = 'certificate_issuer_name';
+select tests.ok((select metadata -> 'changes' -> 'value' ->> 'to' = 'The Code Corner Academy' from public.admin_audit_log where action = 'platform_settings.updated' order by created_at desc limit 1), 'setting changes are audited with old and new values');
+select tests.ok((select public.verify_certificate(verification_code) ->> 'issuer' = 'The Code Corner Academy' from public.certificates limit 1), 'the verification page uses the configured issuer');
+update public.platform_settings set value = '"The Code Corner"' where key = 'certificate_issuer_name';
+create temp table t_rep as select public.admin_report() r;
+select tests.ok((select (r -> 'learners' ->> 'total')::int > 0 and r -> 'assessments' is not null and (r -> 'certificates' ->> 'superseded')::int >= 1
+                 and (r -> 'curriculum' -> 'lessons' ->> 'published')::int > 0 from t_rep), 'the admin report returns learner, assessment, certificate and curriculum figures');
+select tests.ok((select (r -> 'learners' ->> 'total')::int = (select count(*) from public.profiles where id not in (select user_id from public.user_roles where role_id in ('admin', 'reviewer'))) from t_rep),
+  'learner totals exclude staff accounts');
+select tests.denied($$update public.admin_audit_log set reason = 'rewritten'$$, 'admins cannot edit audit records', true);
+select tests.denied($$delete from public.admin_audit_log$$, 'admins cannot delete audit records', true);
+commit;
+select tests.denied($$update public.admin_audit_log set reason = 'rewritten'$$, 'audit records cannot be changed even with direct database access');
+select tests.denied($$delete from public.admin_audit_log$$, 'audit records cannot be deleted even with direct database access');
+select tests.ok((select count(*) > 20 and bool_and(actor_id is not null and created_at is not null) from public.admin_audit_log), 'every audit entry has an actor and a timestamp');
+
+-- Deleting a staff account keeps the records it made (adjustments, reviews) and the audit trail.
+insert into auth.users (id, email, raw_user_meta_data) values ('00000000-0000-0000-0000-0000000000f4', 'tempadmin10@example.test', '{"first_name":"Tem","last_name":"Admin"}');
+insert into public.user_roles (user_id, role_id) values ('00000000-0000-0000-0000-0000000000f4', 'admin');
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000f4","role":"authenticated"}';
+create temp table t_tmpadj as select public.admin_adjust_xp('00000000-0000-0000-0000-0000000000f2', 15, 'Bonus from a temporary admin') as id;
+commit;
+delete from auth.users where id = '00000000-0000-0000-0000-0000000000f4';
+select tests.ok((select created_by is null and reason is not null from public.xp_transactions where id = (select id from t_tmpadj)), 'a deleted admin''s XP adjustment is kept with its reason');
+select tests.ok(exists (select 1 from public.admin_audit_log where action = 'xp.adjusted' and actor_id = '00000000-0000-0000-0000-0000000000f4'), 'the audit trail still names the deleted admin');
+
 \echo 'ALL RLS & PROGRESS TESTS PASSED'

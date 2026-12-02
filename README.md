@@ -66,7 +66,8 @@ to Supabase → Authentication → URL Configuration → Redirect URLs.
    Then upload the demo resource files: `ADMIN_EMAIL=… ADMIN_PASSWORD=… node --env-file=.env.local scripts/upload-dev-resources.mjs`
    (an admin account is needed; the files are in `supabase/dev/resources/`).
 3. **Auth settings** (Dashboard → Authentication). See [Authentication setup](#authentication-setup) below.
-4. **Make yourself an admin** after registering through the site:
+4. **Make yourself an admin** after registering through the site (the only role change done in SQL;
+   after that, grant admin or reviewer from **Admin → Learners → a learner → Roles**, which is audited):
    ```sql
    insert into public.user_roles (user_id, role_id)
    select id, 'admin' from auth.users where email = 'you@example.com';
@@ -320,6 +321,8 @@ everywhere. Components use the design classes directly (`btn`, `card`, `tag`, `l
   `project-submissions` (each user only under `<user id>/…`).
 - Admin routes check the role on the server (layout + every server action) and RLS
   enforces it again in the database. `?next=` redirects are restricted to same-site paths.
+- Admins have no direct write access to learner state (progress, enrolments, attempts, submissions,
+  roles); those change only through audited, reason-required functions (see Phase 10).
 
 ## Practical projects (Phase 7)
 
@@ -433,19 +436,78 @@ their own records.
   historical events keep their completion times, award XP dated then, and create no notifications.
   It is safe to run again.
 
+## Admin dashboard & curriculum CMS (Phase 10)
+
+Everything lives under `/admin`. The layout requires **admin or reviewer**; every page except the
+review queue sits in `src/app/admin/(manage)/`, whose layout requires **admin**. Every server action
+re-checks the role (`adminAction` / `reviewerAction` in `src/server/admin/guard.ts`) and the database
+enforces it again (RLS and SECURITY DEFINER functions that call `is_admin()` / `can_review_projects()`).
+Schema: `20261201205129_admin_cms.sql`, `20261201205311_admin_operations.sql`, `20261202054153_admin_delete_fix.sql`.
+
+- **Roles.** `admin`: everything. `reviewer`: the review queue and review workspace only (submissions,
+  files, scores, review guides and the submitter's name; no email, no other admin pages).
+  `admin_set_user_role` grants/removes admin or reviewer with a reason; you can't remove your own admin
+  role or the last admin.
+- **Dashboard** (`/admin`): real counts (learners, active in 7 days, enrolments, completions,
+  certificates), an attention queue (submissions waiting, oldest wait, failed reward events,
+  curriculum problems, draft content) and recent audit entries.
+- **Curriculum CMS.** Paths → courses → modules → lessons with create/edit, ordering (up/down,
+  `admin_reorder`), course and module prerequisites (database refuses self, cross-path and cyclic
+  prerequisites), draft/published/archived status, and a slug-change warning for published items.
+  Publishing runs `entity_publish_problems()` in a trigger, so an incomplete item (no content, a quiz
+  without active questions or keys, a challenge without a tested solution, a project without rubric or
+  deliverables, a published child under a draft parent…) can't be published even through the API.
+  Items that are published or have learner history can't be deleted (archive them instead).
+  `/admin/health` lists every curriculum problem (`curriculum_issues()`).
+- **Lesson content.** A block editor (heading, paragraph, list, callout, code, table, key terms,
+  example, image, video, link, SQL practice, resources) validated with the same `contentBlock` schema the learner renderer uses; **Preview** renders
+  the draft with the real learner components. Resources: uploads to the private `learning-resources`
+  bucket (50 MB, allowed MIME list, file signature checked on the server before the record is created;
+  mismatches are deleted) or https links.
+- **Assessments.** Settings, single/multiple-choice, true/false and short-answer questions with keys
+  stored in the protected `assessment_question_keys` table (never sent to learners), activation, ordering
+  and a learner-style preview.
+- **SQL challenges.** Details, dataset version, starter code, hints (a hint equal to the model answer
+  is refused) and the protected validation: the model query is run in the same sandbox as the grader,
+  its result previewed, and an optional sample learner answer graded before saving. Datasets
+  (`/admin/datasets`) are read-only: schema, version and which challenges use them; a dataset version in
+  use can't be changed (`protect_dataset_version`).
+- **Projects & capstone.** Brief, requirements (critical flag), resources, deliverables (file types,
+  size), rubric (weights must total 100 before publishing), review guide, pass mark and resubmission rules.
+- **Reviews** (`/admin/reviews`): queue filtered by status/project with paging and wait times; the
+  workspace (Phase 7/8) shows full version history; every status change is audited.
+- **Learners.** Search and paging; a learner record with enrolments, course and lesson progress,
+  attempts, submissions, XP ledger, achievements and certificates. Corrections need a reason and show
+  their impact: `admin_correct_lesson_progress` (complete a manual lesson / reset a lesson),
+  `admin_set_enrolment` (active/withdrawn), XP adjustment, achievement award/revoke.
+- **Rewards.** XP rules (amounts, scope, active), levels (`admin_save_levels`, thresholds validated as a
+  set), achievements (supported criteria only).
+- **Certificates.** Search by number, name or status; revoke (reason) and reissue (corrected name);
+  admins can download any certificate PDF.
+- **Audit log** (`/admin/audit`): `admin_audit_log` records actor, action, entity, reason, and old/new
+  values for every admin change (row triggers on 24 tables plus explicit entries). It is append-only:
+  a trigger refuses update, delete and truncate for everyone, including the database owner.
+- **Reports & exports.** `/admin/reports` (`admin_report()`): learners (staff excluded), activity,
+  completion, assessment pass rates, SQL, projects, certificates. CSV exports (enrolments, progress,
+  assessments, submissions, certificates) at `/admin/exports/:kind`, admin-only, formula-injection-safe,
+  each download audited.
+- **Settings.** Prerequisite enforcement, reward time zone, certificate issuer name and
+  support email. No secrets are stored or shown.
+- **Forms.** Field-level errors that keep what was typed, unsaved-changes warnings, confirmation
+  dialogs that state the consequence, and optimistic concurrency (a save is refused if someone else
+  changed the item since the form was opened).
+
 ## What exists today
 
 **Built:** full auth lifecycle (register, email confirmation, sign in/out, forgotten/reset password,
 expired-session handling); five-step resumable onboarding with Data Analyst enrolment; public
 catalogue and path pages; enrolment; path/course/module/lesson pages with progress, locks,
 prev/next navigation and "mark as complete" (XP, streaks, achievements); dashboard; profile
-editing; achievements and certificates pages; practical projects with uploads, submissions and manual review (Phase 7); the Data Analyst capstone and path completion (Phase 8); XP, levels, streaks, badges, Data Analyst certificates with PDF download and public verification (Phase 9); admin overview,
-prerequisite switch, publish/unpublish for paths/courses/modules/lessons/quizzes/projects,
-and a users list; light/dark theme.
+editing; achievements and certificates pages; practical projects with uploads, submissions and manual review (Phase 7); the Data Analyst capstone and path completion (Phase 8); XP, levels, streaks, badges, Data Analyst certificates with PDF download and public verification (Phase 9); the admin dashboard,
+curriculum CMS, assessment/SQL/project management, review queue, learner administration, reward and
+certificate administration, audit log, reports and CSV exports (Phase 10); light/dark theme.
 
-**Next phases:** lesson experience (Phase 4), admin CMS editing, quiz engine, graded exercises / SQL environment,
-admin management of XP rules, achievements and certificates (Phase 10). Not planned yet: payments,
-community features.
+**Not planned yet:** payments, community features.
 
 The static **prototype** (topic quizzes and an in-browser SQL Lab) is still served at
 `/prototype/…` and linked from **/practice** until those tools are rebuilt in the platform.

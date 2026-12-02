@@ -143,3 +143,36 @@ export async function getReviewDetail(submissionId: string): Promise<ReviewDetai
     previous: (previous.data ?? []).map(toSubmission),
   };
 }
+
+export type ReviewListFilter = { status?: SubmissionStatus; kind?: "capstone" | "practical"; project?: string; page: number; pageSize: number };
+
+/**
+ * Paginated, filterable submission list for the review queue. Waiting work (submitted / under
+ * review) is ordered oldest first; reviewed work newest first. Drafts are never listed.
+ */
+export async function getReviewList(reviewerId: string, f: ReviewListFilter): Promise<{ items: (QueueItem & { kind: string })[]; total: number }> {
+  const supabase = await createClient();
+  let q = supabase.from("project_submissions")
+    .select("id, user_id, submission_number, status, submitted_at, reviewed_at, score_percent, review_started_by, project_id, projects!inner(title, kind)", { count: "exact" })
+    .neq("status", "draft");
+  const waiting = !f.status || f.status === "submitted" || f.status === "under_review";
+  q = f.status ? q.eq("status", f.status) : q.in("status", ["submitted", "under_review"]);
+  if (f.kind) q = q.eq("projects.kind", f.kind);
+  if (f.project) q = q.eq("project_id", f.project);
+  q = waiting ? q.order("submitted_at", { ascending: true }) : q.order("reviewed_at", { ascending: false, nullsFirst: false });
+  const from = (f.page - 1) * f.pageSize;
+  const { data, error, count } = await q.range(from, from + f.pageSize - 1);
+  if (error) throw new DataAccessError("the review queue", error);
+  const names = await learnerNames([...new Set((data ?? []).map((r) => r.user_id))]);
+  return {
+    total: count ?? 0,
+    items: (data ?? []).map((r) => {
+      const p = r.projects as unknown as { title: string; kind: string };
+      return {
+        id: r.id, submissionNumber: r.submission_number ?? 0, status: r.status, submittedAt: r.submitted_at, reviewedAt: r.reviewed_at,
+        scorePercent: r.score_percent == null ? null : Number(r.score_percent), projectTitle: p.title, kind: p.kind,
+        learnerName: names.get(r.user_id)?.name ?? "Learner", reviewStartedByMe: r.review_started_by === reviewerId,
+      };
+    }),
+  };
+}

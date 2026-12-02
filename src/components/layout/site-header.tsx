@@ -26,7 +26,7 @@ function accountLinks(viewer: Viewer): NavItem[] {
     { href: routes.profile, label: "Profile" },
     { href: routes.achievements, label: "Achievements" },
     { href: routes.certificates, label: "Certificates" },
-    ...(viewer.isAdmin ? [{ href: routes.admin, label: "Admin" }] : []),
+    ...(viewer.isAdmin ? [{ href: routes.admin, label: "Admin" }] : viewer.canReview ? [{ href: "/admin/reviews", label: "Reviews" }] : []),
   ];
 }
 

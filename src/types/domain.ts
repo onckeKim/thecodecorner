@@ -10,7 +10,7 @@ import type {
 } from "./database";
 
 /** Platform roles. Stored in public.roles / public.user_roles. */
-export type RoleId = "learner" | "admin";
+export type RoleId = "learner" | "admin" | "reviewer";
 
 /** The signed-in user as seen by the application. */
 export type Viewer = {
@@ -22,6 +22,8 @@ export type Viewer = {
   username: string | null;
   roles: RoleId[];
   isAdmin: boolean;
+  /** Admins and reviewers can review project submissions. */
+  canReview: boolean;
   onboardingCompleted: boolean;
 };
 

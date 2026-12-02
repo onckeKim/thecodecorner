@@ -5,6 +5,7 @@ import { requirePublicEnv } from "@/lib/env";
 import { buildCertificatePdf } from "@/lib/rewards/certificate-pdf";
 import { routes } from "@/lib/routes";
 import { getOwnCertificate } from "@/server/achievements/service";
+import { getPlatformSettings } from "@/server/admin/settings";
 import { getViewer } from "@/server/auth/session";
 
 /**
@@ -35,6 +36,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     issuedAt: cert.issuedAt,
     verificationUrl: `${siteUrl}${routes.verifyCertificate(cert.verificationCode)}`,
     status: cert.status,
+    issuer: (await getPlatformSettings()).certificateIssuer,
   });
   return new NextResponse(Buffer.from(pdf), {
     headers: {

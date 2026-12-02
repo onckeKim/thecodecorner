@@ -18,6 +18,8 @@ export type CertificatePdfInput = {
   issuedAt: string;
   verificationUrl: string;
   status: "active" | "revoked" | "superseded";
+  /** Issuer named in the footer (platform setting certificate_issuer_name). */
+  issuer?: string;
 };
 
 export const CERTIFICATE_TEMPLATE_VERSION = 1;
@@ -107,7 +109,7 @@ export async function buildCertificatePdf(input: CertificatePdfInput): Promise<U
   });
 
   centred(page, `Verify this certificate at ${input.verificationUrl}`, 64, regular, 9.5, MUTED, 760);
-  centred(page, "Issued by The Code Corner. This certificate confirms completion of platform coursework and is not an accredited qualification.", 48, regular, 8, MUTED, 760);
+  centred(page, pdfSafeText(`Issued by ${input.issuer || "The Code Corner"}. This certificate confirms completion of platform coursework and is not an accredited qualification.`, regular), 48, regular, 8, MUTED, 760);
 
   if (input.status !== "active") {
     const label = input.status === "revoked" ? "REVOKED - NOT VALID" : "SUPERSEDED - NOT VALID";

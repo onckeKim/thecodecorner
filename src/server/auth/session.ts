@@ -54,7 +54,7 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
 
   const roles = (roleRows ?? [])
     .map((r) => r.role_id)
-    .filter((r): r is RoleId => r === "learner" || r === "admin");
+    .filter((r): r is RoleId => r === "learner" || r === "admin" || r === "reviewer");
 
   return {
     id: user.id,
@@ -65,6 +65,7 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
     username: profile?.username ?? null,
     roles,
     isAdmin: roles.includes("admin"),
+    canReview: roles.includes("admin") || roles.includes("reviewer"),
     onboardingCompleted: profile?.onboarding_completed ?? false,
   };
 });
@@ -115,5 +116,13 @@ export async function assertAdmin(): Promise<Viewer> {
   const viewer = await getViewer();
   if (!viewer) throw new AuthorizationError("Please sign in.");
   if (!viewer.isAdmin) throw new AuthorizationError();
+  return viewer;
+}
+
+/** For review actions: administrators and reviewers. The database checks can_review_projects() too. */
+export async function assertReviewer(): Promise<Viewer> {
+  const viewer = await getViewer();
+  if (!viewer) throw new AuthorizationError("Please sign in.");
+  if (!viewer.canReview) throw new AuthorizationError();
   return viewer;
 }

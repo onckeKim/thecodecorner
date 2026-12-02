@@ -1,6 +1,9 @@
 "use client";
 
+import { useContext } from "react";
 import { useFormStatus } from "react-dom";
+
+import { FormPendingContext } from "./form-pending";
 
 import { cn } from "@/lib/utils";
 
@@ -17,7 +20,9 @@ type Props = {
 
 /** Submit button that disables itself and shows a pending label while its form submits. */
 export function SubmitButton({ children, pendingLabel, variant = "primary", size = "md", className, name, value, disabled }: Props) {
-  const { pending } = useFormStatus();
+  const status = useFormStatus();
+  const contextPending = useContext(FormPendingContext);
+  const pending = status.pending || contextPending;
   return (
     <button
       type="submit"
