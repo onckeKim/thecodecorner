@@ -8,6 +8,8 @@ import { isPlainText, matchesSignature } from "@/lib/projects/files";
 import { routes } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/server/auth/session";
+import { logEvent } from "@/server/observability/log";
+import { checkRateLimit } from "@/server/security/rate-limit";
 import { GradingNotConfiguredError, nowSeconds, sign } from "@/server/sql/signing";
 
 /**
@@ -89,7 +91,9 @@ const uploadRequest = z.object({
 export async function requestUploadAction(
   input: z.input<typeof uploadRequest>,
 ): Promise<ActionResult<{ fileId: string; signedUrl: string; mimeType: string }>> {
-  if (!(await getViewer())) return sessionExpired;
+  const viewer = await getViewer();
+  if (!viewer) return sessionExpired;
+  if (!(await checkRateLimit("uploadRequestUser", viewer.id)).ok) return { ok: false, message: "Too many uploads started in a short time. Wait a few minutes and try again." };
   const parsed = uploadRequest.safeParse(input);
   if (!parsed.success) return { ok: false, message: "That file can’t be uploaded." };
   const supabase = await createClient();
@@ -103,7 +107,7 @@ export async function requestUploadAction(
   const reg = data as { file_id: string; storage_path: string; mime_type: string };
   const signed = await supabase.storage.from(BUCKET).createSignedUploadUrl(reg.storage_path);
   if (signed.error || !signed.data) {
-    console.error("[projects] signed upload URL failed", signed.error?.message);
+    logEvent("error", "upload.signed_url_failed", { detail: signed.error?.message });
     await supabase.rpc("remove_project_file", { p_file_id: reg.file_id });
     return { ok: false, message: "The upload couldn’t be started. Please try again." };
   }
@@ -127,7 +131,7 @@ async function discard(supabase: Awaited<ReturnType<typeof createClient>>, fileI
   const { data: path } = await supabase.rpc("remove_project_file", { p_file_id: fileId });
   if (path) {
     const { error } = await supabase.storage.from(BUCKET).remove([path]);
-    if (error) console.error("[projects] could not delete a discarded upload", error.message);
+    if (error) logEvent("error", "upload.discard_cleanup_failed", { detail: error.message });
   }
 }
 
@@ -162,7 +166,7 @@ export async function confirmUploadAction(input: { fileId: string; projectSlug: 
   try {
     signature = sign(`project-upload|${file.id}|${viewer.id}|${issuedAt}`);
   } catch (e) {
-    if (e instanceof GradingNotConfiguredError) console.error("[projects] SQL_GRADER_SECRET is not set: uploads can't be confirmed");
+    if (e instanceof GradingNotConfiguredError) logEvent("error", "upload.signing_not_configured");
     return { ok: false, message: "Uploads aren’t available right now. Please try again later." };
   }
   const { error } = await supabase.rpc("confirm_project_upload", { p_file_id: file.id, p_issued_at: issuedAt, p_signature: signature });
@@ -187,7 +191,7 @@ export async function removeFileAction(input: { fileId: string; projectSlug: str
   // if it fails, the object stays private in the learner's draft folder and can't be submitted.
   if (path) {
     const { error: storageError } = await supabase.storage.from(BUCKET).remove([path]);
-    if (storageError) console.error("[projects] storage cleanup failed", storageError.message);
+    if (storageError) logEvent("error", "upload.storage_cleanup_failed", { detail: storageError.message });
   }
   refresh(parsed.data.projectSlug);
   return { ok: true };
@@ -195,7 +199,9 @@ export async function removeFileAction(input: { fileId: string; projectSlug: str
 
 // Submit ------------------------------------------------------------------------------------------
 export async function submitProjectAction(_prev: FormState, formData: FormData): Promise<FormState> {
-  if (!(await getViewer())) return { status: "error", message: sessionExpired.message };
+  const viewer = await getViewer();
+  if (!viewer) return { status: "error", message: sessionExpired.message };
+  if (!(await checkRateLimit("projectSubmitUser", viewer.id)).ok) return { status: "error", message: "Too many submissions in a short time. Wait a few minutes and try again." };
   const parsed = z
     .object({
       submissionId: z.uuid(), projectSlug: slug, notes: z.string().max(5000).optional(), insightSummary: z.string().max(5000).optional(),

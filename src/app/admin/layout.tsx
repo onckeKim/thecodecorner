@@ -26,7 +26,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   }
 
   return (
-    <div className="site-container grid gap-8 py-10 lg:grid-cols-[210px_minmax(0,1fr)]">
+    <div className="site-container grid grid-cols-1 gap-8 py-10 lg:grid-cols-[210px_minmax(0,1fr)]">
       <aside className="min-w-0 lg:sticky lg:top-24 lg:max-h-[calc(100vh-7rem)] lg:self-start lg:overflow-y-auto">
         <span className="eyebrow mb-3 block">{viewer.isAdmin ? "Admin" : "Reviewer"}</span>
         <AdminNav isAdmin={viewer.isAdmin} />

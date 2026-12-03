@@ -709,7 +709,10 @@ export type Database = {
       mark_reward_notifications_seen: { Args: { p_ids: string[] }; Returns: number };
       level_for_xp: { Args: { p_xp: number }; Returns: number };
       verify_certificate: { Args: { p_code: string }; Returns: Json };
-      admin_adjust_xp: { Args: { p_user_id: string; p_amount: number; p_reason: string; p_reverses?: string | null }; Returns: string };
+      admin_adjust_xp: { Args: { p_user_id: string; p_amount: number; p_reason: string; p_reverses?: string | null; p_request_id?: string | null }; Returns: string };
+      admin_export_learner_data: { Args: { p_user_id: string; p_reason: string }; Returns: Record<string, unknown> };
+      rate_limit_peek: { Args: { p_key: string; p_limit: number; p_window_seconds: number; p_issued_at: number; p_signature: string }; Returns: { allowed: boolean; retry_after: number } };
+      rate_limit_hit: { Args: { p_key: string; p_limit: number; p_window_seconds: number; p_issued_at: number; p_signature: string }; Returns: { allowed: boolean; retry_after: number } };
       revoke_certificate: { Args: { p_certificate_id: string; p_reason: string }; Returns: undefined };
       reissue_certificate: { Args: { p_certificate_id: string; p_holder_name: string; p_reason: string }; Returns: string };
       entity_publish_problems: { Args: { p_type: string; p_id: string }; Returns: string[] };

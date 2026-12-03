@@ -10,12 +10,12 @@ export function AchievementBadge({ achievement: a, headingLevel = 3 }: { achieve
   const earned = !!a.earnedAt;
   return (
     <article
-      className={`card flex h-full gap-4 ${earned ? "" : "opacity-70"}`}
+      className="card flex h-full gap-4"
       aria-label={`${a.title}: ${earned ? "earned" : "not earned yet"}`}
       data-badge={a.badgeReference ?? a.slug}
     >
       <span
-        className="icon-box flex-none text-xl"
+        className={`icon-box flex-none text-xl ${earned ? "" : "opacity-70"}`}
         aria-hidden="true"
         style={{ background: earned ? "var(--success-soft)" : "var(--bg-alt)", filter: earned ? undefined : "grayscale(1)" }}
       >
@@ -24,7 +24,7 @@ export function AchievementBadge({ achievement: a, headingLevel = 3 }: { achieve
       <div className="min-w-0">
         <H className="text-lg">{a.title}</H>
         {a.description && <p className="text-sm text-muted">{a.description}</p>}
-        <p className="mt-2 font-code text-xs text-subtle">
+        <p className="mt-2 font-code text-xs text-muted">
           {earned ? <>Earned {formatDate(a.earnedAt!)}</> : "Not earned yet"}
         </p>
         {earned && a.context && <p className="mt-1 text-xs text-muted">{a.context}</p>}

@@ -23,6 +23,7 @@ import { getLessonDetail, getLessonResources } from "@/server/curriculum/service
 import { getLessonProjects, getProjectLabels } from "@/server/projects/service";
 import { loadLearnerPath } from "@/server/progress/learner-context";
 import { recordLessonVisit } from "@/server/progress/service";
+import { logEvent } from "@/server/observability/log";
 
 type Props = { params: Promise<{ pathSlug: string; courseSlug: string; moduleSlug: string; lessonSlug: string }> };
 
@@ -89,6 +90,9 @@ export default async function LessonPage({ params }: Props) {
   }
 
   const lessonIdsBy = (type: string) => course.modules.flatMap((m) => m.lessons.filter((l) => l.completionType === type).map((l) => l.id));
+  // Record the visit alongside the content queries: creates the progress row once (started_at),
+  // keeps completion, and only refreshes the last-accessed time at most once a minute.
+  const visitP = recordLessonVisit(lesson.id);
   const [detail, assessments, allExercises, challenges, resources, assessmentLabels, challengeLabels, projects, projectLabels] = await Promise.all([
     getLessonDetail(lesson.id),
     getLessonAssessments(viewer.id, lesson.id),
@@ -106,9 +110,7 @@ export default async function LessonPage({ params }: Props) {
   const parsed = parseContent(detail.content);
   const datasets = parsed.blocks.some((b) => b.type === "sql_practice") ? await listDatasets() : [];
 
-  // Record the visit: creates the progress row once (started_at), keeps completion, and
-  // only refreshes the last-accessed time at most once a minute.
-  const visitStatus = await recordLessonVisit(lesson.id);
+  const visitStatus = await visitP;
   const completed = (visitStatus ?? state?.status) === "completed";
 
   const hasContent = parsed.blocks.length > 0;
@@ -116,11 +118,11 @@ export default async function LessonPage({ params }: Props) {
   const byAssessment = detail.completionType === "assessment";
   const byChallenge = detail.completionType === "challenge";
   const byProject = detail.completionType === "project";
-  if (byProject && !projects.length) console.warn("[lesson] project lesson has no published project", { lessonId: lesson.id });
-  if (byChallenge && !challenges.length) console.warn("[lesson] challenge lesson has no published SQL challenges", { lessonId: lesson.id });
-  if (!hasContent && !assessments.length) console.warn("[lesson] published lesson has no renderable content", { lessonId: lesson.id });
+  if (byProject && !projects.length) logEvent("warn", "lesson.project_lesson_has_no_published_project", { lessonId: lesson.id });
+  if (byChallenge && !challenges.length) logEvent("warn", "lesson.challenge_lesson_has_no_published_sql_challenges", { lessonId: lesson.id });
+  if (!hasContent && !assessments.length) logEvent("warn", "lesson.published_lesson_has_no_renderable_content", { lessonId: lesson.id });
   if (byAssessment && !assessments.some((a) => a.questionCount > 0)) {
-    console.warn("[lesson] assessment lesson has no usable published assessment", { lessonId: lesson.id });
+    logEvent("warn", "lesson.assessment_lesson_has_no_usable_published_assessment", { lessonId: lesson.id });
   }
   const lessonRef = { pathSlug: path.slug, courseSlug: course.slug, moduleSlug: mod.slug, lessonSlug: lesson.slug };
 
@@ -271,10 +273,10 @@ export default async function LessonPage({ params }: Props) {
                     <span className="font-medium text-ink">{loc.next.title}</span>
                   </Link>
                 ) : (
-                  <div className="card grid gap-0.5 p-4 text-right opacity-75">
-                    <span className="font-code text-xs text-subtle">{loc.next.sameCourse ? "Next" : "Next course"} · locked</span>
+                  <div className="card grid gap-0.5 p-4 text-right">
+                    <span className="font-code text-xs text-muted">{loc.next.sameCourse ? "Next" : "Next course"} · locked</span>
                     <span className="font-medium text-muted">{loc.next.title}</span>
-                    <span className="text-xs text-subtle">
+                    <span className="text-xs text-muted">
                       Unlocks after {progress.courses[loc.next.courseId]?.blockedBy.join(" and ") || "the earlier lessons"}
                     </span>
                   </div>

@@ -2,6 +2,7 @@ import "server-only";
 
 import { assertAdmin, assertReviewer, AuthorizationError } from "@/server/auth/session";
 import type { Viewer } from "@/types/domain";
+import { logEvent } from "@/server/observability/log";
 
 /**
  * Central authorisation and error handling for admin server actions.
@@ -82,7 +83,7 @@ async function run(check: () => Promise<Viewer>, fn: (viewer: Viewer) => Promise
   } catch (e) {
     if (e instanceof AdminInputError) return fail(e.message, { fieldErrors: e.fieldErrors });
     if (e && typeof e === "object" && "code" in e) return fail(dbErrorMessage(e as PgError));
-    console.error("[admin] action failed", e instanceof Error ? e.message : e);
+    logEvent("error", "admin.action_failed", { detail: e instanceof Error ? e.message : "unknown" });
     return fail("Something went wrong. Please try again.");
   }
 }

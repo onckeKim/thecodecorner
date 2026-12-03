@@ -7,9 +7,8 @@
     "node": ">=20.9.0"
   },
   "scripts": {
-    "sync:design": "node scripts/sync-design.mjs",
-    "predev": "npm run sync:design && npm run sync:sql",
-    "prebuild": "npm run sync:design && npm run sync:sql",
+    "predev": "npm run sync:sql",
+    "prebuild": "npm run sync:sql",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
@@ -20,7 +19,10 @@
     "test:db": "./scripts/test-db.sh",
     "sync:sql": "node scripts/sync-sql-engine.mjs",
     "content:sql": "node scripts/build-sql-content.mjs",
-    "content:projects": "node scripts/build-project-content.mjs"
+    "content:projects": "node scripts/build-project-content.mjs",
+    "test:release": "node scripts/release-gate.mjs",
+    "test:gate:api": "node tests/release-gate/api-gate.mjs",
+    "test:gate:app": "node tests/release-gate/app-gate.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "0.12.7",

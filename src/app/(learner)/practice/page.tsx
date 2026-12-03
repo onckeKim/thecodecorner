@@ -7,18 +7,18 @@ export const metadata: Metadata = { title: "Practice" };
 
 const TOOLS = [
   {
-    title: "Topic quizzes",
-    body: "Multiple-choice questions with hints and explanations for SQL, Power BI, Excel, DAX and data modelling.",
-    href: "/prototype/practice.html",
-    topic: "dax",
-    icon: "?",
-  },
-  {
     title: "SQL Playground",
     body: "Write and run your own SQL against the Ubuntu Logistics and Mzansi Retail training datasets, with a schema explorer.",
     href: "/practice/sql",
     topic: "sql",
     icon: "SQL",
+  },
+  {
+    title: "Knowledge checks",
+    body: "Each course ends with a scored knowledge check. Find them in your roadmap, next to the lessons they cover.",
+    href: "/learn/data-analyst",
+    topic: "dax",
+    icon: "?",
   },
 ] as const;
 
@@ -27,8 +27,7 @@ export default function PracticePage() {
     <div className="site-container py-12">
       <PageHeader eyebrow="Practice" title="Practice tools" description="Sharpen your skills between lessons." />
       <Callout variant="hint" title="Graded SQL challenges" className="mb-8">
-        live in the SQL for Data Analysis lessons, where passing them counts towards your progress. Topic quizzes still
-        come from the original prototype and keep their progress in this browser only.
+        live in the SQL for Data Analysis lessons, where passing them counts towards your progress.
       </Callout>
       <div className="grid gap-5 md:grid-cols-2">
         {TOOLS.map((t) => (

@@ -136,8 +136,8 @@ can't be opened or completed by changing URLs or sending API requests.
 
 ### Demo learners (development only)
 
-`supabase/dev/demo_learners.sql` creates six `@thecodecorner.test` accounts (password
-`DemoLearner123`) at different stages of the path (new, returning, first course done, path
+`supabase/dev/demo_learners.sql` creates six `@thecodecorner.test` accounts (with a password
+you set at the top of the script; it refuses to run on a database marked `production`) at different stages of the path (new, returning, first course done, path
 done, missing enrolment, onboarding unfinished). Remove them with
 `delete from auth.users where email like 'demo-%@thecodecorner.test';`.
 
@@ -496,6 +496,26 @@ Schema: `20261201205129_admin_cms.sql`, `20261201205311_admin_operations.sql`, `
 - **Forms.** Field-level errors that keep what was typed, unsaved-changes warnings, confirmation
   dialogs that state the consequence, and optimistic concurrency (a save is refused if someone else
   changed the item since the form was opened).
+
+## Production hardening (Phase 11)
+
+Security, operations and release tooling ahead of production. Details live in `docs/production/`:
+
+| Document | What it covers |
+|---|---|
+| `security.md` | Every security control and where it is enforced (rate limits, CSP/HSTS, admin gating, SQL sandbox layers, files, secrets) |
+| `release-gate.md` | `npm run test:release`: TypeScript, lint, unit tests, database suite, API gate and application gate (staging) |
+| `environments.md` | Development / staging / production, environment variables, seeds, building a database from migrations |
+| `backup-and-recovery.md` | What to back up, `scripts/backup-storage.mjs`, restore procedure and tests |
+| `monitoring-and-logging.md` | Structured logs, `onRequestError`, alert webhook, `/api/health` |
+| `operations-runbook.md` | Roles, first admin, review workflow, learner support, incidents, rollback, curriculum publishing |
+| `privacy-and-data.md` | Learner data inventory, certificate verification exposure, deletion design, privacy requests, cookies (POPIA preparation, not legal advice) |
+| `curriculum-launch-matrix.md` | Content readiness per course and the content-production checklist |
+| `phase-12-prerequisites.md` | Everything needed for production deployment |
+
+Phase 11 database changes: `20261202132221_production_hardening.sql` (shared signed rate
+limiter, admin-only validators, idempotent XP adjustments, legal/support/environment settings,
+learner data export), `20261202165955_rate_limit_peek.sql`, `20261202174534_trigger_function_grants.sql`.
 
 ## What exists today
 

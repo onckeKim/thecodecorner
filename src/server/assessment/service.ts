@@ -7,6 +7,7 @@ import { assessmentState, type AssessmentState, type AttemptSummary } from "@/li
 import { createClient } from "@/lib/supabase/server";
 import { DataAccessError } from "@/server/curriculum/service";
 import type { AssessmentType } from "@/types/database";
+import { logEvent } from "@/server/observability/log";
 
 /**
  * Assessment service (read side).
@@ -209,7 +210,7 @@ export async function getAttemptView(attemptId: string): Promise<AttemptView | n
   }
   const parsed = attemptView.safeParse(data);
   if (!parsed.success) {
-    console.error("[assessment] unexpected attempt payload", { attemptId, issues: parsed.error.issues.slice(0, 3) });
+    logEvent("error", "assessment.unexpected_attempt_payload", { attemptId, issues: parsed.error.issues.slice(0, 3) });
     throw new DataAccessError("your attempt");
   }
   return parsed.data;

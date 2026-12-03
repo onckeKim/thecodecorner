@@ -9,6 +9,7 @@ import { PageHeader } from "@/components/ui/page-header";
 import { ProgressBar } from "@/components/ui/progress-bar";
 import { formatDate } from "@/lib/utils";
 import { getLearnerRecord } from "@/server/admin/learners";
+import { ExportLearnerData } from "@/components/admin/export-learner-data";
 import { adjustXpAction, correctProgressAction, setAchievementAction, setEnrolmentAction, setRoleAction } from "@/server/admin/learner-actions";
 import { requireViewer } from "@/server/auth/session";
 
@@ -44,6 +45,7 @@ export default async function AdminLearnerPage({ params }: { params: Promise<{ i
               );
             })}
           </div>
+          <ExportLearnerData userId={rec.profile.id} />
         </section>
 
         <section className="card grid gap-3" aria-labelledby="enrol"><h2 id="enrol" className="text-xl">Enrolments</h2>
@@ -120,7 +122,7 @@ export default async function AdminLearnerPage({ params }: { params: Promise<{ i
 
         <section className="card grid gap-3" aria-labelledby="xp"><h2 id="xp" className="text-xl">XP and level (gamification)</h2>
           <p className="text-sm"><b>{rec.xp.total} XP</b> · Level {rec.xp.level.level} {rec.xp.level.title} · Streak {rec.streak?.current_streak ?? 0} (longest {rec.streak?.longest_streak ?? 0})</p>
-          <ConfirmAction action={adjustXpAction} values={{ user_id: rec.profile.id }} reason={R} label="Adjust XP" title={`Adjust ${rec.name}'s XP`}
+          <ConfirmAction action={adjustXpAction} values={{ user_id: rec.profile.id, request_id: crypto.randomUUID() }} reason={R} label="Adjust XP" title={`Adjust ${rec.name}'s XP`}
             consequence="Adds a new adjustment transaction (positive or negative). Earlier transactions are never edited."
             extra={<>
               <div className="field"><label htmlFor="xp-amt">Amount (use a minus sign to remove XP)</label><input id="xp-amt" name="amount" type="number" step="1" className="input" required /></div>

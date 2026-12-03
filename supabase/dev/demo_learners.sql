@@ -2,8 +2,10 @@
 -- DEVELOPMENT ONLY: demo learners for testing the dashboard and roadmap.
 --
 -- Never run this against a database with real learners. It creates six accounts on the
--- reserved ".test" domain (they can't receive email), all with the password
--- DemoLearner123, each at a different stage of the Data Analyst path:
+-- reserved ".test" domain (they can't receive email), each at a different stage of the
+-- Data Analyst path. They all share a password YOU choose: put it in the set_config line
+-- below before running (at least 12 characters; it is not stored in this repository).
+-- The script refuses to run when platform_settings.deployment_environment is 'production'.
 --
 --   demo-new@thecodecorner.test          onboarded, enrolled, no progress
 --   demo-returning@thecodecorner.test    part-way through Data Fundamentals
@@ -18,6 +20,19 @@
 -- To remove everything:  delete from auth.users where email like 'demo-%@thecodecorner.test';
 -- =============================================================================
 
+select set_config('tcc.demo_password', 'CHANGE-ME', false);
+
+do $$
+begin
+  if exists (select 1 from public.platform_settings where key = 'deployment_environment' and value #>> '{}' = 'production') then
+    raise exception 'Refusing to create demo learners: this database is marked as production';
+  end if;
+  if current_setting('tcc.demo_password', true) is null or current_setting('tcc.demo_password') = 'CHANGE-ME'
+     or char_length(current_setting('tcc.demo_password')) < 12 then
+    raise exception 'Set tcc.demo_password (at least 12 characters) at the top of this script first';
+  end if;
+end $$;
+
 delete from auth.users where email like 'demo-%@thecodecorner.test';
 
 create or replace function pg_temp.demo_user(p_email text, p_first text, p_last text, p_onboarded boolean, p_enrol boolean)
@@ -28,7 +43,7 @@ begin
                           raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
                           confirmation_token, email_change, email_change_token_new, recovery_token)
   values ('00000000-0000-0000-0000-000000000000', v_id, 'authenticated', 'authenticated', p_email,
-          extensions.crypt('DemoLearner123', extensions.gen_salt('bf')), now() - interval '14 days',
+          extensions.crypt(current_setting('tcc.demo_password'), extensions.gen_salt('bf')), now() - interval '14 days',
           '{"provider":"email","providers":["email"]}', jsonb_build_object('first_name', p_first, 'last_name', p_last),
           now() - interval '14 days', now(), '', '', '', '');
   insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)

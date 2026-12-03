@@ -9,6 +9,8 @@ import { checkSqlPolicy, SQL_LIMITS } from "@/lib/sql/policy";
 import { routes } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/server/auth/session";
+import { logEvent } from "@/server/observability/log";
+import { checkRateLimit } from "@/server/security/rate-limit";
 
 import { DATASET_SQL } from "./datasets.generated";
 import { executeSandboxed } from "./executor";
@@ -79,6 +81,10 @@ export async function submitSqlChallengeAction(raw: z.input<typeof input>): Prom
 
   const viewer = await getViewer();
   if (!viewer) return { ok: false, kind: "not_counted", title: "Session expired", message: "Please sign in again. Your query is still in the editor." };
+  // Grading runs a sandbox on the server, so repeated submissions are limited per learner
+  // (shared across server instances) before any work is done.
+  const r = await checkRateLimit("sqlGradeUser", viewer.id);
+  if (!r.ok) return { ok: false, kind: "not_counted", title: "Slow down", message: `You’re submitting very quickly. Wait ${r.retryAfterSeconds || 30} seconds, then submit again. Your query is still in the editor.` };
   if (inFlight.has(viewer.id)) return { ok: false, kind: "not_counted", title: "Already checking", message: "Your previous submission is still being checked." };
   inFlight.add(viewer.id);
 
@@ -108,19 +114,19 @@ export async function submitSqlChallengeAction(raw: z.input<typeof input>): Prom
     const keyRes = await supabase.rpc("get_sql_challenge_key", { p_exercise_id: exerciseId, p_issued_at: issuedAt, p_signature: signKeyRequest(exerciseId, viewer.id, issuedAt) });
     if (keyRes.error) {
       const known = dbMessage(keyRes.error.message);
-      if (!known) console.error("[sql] key request failed", { exerciseId, code: keyRes.error.code });
+      if (!known) logEvent("error", "sql.key_request_failed", { exerciseId, code: keyRes.error.code });
       return { ok: false, kind: "not_counted", title: "Couldn't check your query", message: known ?? "Grading is temporarily unavailable. Your query wasn't counted; please try again." };
     }
     const key = keySchema.safeParse(keyRes.data);
     if (!key.success) {
-      console.error("[sql] invalid challenge definition", { exerciseId });
+      logEvent("error", "sql.invalid_challenge_definition", { exerciseId });
       return { ok: false, kind: "not_counted", title: "Challenge unavailable", message: "This challenge can't be checked right now. Your query wasn't counted." };
     }
 
     // 3. Dataset version check.
     const dataset = DATASET_SQL[`${key.data.dataset_slug}@${key.data.dataset_version}`];
     if (!dataset || dataset.checksum !== key.data.dataset_checksum) {
-      console.error("[sql] dataset version mismatch", { exerciseId, dataset: `${key.data.dataset_slug}@${key.data.dataset_version}` });
+      logEvent("error", "sql.dataset_version_mismatch", { exerciseId, dataset: `${key.data.dataset_slug}@${key.data.dataset_version}` });
       return { ok: false, kind: "not_counted", title: "Dataset unavailable", message: "This challenge's dataset version isn't available. Your query wasn't counted." };
     }
 
@@ -130,7 +136,7 @@ export async function submitSqlChallengeAction(raw: z.input<typeof input>): Prom
       return { ok: false, kind: "not_counted", title: TIMEOUT_ERROR.title, message: `${TIMEOUT_ERROR.message} This wasn't counted as an attempt.` };
     }
     if (!exec.ok && exec.kind === "unavailable") {
-      console.error("[sql] sandbox unavailable", { exerciseId, detail: exec.message });
+      logEvent("error", "sql.sandbox_unavailable", { exerciseId, detail: exec.message });
       return { ok: false, kind: "not_counted", title: "Grading unavailable", message: "We couldn't run your query right now. It wasn't counted; please try again." };
     }
     if (!exec.ok) {
@@ -164,12 +170,12 @@ export async function submitSqlChallengeAction(raw: z.input<typeof input>): Prom
     };
   } catch (error) {
     if (error instanceof GradingNotConfiguredError) {
-      console.error("[sql] SQL_GRADER_SECRET is not set");
+      logEvent("error", "sql.SQL_GRADER_SECRET_missing");
       return { ok: false, kind: "not_counted", title: "Grading unavailable", message: "Challenge grading isn't configured on this server yet. Your query wasn't counted." };
     }
     const message = error && typeof error === "object" && "message" in error ? String((error as { message: unknown }).message) : "";
     const known = dbMessage(message);
-    if (!known) console.error("[sql] grading failed", { exerciseId, message: message.slice(0, 120) });
+    if (!known) logEvent("error", "sql.grading_failed", { exerciseId, message: message.slice(0, 120) });
     return { ok: false, kind: "not_counted", title: "Couldn't check your query", message: known ?? "Something went wrong while checking your query. It wasn't counted; please try again." };
   } finally {
     inFlight.delete(viewer.id);

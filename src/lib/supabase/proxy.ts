@@ -11,7 +11,7 @@ import type { Database } from "@/types/database";
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });
   const env = getPublicEnv();
-  if (!env) return { response, userId: null as string | null };
+  if (!env) return { response, userId: null as string | null, staffRoles: async () => [] as string[] };
 
   const supabase = createServerClient<Database>(env.supabaseUrl, env.supabaseAnonKey, {
     cookies: {
@@ -31,5 +31,12 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  return { response, userId: user?.id ?? null };
+  // Staff roles, looked up only for /admin requests (RLS lets users read their own roles).
+  const staffRoles = async (): Promise<string[]> => {
+    if (!user) return [];
+    const { data } = await supabase.from("user_roles").select("role_id").eq("user_id", user.id).in("role_id", ["admin", "reviewer"]);
+    return (data ?? []).map((r) => r.role_id);
+  };
+
+  return { response, userId: user?.id ?? null, staffRoles };
 }

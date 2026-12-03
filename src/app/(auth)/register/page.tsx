@@ -5,6 +5,7 @@ import { ResendConfirmationForm } from "@/components/auth/resend-confirmation-fo
 import { NotConfigured } from "@/components/ui/not-configured";
 import { isSupabaseConfigured } from "@/lib/env";
 import { safeNextPath } from "@/lib/routes";
+import { getPlatformSettings } from "@/server/admin/settings";
 
 export const metadata: Metadata = { title: "Create your account" };
 
@@ -35,6 +36,20 @@ export default async function RegisterPage({ searchParams }: Props) {
       </div>
       {!isSupabaseConfigured() && <NotConfigured />}
       <RegisterForm next={next ? safeNextPath(next, "") || undefined : undefined} />
+      <LegalNotice />
     </div>
+  );
+}
+
+/** Shown once the reviewed Terms of Use and Privacy Policy are published (Admin → Settings). */
+async function LegalNotice() {
+  const s = isSupabaseConfigured() ? await getPlatformSettings().catch(() => null) : null;
+  if (!s?.termsUrl && !s?.privacyPolicyUrl) return null;
+  return (
+    <p className="m-0 text-sm text-muted">
+      By creating an account you agree to the{" "}
+      {s.termsUrl ? <a className="link" href={s.termsUrl}>Terms of Use</a> : "Terms of Use"}
+      {s.privacyPolicyUrl && <> and confirm you have read the <a className="link" href={s.privacyPolicyUrl}>Privacy Policy</a></>}.
+    </p>
   );
 }

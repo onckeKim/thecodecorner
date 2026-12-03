@@ -1,4 +1,4 @@
-/** Shared with the static prototype, so a visitor's choice carries across both. */
+/** Theme preference key (also used by the original static prototype). */
 export const THEME_STORAGE_KEY = "tcc:theme";
 
 /**

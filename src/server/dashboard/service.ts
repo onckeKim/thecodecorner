@@ -14,6 +14,7 @@ import { latestAchievement, type AchievementView } from "@/server/achievements/s
 import { getRewardSummary, getWeekActivity, type RewardSummary } from "@/server/rewards/service";
 
 import type { Enrolment, PathOutline, PathProgress, Viewer } from "@/types/domain";
+import { logEvent } from "@/server/observability/log";
 
 /**
  * Builds everything the learner dashboard shows, for the signed-in viewer only.
@@ -50,6 +51,10 @@ export type DashboardData =
     };
 
 export async function getDashboardData(viewer: Viewer, now = new Date()): Promise<DashboardData> {
+  // Rewards don't depend on the enrolment, so they load alongside it instead of after it.
+  // Rewards are motivational extras: if they can't be read, the dashboard still works.
+  const rewardsP = getRewardSummary().catch((e) => { logEvent("error", "dashboard.rewards_unavailable", { detail: e instanceof Error ? e.message : "unknown" }); return null; });
+  const recentP = latestAchievement(viewer.id).catch(() => null);
   const primary = await getPrimaryEnrolment(viewer);
   if (primary.kind === "missing") return { kind: "no_enrolment", reason: primary.reason };
 
@@ -73,11 +78,7 @@ export async function getDashboardData(viewer: Viewer, now = new Date()): Promis
   const progress = computePathProgress(path, records, { enforcePrerequisites: enforce, bypassLocks: viewer.isAdmin });
   const pathLessonIds = new Set(path.courses.flatMap((c) => c.modules.flatMap((m) => m.lessons.map((l) => l.id))));
   const pathRecords = [...records.entries()].filter(([id]) => pathLessonIds.has(id)).map(([, r]) => r);
-  // Rewards are motivational extras: if they can't be read, the dashboard still works.
-  const [rewards, recent] = await Promise.all([
-    getRewardSummary().catch((e) => { console.error("[dashboard] rewards unavailable", e); return null; }),
-    latestAchievement(viewer.id).catch(() => null),
-  ]);
+  const [rewards, recent] = await Promise.all([rewardsP, recentP]);
   const activity = rewards
     ? await getWeekActivity(viewer.id, weekStart(now, rewards.timeZone), rewards.timeZone).catch(() => null)
     : null;

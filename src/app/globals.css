@@ -52,6 +52,12 @@
     padding-inline: var(--gutter);
   }
 
+  /* Keeps visually hidden (sr-only, absolutely positioned) labels inside a table's own scroll
+     area; without a positioned ancestor they escape it and widen the page on phones. */
+  .table-wrap {
+    position: relative;
+  }
+
   .site-header {
     position: sticky;
     top: 0;

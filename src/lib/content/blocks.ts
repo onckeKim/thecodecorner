@@ -67,7 +67,8 @@ export const imageBlock = z.object({
   alt: z.string().min(1, "Images need alt text").max(300),
   caption: z.string().max(300).optional(),
 });
-export const videoBlock = z.object({ type: z.literal("video"), title: z.string().min(1).max(160), url: safeUrl });
+/** Videos: a meaningful title (used as the player's accessible name) and an optional transcript. */
+export const videoBlock = z.object({ type: z.literal("video"), title: z.string().min(1).max(160), url: safeUrl, transcript: z.string().max(20000).optional() });
 export const linkBlock = z.object({
   type: z.literal("link"),
   url: safeUrl,

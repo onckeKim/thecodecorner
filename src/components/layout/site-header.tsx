@@ -57,7 +57,7 @@ export async function SiteHeader() {
 
           {viewer ? (
             <MenuPanel
-              label={`Account menu for ${viewer.displayName}`}
+              label=""
               trigger={
                 <>
                   <span
@@ -67,6 +67,8 @@ export async function SiteHeader() {
                     {viewer.displayName.slice(0, 1).toUpperCase()}
                   </span>
                   <span className="hidden max-w-32 truncate text-sm font-medium text-ink sm:inline">{viewer.displayName}</span>
+                  {/* Accessible name = visible name + this, so it contains what sighted users see (WCAG 2.5.3). */}
+                  <span className="sr-only">Account menu for {viewer.displayName}</span>
                 </>
               }
             >

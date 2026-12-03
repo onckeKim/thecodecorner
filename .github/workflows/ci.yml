@@ -1,0 +1,77 @@
+# Continuous integration: the automated part of the release gate on every push and pull request.
+# Stages 5-6 of the release gate (API and application gates against STAGING) run on demand
+# ("Run workflow") once the staging secrets below exist in the repository settings.
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      run_staging_gates:
+        description: "Also run the API and application gates against staging"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Typecheck, lint, unit tests, build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+        env:
+          NEXT_TELEMETRY_DISABLED: "1"
+
+  database:
+    name: Database security suite (migrations from scratch + RLS tests)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get install -y postgresql-client
+      - run: ./scripts/test-db.sh
+        env:
+          PGHOST: localhost
+          PGPORT: "5432"
+          PGUSER: postgres
+          PGPASSWORD: postgres
+
+  staging-gates:
+    name: Release gate against staging
+    if: github.event_name == 'workflow_dispatch' && inputs.run_staging_gates
+    needs: [verify, database]
+    runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.STAGING_SUPABASE_URL }}
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.STAGING_SUPABASE_ANON_KEY }}
+      GATE_PASSWORD: ${{ secrets.STAGING_GATE_PASSWORD }}
+      GATE_BASE_URL: ${{ secrets.STAGING_BASE_URL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx --yes playwright@1 install --with-deps chromium && npm install --no-save playwright@1
+      - run: node tests/release-gate/api-gate.mjs
+      - run: node tests/release-gate/app-gate.mjs

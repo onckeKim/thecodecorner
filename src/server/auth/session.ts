@@ -1,6 +1,7 @@
 import "server-only";
 
 import { redirect } from "next/navigation";
+import { headers } from "next/headers";
 import { connection } from "next/server";
 import { cache } from "react";
 
@@ -24,11 +25,20 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
   if (!isSupabaseConfigured()) return null;
   const supabase = await createClient();
 
-  const {
-    data: { user },
-    error,
-  } = await supabase.auth.getUser();
-  if (error || !user) return null;
+  // The proxy validates the session with Supabase Auth on every request and forwards the
+  // user id in a header it controls (any client-sent value is stripped first). Reusing it
+  // saves a second Auth round trip per request; without it (e.g. a code path the proxy
+  // doesn't cover) we ask Supabase Auth directly. RLS still authorises every query from the
+  // session token itself.
+  const forwarded = (await headers()).get("x-tcc-auth-user");
+  let user: { id: string; email?: string | null } | null;
+  if (forwarded !== null) {
+    user = forwarded ? { id: forwarded } : null;
+  } else {
+    const { data, error } = await supabase.auth.getUser();
+    user = error ? null : data.user;
+  }
+  if (!user) return null;
 
   const loadProfile = () =>
     supabase

@@ -297,12 +297,8 @@ from (values
 join public.lessons l on l.slug = r.lesson_slug
 where not exists (select 1 from public.lesson_resources x where x.lesson_id = l.id and x.title = r.title);
 
--- A draft lesson to demonstrate unpublished content (visible to admins only).
-insert into public.lessons (module_id, slug, title, summary, sort_order, status, created_by, content)
-select m.id, 'grouping-and-aggregation', 'Grouping and Aggregation', 'GROUP BY, COUNT, SUM and HAVING. Coming soon.', 5, 'draft', null,
-       '[{"type":"paragraph","text":"Draft content."}]'::jsonb
-from public.modules m where m.slug = 'sql-fundamentals'
-on conflict (module_id, slug) do nothing;
+-- (The draft "Grouping and Aggregation" demo lesson now lives in supabase/tests/fixtures.sql:
+-- production seeds contain launch content only.)
 
 -- -----------------------------------------------------------------------------
 -- Assessments (Phase 5). Development question banks, not the final curriculum.

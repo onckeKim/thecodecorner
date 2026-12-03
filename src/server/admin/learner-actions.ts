@@ -64,12 +64,13 @@ export async function adjustXpAction(_prev: ActionResult, formData: FormData): P
     const f = parse(z.object({
       user_id: z.uuid(),
       amount: z.preprocess((v) => Number(v), z.number().int("Whole numbers only").refine((n) => n !== 0, "The amount can't be 0").refine((n) => Math.abs(n) <= 100000, "Too large")),
-      reason, confirm_large: z.string().optional(),
+      reason, confirm_large: z.string().optional(), request_id: z.uuid().optional(),
     }), formData);
     if (typeof f === "string") return fail(f);
     if (Math.abs(f.amount) >= 500 && f.confirm_large !== "on") return fail("Adjustments of 500 XP or more need the confirmation box ticked.");
     const supabase = await createClient();
-    must(await supabase.rpc("admin_adjust_xp", { p_user_id: f.user_id, p_amount: f.amount, p_reason: f.reason }));
+    // request_id is issued with the form, so a double submission records one adjustment.
+    must(await supabase.rpc("admin_adjust_xp", { p_user_id: f.user_id, p_amount: f.amount, p_reason: f.reason, p_request_id: f.request_id ?? null }));
     refresh(f.user_id);
     return ok(`Adjustment of ${f.amount > 0 ? "+" : ""}${f.amount} XP recorded as a new transaction.`);
   });
@@ -84,5 +85,20 @@ export async function setAchievementAction(_prev: ActionResult, formData: FormDa
     must(await (f.op === "award" ? supabase.rpc("admin_award_achievement", args) : supabase.rpc("admin_revoke_achievement", args)));
     refresh(f.user_id);
     return ok(f.op === "award" ? "Achievement awarded." : "Achievement revoked. The award stays on record and won't be re-awarded automatically.");
+  });
+}
+
+/**
+ * Privacy access request: returns everything stored about a learner as JSON (the database
+ * function is admin-only and writes an audit entry with the reason). Uploaded files are listed
+ * by name and storage path; their contents are exported separately (see the privacy runbook).
+ */
+export async function exportLearnerDataAction(_prev: ActionResult, formData: FormData): Promise<ActionResult> {
+  return adminAction(async () => {
+    const f = parse(z.object({ user_id: z.uuid(), reason }), formData);
+    if (typeof f === "string") return fail(f);
+    const supabase = await createClient();
+    const data = must(await supabase.rpc("admin_export_learner_data", { p_user_id: f.user_id, p_reason: f.reason }));
+    return { status: "success", message: "Export ready. The download should start automatically.", data: { json: JSON.stringify(data, null, 2), filename: `learner-${f.user_id}.json` } };
   });
 }

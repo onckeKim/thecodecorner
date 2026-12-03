@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
-import { headers } from "next/headers";
 import Link from "next/link";
 
 import { Callout } from "@/components/ui/callout";
 import { isSupabaseConfigured } from "@/lib/env";
-import { rateLimit } from "@/lib/rate-limit";
 import { certificateDate } from "@/lib/rewards/certificate-pdf";
 import { verifyCertificate, type CertificateVerification } from "@/server/achievements/service";
+import { checkRateLimit, clientIp } from "@/server/security/rate-limit";
 
 export const metadata: Metadata = {
   title: "Verify a certificate",
@@ -23,9 +22,8 @@ type Props = { params: Promise<{ code: string }> };
  */
 export default async function VerifyCertificatePage({ params }: Props) {
   const { code } = await params;
-  const h = await headers();
-  const ip = (h.get("x-forwarded-for") ?? "").split(",")[0]?.trim() || h.get("x-real-ip") || "unknown";
-  const limited = !rateLimit(`verify:${ip}`, 30, 60_000).ok;
+  // Shared across server instances; slows enumeration (codes are 128-bit random anyway).
+  const limited = isSupabaseConfigured() && !(await checkRateLimit("verifyIp", await clientIp())).ok;
 
   let result: CertificateVerification | null = null;
   let failed = false;

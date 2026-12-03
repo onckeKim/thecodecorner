@@ -40,6 +40,9 @@ export function ProfileForm({ profile, timezones, roles }: { profile: ProfileVie
           <input id="lastName" name="lastName" className="input" defaultValue={profile.lastName ?? ""} required maxLength={60} autoComplete="family-name" aria-invalid={!!err.lastName} aria-describedby={err.lastName ? "lastName-error" : undefined} />
           {err.lastName && <span id="lastName-error" className="field-error">{err.lastName}</span>}
         </div>
+        <p id="name-hint" className="hint m-0 sm:col-span-2">
+          Your first and last name are printed on certificates you earn and shown on each certificate’s public verification page, together with the path, dates and certificate number.
+        </p>
       </div>
 
       <div className="field">

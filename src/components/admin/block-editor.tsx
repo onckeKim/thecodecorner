@@ -40,7 +40,7 @@ function fromBlock(b: ContentBlock): Draft {
     case "key_terms": f.items = b.items.map((i) => `${i.term}: ${i.definition}`).join("\n"); break;
     case "example": f.title = b.title; f.text = b.text ?? ""; f.language = b.code?.language ?? "sql"; f.code = b.code?.code ?? ""; break;
     case "image": f.src = b.src; f.alt = b.alt; f.caption = b.caption ?? ""; break;
-    case "video": f.title = b.title; f.url = b.url; break;
+    case "video": f.title = b.title; f.url = b.url; f.transcript = b.transcript ?? ""; break;
     case "link": f.url = b.url; f.title = b.title; f.description = b.description ?? ""; break;
     case "resources": f.title = b.title ?? ""; break;
     case "sql_practice": f.dataset = b.dataset; f.title = b.title ?? ""; f.instructions = b.instructions ?? ""; f.starter_sql = b.starter_sql; break;
@@ -64,7 +64,7 @@ function toRaw(d: Draft): Record<string, unknown> {
     case "key_terms": return { type: "key_terms", items: lines(f.items).map((l) => { const i = l.indexOf(":"); return { term: i > 0 ? l.slice(0, i).trim() : l, definition: i > 0 ? l.slice(i + 1).trim() : "" }; }) };
     case "example": return { type: "example", title: f.title ?? "", text: opt(f.text), code: opt(f.code) ? { language: f.language || "text", code: f.code } : undefined };
     case "image": return { type: "image", src: (f.src ?? "").trim(), alt: (f.alt ?? "").trim(), caption: opt(f.caption) };
-    case "video": return { type: "video", title: f.title ?? "", url: (f.url ?? "").trim() };
+    case "video": return { type: "video", title: f.title ?? "", url: (f.url ?? "").trim(), ...(f.transcript?.trim() ? { transcript: f.transcript.trim() } : {}) };
     case "link": return { type: "link", url: (f.url ?? "").trim(), title: f.title ?? "", description: opt(f.description) };
     case "resources": return { type: "resources", title: opt(f.title) };
     case "sql_practice": return { type: "sql_practice", dataset: f.dataset ?? "", title: opt(f.title), instructions: opt(f.instructions), starter_sql: f.starter_sql || "SELECT *\nFROM \nLIMIT 10;" };
@@ -226,7 +226,7 @@ function BlockFields({ d, i, update, datasets }: { d: Draft; i: number; update: 
     case "key_terms": return text("items", "Terms (one per line: Term: definition)", { rows: 5, placeholder: "KPI: A measurable value showing progress towards a goal" });
     case "example": return <>{text("title", "Title")}{text("text", "Explanation (optional)", { rows: 3, hint: inline })}{select("language", "Code language", LANGS.map((l) => [l, l.toUpperCase()]))}{text("code", "Code (optional)", { rows: 5, mono: true })}</>;
     case "image": return <>{text("src", "Image address (https)", { placeholder: "https://…", hint: "Use an https image you have the right to use." })}{text("alt", "Alt text (describe the image for screen-reader users)")}{text("caption", "Caption (optional)")}</>;
-    case "video": return <>{text("title", "Title")}{text("url", "Video address (https)", { hint: "YouTube and Vimeo links are embedded privately; other addresses appear as a link." })}</>;
+    case "video": return <>{text("title", "Title")}{text("url", "Video address (https)", { hint: "YouTube and Vimeo links are embedded privately; other addresses appear as a link." })}{text("transcript", "Transcript (recommended)", { rows: 5, hint: "Shown below the video for learners who can't watch or hear it. Essential learning shouldn't be video-only." })}</>;
     case "link": return <>{text("url", "Address (https)")}{text("title", "Link text")}{text("description", "Description (optional)")}</>;
     case "resources": return <>{text("title", "Heading (optional)", { hint: "Shows the lesson's downloads here. Add files under Resources on this lesson." })}</>;
     case "sql_practice": return <>{select("dataset", "Training dataset", datasets.map((x) => [x.slug, x.name]))}{text("title", "Title (optional)")}{text("instructions", "Instructions (optional)", { rows: 2 })}{text("starter_sql", "Starter SQL", { rows: 4, mono: true })}</>;

@@ -30,7 +30,7 @@ type Props = {
   declarationText: string | null;
 };
 
-type Upload = { name: string; percent: number; xhr: XMLHttpRequest | null; fileId: string | null };
+type Upload = { name: string; percent: number; xhr: XMLHttpRequest | null; fileId: string | null; note?: string };
 
 /** Uploads one file to its signed URL, reporting progress. Resolves on HTTP 2xx. */
 function putFile(url: string, file: File, mimeType: string, onProgress: (pct: number) => void, register: (x: XMLHttpRequest) => void): Promise<void> {
@@ -42,11 +42,49 @@ function putFile(url: string, file: File, mimeType: string, onProgress: (pct: nu
     xhr.setRequestHeader("x-upsert", "false");
     xhr.setRequestHeader("cache-control", "max-age=3600");
     xhr.upload.onprogress = (e) => e.lengthComputable && onProgress(Math.round((e.loaded / e.total) * 100));
-    xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new Error(`upload failed (${xhr.status})`)));
+    xhr.onload = () => (xhr.status >= 200 && xhr.status < 300 ? resolve() : reject(new UploadHttpError(xhr.status)));
     xhr.onerror = () => reject(new Error("network"));
     xhr.onabort = () => reject(new Error("aborted"));
     xhr.send(file);
   });
+}
+
+class UploadHttpError extends Error {
+  constructor(readonly status: number) {
+    super(`upload failed (${status})`);
+  }
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Waits (up to a minute) for the browser to report it is back online. */
+async function waitForOnline() {
+  for (let i = 0; i < 60 && typeof navigator !== "undefined" && !navigator.onLine; i++) await sleep(1000);
+}
+
+/**
+ * putFile with retries for interrupted connections: network errors, timeouts, rate limits and
+ * server errors are retried up to 3 times (the signed URL stays valid for 2 hours). A 409 on a
+ * retry means an earlier attempt did reach storage; the server's confirm step then checks the
+ * stored file's size and signature, so nothing unverified is accepted.
+ */
+async function putFileWithRetry(
+  url: string, file: File, mimeType: string, onProgress: (pct: number) => void, register: (x: XMLHttpRequest) => void, onRetry: (attempt: number) => void,
+): Promise<void> {
+  const delays = [2000, 5000, 10000];
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await putFile(url, file, mimeType, onProgress, register);
+    } catch (err) {
+      if (err instanceof Error && err.message === "aborted") throw err;
+      if (attempt > 0 && err instanceof UploadHttpError && err.status === 409) return;
+      const retryable = !(err instanceof UploadHttpError) || err.status === 408 || err.status === 429 || err.status >= 500;
+      if (!retryable || attempt >= delays.length) throw err;
+      onRetry(attempt + 1);
+      await waitForOnline();
+      await sleep(delays[attempt] ?? 10000);
+    }
+  }
 }
 
 export function ProjectWorkspace(props: Props) {
@@ -103,12 +141,13 @@ export function ProjectWorkspace(props: Props) {
       return;
     }
     try {
-      await putFile(
+      await putFileWithRetry(
         req.signedUrl,
         file,
         req.mimeType,
-        (percent) => setUploads((u) => (u[d.id] ? { ...u, [d.id]: { ...u[d.id]!, percent } } : u)),
+        (percent) => setUploads((u) => (u[d.id] ? { ...u, [d.id]: { ...u[d.id]!, percent, note: undefined } } : u)),
         (xhr) => setUploads((u) => (u[d.id] ? { ...u, [d.id]: { ...u[d.id]!, xhr, fileId: req.fileId } } : u)),
+        (n) => setUploads((u) => (u[d.id] ? { ...u, [d.id]: { ...u[d.id]!, percent: 0, note: `Connection interrupted. Retrying (attempt ${n + 1} of 4)…` } } : u)),
       );
       const done = await confirmUploadAction({ fileId: req.fileId, projectSlug });
       if (!done.ok) setErrors((e) => ({ ...e, [d.id]: done.message }));
@@ -116,7 +155,7 @@ export function ProjectWorkspace(props: Props) {
       const aborted = err instanceof Error && err.message === "aborted";
       // The registered file never completed: remove it so it doesn't block submission.
       await removeFileAction({ fileId: req.fileId, projectSlug });
-      if (!aborted) setErrors((e) => ({ ...e, [d.id]: "The upload failed. Check your connection and try again." }));
+      if (!aborted) setErrors((e) => ({ ...e, [d.id]: "The upload failed after several tries. Check your connection and try again. Large files upload more reliably on a stable Wi-Fi connection." }));
     } finally {
       setUploads((u) => ({ ...u, [d.id]: undefined }));
       router.refresh();
@@ -189,6 +228,7 @@ export function ProjectWorkspace(props: Props) {
                   <div className="progress" role="progressbar" aria-label={`Uploading ${up.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={up.percent}>
                     <span style={{ width: `${up.percent}%` }} />
                   </div>
+                  {up.note && <p className="m-0 text-sm text-muted" role="status">{up.note}</p>}
                   <div><button type="button" className="btn btn--ghost btn--sm" onClick={() => up.xhr?.abort()} disabled={!up.xhr}>Cancel upload</button></div>
                 </div>
               ) : (

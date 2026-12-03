@@ -4,6 +4,7 @@ import { z } from "zod";
 import { routes } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/server/auth/session";
+import { logEvent } from "@/server/observability/log";
 
 /** Signed URLs are short-lived: long enough to start the download, useless if shared later. */
 const SIGNED_URL_SECONDS = 60;
@@ -39,7 +40,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     .eq("id", resourceId)
     .maybeSingle();
   if (error) {
-    console.error("[downloads] resource lookup failed", { code: error.code });
+    logEvent("error", "downloads.resource_lookup_failed", { code: error.code });
     return unavailable("error");
   }
   if (!resource) return unavailable("missing");
@@ -49,7 +50,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     p_lesson_id: resource.lesson_id,
   });
   if (accessError) {
-    console.error("[downloads] access check failed", { code: accessError.code });
+    logEvent("error", "downloads.access_check_failed", { code: accessError.code });
     return unavailable("error");
   }
   if (!allowed) return unavailable("locked");
@@ -65,7 +66,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     .from(BUCKET)
     .createSignedUrl(resource.storage_path, SIGNED_URL_SECONDS, { download: filename });
   if (signError || !signed?.signedUrl) {
-    console.error("[downloads] could not sign resource", { resourceId, message: signError?.message });
+    logEvent("error", "downloads.could_not_sign_resource", { resourceId, message: signError?.message });
     return unavailable("missing");
   }
   return go(signed.signedUrl);

@@ -6,6 +6,8 @@ import { redirect } from "next/navigation";
 import { getPublicEnv, isSupabaseConfigured } from "@/lib/env";
 import { routes, safeNextPath } from "@/lib/routes";
 import { createClient, type ServerSupabaseClient } from "@/lib/supabase/server";
+import { logEvent } from "@/server/observability/log";
+import { checkRateLimit, checkRateLimits, clientIp, peekRateLimit } from "@/server/security/rate-limit";
 import type { FormState } from "@/types/domain";
 
 import {
@@ -77,6 +79,12 @@ export async function signIn(_prev: FormState<SignInField>, formData: FormData):
     return { status: "error", message: "Please fix the highlighted fields.", fieldErrors: fieldErrorsFrom<SignInField>(parsed.error), values };
   }
 
+  // Application-level limits (per visitor and per account), in front of Supabase's own. They
+  // matter because Supabase sees every sign-in as coming from this server's address.
+  // Per account only failed attempts count (peek first, record a failure afterwards).
+  const ipOk = (await checkRateLimit("loginIp", await clientIp())).ok;
+  if (!ipOk || !(await peekRateLimit("loginFailuresEmail", parsed.data.email)).ok) return { status: "error", message: RATE_LIMITED, values };
+
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signInWithPassword({ email: parsed.data.email, password: parsed.data.password });
 
@@ -91,6 +99,7 @@ export async function signIn(_prev: FormState<SignInField>, formData: FormData):
     }
     if (error && isRateLimit(error)) return { status: "error", message: RATE_LIMITED, values };
     if (error && isNetwork(error)) return { status: "error", message: NETWORK, values };
+    await checkRateLimit("loginFailuresEmail", parsed.data.email);
     return {
       status: "error",
       message: "Incorrect email or password.",
@@ -119,6 +128,7 @@ export async function signUp(_prev: FormState<SignUpField>, formData: FormData):
     return { status: "error", message: "Please fix the highlighted fields.", fieldErrors: fieldErrorsFrom<SignUpField>(parsed.error), values };
   }
   const { firstName, lastName, email, password } = parsed.data;
+  if (!(await checkRateLimit("registerIp", await clientIp())).ok) return { status: "error", message: RATE_LIMITED, values };
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
@@ -132,15 +142,9 @@ export async function signUp(_prev: FormState<SignUpField>, formData: FormData):
   });
 
   if (error) {
-    if (error.code === "user_already_exists" || error.code === "email_exists") {
-      return {
-        status: "error",
-        message: "An account with this email address already exists.",
-        fieldErrors: { email: "This email address is already registered." },
-        link: { href: `${routes.login}?email=${encodeURIComponent(email)}`, label: "Sign in instead" },
-        values,
-      };
-    }
+    // Same answer as a successful registration, so the form can't be used to find out
+    // whether an address has an account.
+    if (error.code === "user_already_exists" || error.code === "email_exists") return registeredMessage(email);
     if (error.code === "weak_password") {
       return { status: "error", message: "Please choose a stronger password.", fieldErrors: { password: "This password is too weak or too common." }, values };
     }
@@ -153,7 +157,7 @@ export async function signUp(_prev: FormState<SignUpField>, formData: FormData):
     if (isRateLimit(error)) return { status: "error", message: RATE_LIMITED, values };
     if (isNetwork(error)) return { status: "error", message: NETWORK, values };
     // Operator log without personal data or passwords.
-    console.error("[auth] sign-up failed", { code: error.code, status: error.status });
+    logEvent("error", "auth.sign_up_failed", { code: error.code, status: error.status });
     if (/confirmation email|sending email|smtp/i.test(error.message)) {
       return { status: "error", message: "Your account couldn’t be created because the confirmation email failed to send. Please try again later.", values };
     }
@@ -168,9 +172,13 @@ export async function signUp(_prev: FormState<SignUpField>, formData: FormData):
 
   // Email confirmation enabled. Supabase returns the same response for an address that
   // is already registered (no identities), deliberately not revealing that it exists.
+  return registeredMessage(email);
+}
+
+function registeredMessage(email: string): FormState<SignUpField> {
   return {
     status: "success",
-    message: `We’ve sent a confirmation link to ${email}. Open it to activate your account, then you’ll continue to onboarding.`,
+    message: `We’ve sent a confirmation link to ${email}. Open it to activate your account, then you’ll continue to onboarding. If you already have an account, sign in or reset your password instead.`,
     values: { email },
   };
 }
@@ -180,6 +188,8 @@ export async function resendConfirmation(_prev: FormState<"email">, formData: Fo
   if (!isSupabaseConfigured()) return NOT_CONFIGURED;
   const parsed = forgotPasswordSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return { status: "error", fieldErrors: fieldErrorsFrom<"email">(parsed.error), message: "Enter a valid email address." };
+  const limited = await checkRateLimits([["registerIp", await clientIp()], ["resendEmail", parsed.data.email]]);
+  if (!limited.ok) return { status: "error", message: RATE_LIMITED, values: { email: parsed.data.email } };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.resend({
@@ -208,6 +218,8 @@ export async function requestPasswordReset(
   if (!parsed.success) {
     return { status: "error", message: "Please fix the highlighted field.", fieldErrors: fieldErrorsFrom<ForgotPasswordField>(parsed.error), values: { email } };
   }
+  const limited = await checkRateLimits([["resetIp", await clientIp()], ["resetEmail", parsed.data.email]]);
+  if (!limited.ok) return { status: "error", message: RATE_LIMITED, values: { email } };
 
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(parsed.data.email, {
@@ -217,7 +229,7 @@ export async function requestPasswordReset(
   if (error) {
     if (isRateLimit(error)) return { status: "error", message: RATE_LIMITED, values: { email } };
     if (isNetwork(error)) return { status: "error", message: NETWORK, values: { email } };
-    console.error("[auth] password reset request failed", { code: error.code, status: error.status });
+    logEvent("error", "auth.reset_request_failed", { code: error.code, status: error.status });
   }
   // Same response whether or not the address is registered.
   return {
@@ -251,6 +263,7 @@ export async function updatePassword(
     };
   }
 
+  if (!(await checkRateLimit("passwordUpdateUser", user.id)).ok) return { status: "error", message: RATE_LIMITED };
   const { error } = await supabase.auth.updateUser({ password: parsed.data.password });
   if (error) {
     if (error.code === "same_password") {
@@ -263,7 +276,7 @@ export async function updatePassword(
       return { status: "error", message: "Your password reset link has expired.", link: { href: routes.forgotPassword, label: "Request a new link" } };
     }
     if (isRateLimit(error)) return { status: "error", message: RATE_LIMITED };
-    console.error("[auth] password update failed", { code: error.code, status: error.status });
+    logEvent("error", "auth.password_update_failed", { code: error.code, status: error.status });
     return { status: "error", message: "We couldn’t update your password. Please try again." };
   }
 

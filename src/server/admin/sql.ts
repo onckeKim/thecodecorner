@@ -35,7 +35,7 @@ export async function getChallengeAdmin(id: string) {
     supabase.from("exercise_solutions").select("solution, expected_columns, expected_rows, dataset_checksum, order_matters, column_match, allow_extra_columns, numeric_tolerance, case_sensitive, ignore_duplicates, explanation, updated_at").eq("exercise_id", id).maybeSingle(),
     supabase.from("exercise_hints").select("id, hint_text, sort_order, updated_at").eq("exercise_id", id).order("sort_order"),
     supabase.from("exercise_attempts").select("id", { count: "exact", head: true }).eq("exercise_id", id),
-    supabase.rpc("exercise_problems", { p_exercise_id: id }),
+    supabase.rpc("entity_publish_problems", { p_type: "exercise", p_id: id }),
   ]);
   return { challenge: e, solution: sol.data, hints: hints.data ?? [], attempts: attempts.count ?? 0, problems: (problems.data as string[] | null) ?? [] };
 }

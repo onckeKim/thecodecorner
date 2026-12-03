@@ -57,8 +57,8 @@ export function CourseContents({
                       <StatusIcon status={ls?.status ?? "not_started"} locked={state === "locked"} index={li + 1} />
                       <span className="min-w-0 flex-1 text-sm leading-snug">
                         {lesson.title}
-                        {!lesson.isRequired && <span className="text-subtle"> · optional</span>}
-                        {notes[lesson.id] && <span className="block text-xs text-subtle">{notes[lesson.id]}</span>}
+                        {!lesson.isRequired && <span className="text-muted"> · optional</span>}
+                        {notes[lesson.id] && <span className="block text-xs text-muted">{notes[lesson.id]}</span>}
                       </span>
                       <span className="sr-only">({STATE_TEXT[state]})</span>
                     </>
@@ -69,7 +69,7 @@ export function CourseContents({
                       {state === "current" ? (
                         <span aria-current="page" className={cn(cls, "border-accent bg-accent-soft font-medium text-ink")}>{inner}</span>
                       ) : state === "locked" ? (
-                        <span className={cn(cls, "border-transparent text-subtle opacity-75")}>{inner}</span>
+                        <span className={cn(cls, "border-transparent text-muted")}>{inner}</span>
                       ) : (
                         <Link
                           href={routes.lesson(pathSlug, course.slug, mod.slug, lesson.slug)}

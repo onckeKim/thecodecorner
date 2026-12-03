@@ -40,7 +40,7 @@ export async function getAssessment(id: string) {
   const [qs, attempts, problems] = await Promise.all([
     supabase.from("assessment_questions").select("id, question_type, prompt, code, hint, points, sort_order, is_active, updated_at").eq("assessment_id", id).order("sort_order"),
     supabase.from("assessment_attempts").select("id", { count: "exact", head: true }).eq("assessment_id", id),
-    supabase.rpc("assessment_problems", { p_assessment_id: id }),
+    supabase.rpc("entity_publish_problems", { p_type: "assessment", p_id: id }),
   ]);
   const ids = (qs.data ?? []).map((q) => q.id);
   const [opts, keys] = ids.length

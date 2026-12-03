@@ -7,6 +7,7 @@ import { DEFAULT_LEVELS, levelProgress, safeXp, type LevelDefinition, type Level
 import { createClient } from "@/lib/supabase/server";
 import { DataAccessError } from "@/server/curriculum/service";
 import type { RewardNotificationKind } from "@/types/database";
+import { logEvent } from "@/server/observability/log";
 
 /**
  * Rewards read model for the signed-in learner. XP, learning days, achievements and
@@ -58,7 +59,7 @@ export const getRewardSummary = cache(async (options: { retryPending?: boolean }
     const supabase = await createClient();
     const { error } = await supabase.rpc("sync_my_rewards");
     if (!error) s = await readSummary();
-    else console.error("[rewards] retry failed", { code: error.code });
+    else logEvent("error", "rewards.retry_failed", { code: error.code });
   }
   const levels = await getLevels();
   const totalXp = safeXp(s.total_xp);
@@ -80,7 +81,7 @@ export const getRewardSummary = cache(async (options: { retryPending?: boolean }
 export async function syncMyRewards(): Promise<void> {
   const supabase = await createClient();
   const { error } = await supabase.rpc("sync_my_rewards");
-  if (error) console.error("[rewards] sync failed", { code: error.code });
+  if (error) logEvent("error", "rewards.sync_failed", { code: error.code });
 }
 
 export type XpEntry = { id: string; amount: number; description: string | null; awardedAt: string; kind: "award" | "adjustment" };
@@ -110,7 +111,7 @@ export const getUnseenNotifications = cache(async (userId: string, limit = 12): 
     .order("created_at", { ascending: false })
     .limit(limit);
   if (error) {
-    console.error("[rewards] notifications unavailable", { code: error.code });
+    logEvent("error", "rewards.notifications_unavailable", { code: error.code });
     return [];
   }
   return (data ?? []).map((n) => ({ id: n.id, kind: n.kind, title: n.title, body: n.body, createdAt: n.created_at }));

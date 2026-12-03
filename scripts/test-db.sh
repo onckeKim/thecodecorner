@@ -17,4 +17,5 @@ for f in supabase/migrations/*.sql; do "${PSQL[@]}" -d "$DB" -f "$f"; done
 "${PSQL[@]}" -d "$DB" -f supabase/seed_sql.sql
 "${PSQL[@]}" -d "$DB" -f supabase/seed_projects.sql
 "${PSQL[@]}" -d "$DB" -f supabase/seed_project_data.sql
+"${PSQL[@]}" -d "$DB" -f supabase/tests/fixtures.sql
 "${PSQL[@]}" -d "$DB" -o /dev/null -f supabase/tests/rls_and_progress_test.sql 2>&1 | sed 's/^psql:[^ ]* //; s/^NOTICE:  //'

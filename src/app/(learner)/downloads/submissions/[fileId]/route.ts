@@ -4,6 +4,7 @@ import { z } from "zod";
 import { routes } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/server/auth/session";
+import { logEvent } from "@/server/observability/log";
 
 const SIGNED_URL_SECONDS = 60;
 const BUCKET = "project-submissions";
@@ -36,7 +37,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     .eq("id", fileId)
     .maybeSingle();
   if (error) {
-    console.error("[downloads] submission file lookup failed", { code: error.code });
+    logEvent("error", "downloads.submission_file_lookup_failed", { code: error.code });
     return unavailable("error");
   }
   if (!file || file.upload_status !== "uploaded") return unavailable("missing");
@@ -45,7 +46,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     .from(BUCKET)
     .createSignedUrl(file.storage_path, SIGNED_URL_SECONDS, { download: file.original_filename });
   if (signError || !signed?.signedUrl) {
-    console.error("[downloads] could not sign submission file", { fileId, message: signError?.message });
+    logEvent("error", "downloads.could_not_sign_submission_file", { fileId, message: signError?.message });
     return unavailable("missing");
   }
   return go(signed.signedUrl);

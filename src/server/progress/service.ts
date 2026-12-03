@@ -7,6 +7,7 @@ import { getEnforcePrerequisites, getPathOutline, getPathSlugById, DataAccessErr
 import type { CompleteLessonResult, Enrolment, LessonRecord, PathOutline, PathProgress, Viewer } from "@/types/domain";
 
 import { computePathProgress } from "./compute";
+import { logEvent } from "@/server/observability/log";
 
 /**
  * Progress service: enrolments and lesson/course/path progress for the *current* user.
@@ -115,7 +116,7 @@ export async function getPrimaryEnrolment(viewer: Viewer): Promise<PrimaryEnrolm
   // Recovery: never duplicates; never re-activates a withdrawn enrolment.
   const { data, error } = await supabase.rpc("ensure_default_enrolment");
   if (error) {
-    console.error("[progress] enrolment recovery failed", { code: error.code });
+    logEvent("error", "progress.enrolment_recovery_failed", { code: error.code });
     return { kind: "missing", reason: "recovery_failed" };
   }
   const result = (data ?? {}) as { enrolment_id?: string | null; status?: string | null; path_slug?: string | null; created?: boolean };

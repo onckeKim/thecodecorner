@@ -1490,4 +1490,72 @@ delete from auth.users where id = '00000000-0000-0000-0000-0000000000f4';
 select tests.ok((select created_by is null and reason is not null from public.xp_transactions where id = (select id from t_tmpadj)), 'a deleted admin''s XP adjustment is kept with its reason');
 select tests.ok(exists (select 1 from public.admin_audit_log where action = 'xp.adjusted' and actor_id = '00000000-0000-0000-0000-0000000000f4'), 'the audit trail still names the deleted admin');
 
+-- =============================================================================================
+-- Phase 11: production hardening
+-- =============================================================================================
+create or replace function tests.rl(p_key text, p_limit int, p_window int, p_at bigint default null, p_sig text default null) returns jsonb language sql as $$
+  select public.rate_limit_hit(p_key, p_limit, p_window, coalesce(p_at, tests.now_s()),
+    coalesce(p_sig, tests.sign(format('ratelimit|%s|%s|%s|%s', p_key, p_limit, p_window, coalesce(p_at, tests.now_s()))))) $$;
+grant execute on function tests.rl(text, int, int, bigint, text) to anon, authenticated;
+begin;
+set local role anon;
+select tests.ok((tests.rl(repeat('a', 64), 2, 60) ->> 'allowed')::boolean, 'rate limit: first request allowed');
+select tests.ok((tests.rl(repeat('a', 64), 2, 60) ->> 'allowed')::boolean, 'rate limit: second request allowed');
+select tests.ok(not (tests.rl(repeat('a', 64), 2, 60) ->> 'allowed')::boolean, 'rate limit: third request in the window refused');
+select tests.ok((tests.rl(repeat('b', 64), 2, 60) ->> 'allowed')::boolean, 'rate limit: other keys are counted separately');
+select tests.denied($$select public.rate_limit_hit(repeat('c', 64), 2, 60, tests.now_s(), 'forged')$$, 'rate limit: a forged signature is refused');
+select tests.denied($$select tests.rl(repeat('c', 64), 2, 60, tests.now_s() - 600)$$, 'rate limit: a stale signed request is refused');
+select tests.denied($$select tests.rl('not-a-hash', 2, 60)$$, 'rate limit: keys must be opaque hashes');
+select tests.denied($$select * from private.rate_limits$$, 'rate limit counters are not readable');
+commit;
+update private.rate_limits set window_start = now() - interval '2 minutes' where key = repeat('a', 64);
+select tests.ok((tests.rl(repeat('a', 64), 2, 60) ->> 'allowed')::boolean, 'rate limit: a new window starts after it expires');
+select tests.ok((select count(*) = 0 from private.rate_limits where key !~ '^[0-9a-f]{64}$'), 'rate limit stores no raw identifiers');
+create or replace function tests.rl_peek(p_key text, p_limit int, p_window int, p_sig text default null) returns jsonb language sql as $$
+  select public.rate_limit_peek(p_key, p_limit, p_window, tests.now_s(),
+    coalesce(p_sig, tests.sign(format('ratelimit-peek|%s|%s|%s|%s', p_key, p_limit, p_window, tests.now_s())))) $$;
+select tests.ok((tests.rl_peek(repeat('d', 64), 2, 60) ->> 'allowed')::boolean, 'rate limit peek: a fresh key is allowed');
+select tests.ok((select count(*) = 0 from private.rate_limits where key = repeat('d', 64)), 'rate limit peek records nothing');
+select tests.rl(repeat('d', 64), 2, 60); select tests.rl(repeat('d', 64), 2, 60);
+select tests.ok(not (tests.rl_peek(repeat('d', 64), 2, 60) ->> 'allowed')::boolean, 'rate limit peek: refused once the recorded failures reach the limit');
+select tests.denied($$select tests.rl_peek(repeat('d', 64), 2, 60, tests.sign(format('ratelimit|%s|%s|%s|%s', repeat('d', 64), 2, 60, tests.now_s())))$$,
+  'rate limit peek: a signature for another purpose is refused');
+
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000f2","role":"authenticated"}';
+select tests.denied($$select public.assessment_problems((select id from public.assessments limit 1))$$, 'learners cannot call the assessment validator directly');
+select tests.denied($$select public.exercise_problems((select id from public.exercises limit 1))$$, 'learners cannot call the challenge validator directly');
+select tests.denied($$select public.admin_export_learner_data(auth.uid(), 'I want my data please')$$, 'learners cannot use the admin data export');
+select tests.ok(public.start_assessment_attempt((select id from public.assessments where status = 'published' and lesson_id in
+  (select l.id from public.lessons l join public.modules m on m.id = l.module_id join public.courses c on c.id = m.course_id where c.slug = 'data-fundamentals') order by title limit 1)) is not null,
+  'learners can still start quizzes (the validator runs inside the trusted function)');
+commit;
+
+begin;
+set local role authenticated;
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-0000000000ad","role":"authenticated"}';
+create temp table t_p11a (id uuid);
+with x as (insert into public.assessments (lesson_id, title, status)
+  values ((select id from public.lessons where slug = 'grouping-and-aggregation'), 'P11 empty quiz', 'draft') returning id)
+insert into t_p11a select id from x;
+select tests.denied($$update public.assessments set status = 'published' where id = (select id from t_p11a)$$, 'the publish check still blocks an empty quiz for admins');
+select tests.denied($$select public.assert_assessment_publishable()$$, 'publish-check trigger functions are not callable through the API');
+select tests.ok(cardinality(public.entity_publish_problems('assessment', (select id from t_p11a))) > 0, 'admins see the problems through entity_publish_problems');
+select tests.ok(public.admin_adjust_xp('00000000-0000-0000-0000-0000000000f2', 15, 'Idempotency check', null, '00000000-0000-0000-0000-00000000aaaa')
+  = public.admin_adjust_xp('00000000-0000-0000-0000-0000000000f2', 15, 'Idempotency check', null, '00000000-0000-0000-0000-00000000aaaa'),
+  'a repeated XP adjustment request returns the original adjustment');
+select tests.ok((select count(*) = 1 from public.xp_transactions where request_id = '00000000-0000-0000-0000-00000000aaaa'), 'a double-submitted XP adjustment is recorded once');
+select tests.denied($$select public.admin_adjust_xp('00000000-0000-0000-0000-0000000000f2', 99, 'Reused request id', null, '00000000-0000-0000-0000-00000000aaaa')$$, 'a request id cannot be reused for a different adjustment');
+select tests.denied($$select public.admin_export_learner_data('00000000-0000-0000-0000-0000000000f2', 'x')$$, 'data export needs a reason');
+create temp table t_export as select public.admin_export_learner_data('00000000-0000-0000-0000-0000000000f2', 'Access request REF-001 received by email') d;
+select tests.ok((select d ? 'profile' and d ? 'lesson_progress' and d ? 'assessment_attempts' and d ? 'sql_attempts' and d ? 'project_submissions'
+  and d ? 'xp_transactions' and d ? 'achievements' and d ? 'certificates' and d -> 'account' ->> 'email' = 'lou10@example.test' from t_export),
+  'the data export covers profile, account, progress, attempts, submissions, rewards and certificates');
+select tests.ok((select not (d::text ilike '%revocation_reason%') from t_export), 'the export leaves out internal revocation notes');
+select tests.ok(exists (select 1 from public.admin_audit_log where action = 'learner.data_exported' and entity_id = '00000000-0000-0000-0000-0000000000f2'), 'data exports are audited');
+commit;
+select tests.ok((select count(*) = 3 from public.platform_settings where key in ('privacy_policy_url', 'terms_url', 'deployment_environment')), 'legal link and environment settings exist');
+select tests.ok((select value #>> '{}' = 'development' from public.platform_settings where key = 'deployment_environment'), 'new databases are marked development until configured');
+
 \echo 'ALL RLS & PROGRESS TESTS PASSED'

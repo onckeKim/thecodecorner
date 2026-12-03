@@ -100,6 +100,12 @@ function Block({ block, resources, datasets, draftScope }: { block: ContentBlock
             />
           </div>
           <figcaption className="font-code text-xs text-subtle">{block.title}</figcaption>
+          {block.transcript && (
+            <details className="text-sm">
+              <summary className="cursor-pointer font-semibold">Transcript</summary>
+              <p className="mt-2 whitespace-pre-line text-muted">{block.transcript}</p>
+            </details>
+          )}
         </figure>
       );
     }

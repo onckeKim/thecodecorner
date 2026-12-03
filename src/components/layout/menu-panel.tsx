@@ -50,7 +50,7 @@ export function MenuPanel({
         className="icon-btn inline-flex w-auto items-center gap-2 px-3"
         aria-expanded={isOpen}
         aria-controls={id}
-        aria-label={label}
+        aria-label={label || undefined}
         onClick={() => {
           setOpen(!isOpen);
           setOpenedAt(pathname);

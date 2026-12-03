@@ -7,6 +7,7 @@ import { z } from "zod";
 import { routes } from "@/lib/routes";
 import { createClient } from "@/lib/supabase/server";
 import { getViewer } from "@/server/auth/session";
+import { checkRateLimit } from "@/server/security/rate-limit";
 
 /**
  * Assessment actions. The browser only ever asks to start an attempt, save an answer
@@ -42,6 +43,7 @@ export async function startAssessmentAction(_prev: StartAssessmentState, formDat
   const assessmentId = z.uuid().safeParse(formData.get("assessmentId"));
   const ref = lessonRef.safeParse(Object.fromEntries(formData));
   if (!assessmentId.success || !ref.success) return { status: "error", message: "Invalid request." };
+  if (!(await checkRateLimit("quizStartUser", viewer.id)).ok) return { status: "error", message: "Too many attempts started in a short time. Wait a few minutes and try again." };
 
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("start_assessment_attempt", { p_assessment_id: assessmentId.data });
